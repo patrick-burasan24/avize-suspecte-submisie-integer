@@ -577,9 +577,29 @@ function thrHTML() {
 
 function customThresholds() { return Object.entries(defaultSettings()).some(([k,v]) => S.settings[k] !== v); }
 function thresholdFeedback() { return `<p class="hint">${esc(S.thresholdMessage || 'Modifică un prag pentru a vedea efectul asupra listei.')}</p><button class="btn btn-line btn-small" data-act="undo-thr" ${S.thresholdUndo ? '' : 'disabled'}>Anulează ultima modificare</button>`; }
-function filterBarHTML() {
-  const active = [S.query && 'Căutare: ' + S.query, S.hour != null && 'Ora ' + V.hhmm(S.hour * 60), S.filter !== 'toate' && typeLabel(S.filter), S.workStatus !== 'all' && WORK_STATES[S.workStatus], S.series && 'Avize din aceeași serie'].filter(Boolean);
-  return `<section class="search-panel" aria-label="Caută și filtrează avize"><div class="search-controls"><label class="search-field" for="notice-search">Caută în zilele selectate<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label><label for="work-filter">Stare verificare<select id="work-filter"><option value="all">Toate stările</option>${Object.entries(WORK_STATES).map(([v,t]) => `<option value="${v}" ${S.workStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn btn-line btn-small" data-act="export" ${visibleFlags().length ? '' : 'disabled'} title="Exportă rezultatele filtrate ca fișier CSV">Exportă CSV</button></div><div class="filter-summary"><span role="status" id="result-count">${count(visibleFlags().length, 'aviz')} în rezultate${S.mode === 'scor' ? '' : ' · ordinea după prioritate e în „După scor”'}</span>${active.map(t=>`<span class="active-filter">${esc(t)}</span>`).join('')}${active.length ? '<button class="link-btn" data-act="clear-filters">Șterge filtrele</button>' : ''}</div></section>`;
+// One sheet, read top to bottom: what to find, which kind, then the result and how to see it.
+function filterBarHTML(chips) {
+  const X = '<svg class="x" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg>';
+  const active = [['query', S.query && 'Căutare: ' + S.query], ['hour', S.hour != null && 'Ora ' + V.hhmm(S.hour * 60)], ['filter', S.filter !== 'toate' && typeLabel(S.filter)], ['work', S.workStatus !== 'all' && WORK_STATES[S.workStatus]], ['series', S.series && 'Avize din aceeași serie']].filter(([, t]) => t);
+  const opt = (v, t, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(t)}</option>`;
+  const shown = visibleFlags().length;
+  return `<section class="search-panel" aria-label="Caută și filtrează avize">
+    <div class="search-controls">
+      <label class="search-field" for="notice-search">Caută<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label>
+      <label for="hour-filter">Ora<select id="hour-filter">${opt('', 'Toate orele', S.hour == null)}${Array.from({ length: 24 }, (_, h) => opt(h, V.hhmm(h * 60), S.hour === h)).join('')}</select></label>
+      <label for="work-filter">Stare verificare<select id="work-filter">${opt('all', 'Toate stările', S.workStatus === 'all')}${Object.entries(WORK_STATES).map(([v, t]) => opt(v, t, S.workStatus === v)).join('')}</select></label>
+    </div>
+    <div class="filter-row"><span class="seg-label" id="lbl-type">${esc(C.flagged.filterLabel)}</span><div class="bar" role="group" aria-labelledby="lbl-type">${chips}</div></div>
+    ${active.length ? `<div class="filter-row filter-active"><span class="seg-label">Filtre active</span><div class="filter-summary">${active.map(([k, t]) => `<button type="button" class="active-filter" data-clear="${k}" aria-label="Elimină filtrul ${esc(t)}">${esc(t)}${X}</button>`).join('')}${active.length > 1 ? '<button class="link-btn" data-act="clear-filters">Șterge toate</button>' : ''}</div></div>` : ''}
+    <div class="filter-foot">
+      <span role="status" id="result-count"><b>${count(shown, 'aviz')}</b> în rezultate</span>
+      <div class="viewbar">
+        <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
+        <div class="seg-wrap seg-view"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
+        <button class="btn btn-line btn-small export-btn" data-act="export" ${shown ? '' : 'disabled'} title="Descarcă avizele din rezultate ca fișier CSV">Exportă CSV</button>
+      </div>
+    </div>
+  </section>`;
 }
 function renderFlagged() {
   const R = S.result;
@@ -592,12 +612,7 @@ function renderFlagged() {
   if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
   main().classList.toggle('rows-in', S.fresh); S.fresh = false; // the rows rise in only when the screen is entered, not on every filter click
   main().innerHTML = `${pageHead(header, fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}
-    ${filterBarHTML()}
-    <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}</div>
-    <div class="viewbar">
-      <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
-      <div class="seg-wrap"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
-    </div>
+    ${filterBarHTML(chips)}
     <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
       <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
       <aside class="pane panel${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
@@ -862,6 +877,7 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
   if (t.dataset.pick) { select(Number(t.dataset.pick), { open: true }); return; }
   if (t.matches('#rows [data-rand]')) { select(Number(t.dataset.rand), { open: true }); return; }
+  if (t.dataset.clear) { const k = t.dataset.clear; if (k === 'query') S.query = ''; if (k === 'hour') S.hour = null; if (k === 'filter') S.filter = 'toate'; if (k === 'work') S.workStatus = 'all'; if (k === 'series') S.series = null; S.shown = 100; renderFlagged(); ($('.active-filter') || $('#notice-search'))?.focus(); return; }
   if (t.dataset.filter) { S.filter = t.dataset.filter; S.shown = 100; S.selected = null; renderFlagged(); return; }
   if (t.dataset.filterLink) { S.filter = t.dataset.filterLink; S.selected = null; return; }
   if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode !== 'scor') S.sort = { key: 'score', dir: -1 }; S.shown = 100; store.set('afisare', { mode: S.mode, view: S.view }); renderFlagged(); $(`[data-mode="${S.mode}"]`)?.focus(); return; }
@@ -954,6 +970,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const el = e.target, k = el.dataset?.thr;
   if (k) { if (!el.validity.valid || el.value === '') { el.reportValidity(); return; } setThreshold(k, thrValue(el)); applyThresholds(); }
+  if (el.id === 'hour-filter') { S.hour = el.value === '' ? null : Number(el.value); S.shown = 100; renderFlagged(); $('#hour-filter')?.focus(); }
   if (el.id === 'work-filter') { S.workStatus = el.value; S.shown = 100; renderFlagged(); $('#work-filter')?.focus(); }
   if (el.id === 'case-status') saveRecord('status', el.value);
   if (el.id === 'hour-jump' && el.value !== '') jumpHour(el.value);
