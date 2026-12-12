@@ -587,16 +587,11 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .legend ul { list-style: none; margin: 0; padding: 0; }
 .legend li { display: flex; align-items: center; gap: .55rem; line-height: 1.35; }
 .legend-marks { display: grid; gap: .3rem; }
-.legend-score { display: grid; gap: .3rem; border-top: 1px solid var(--rule); margin-top: .6rem !important; padding-top: .6rem !important; }
 .mk { display: inline-block; width: 22px; height: 16px; flex: none; }
 .mk-tick { background: linear-gradient(var(--route), var(--route)) center / 2px 100% no-repeat; }
 .mk-flag { background: linear-gradient(var(--mark), var(--mark)) center / 3px 100% no-repeat; }
 .mk-night { border: 1px solid var(--rule); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 26%, transparent) 0 1px, color-mix(in srgb, var(--ink) 5%, transparent) 1px 4px); }
 .mk-lupa { border: 1.2px solid var(--mark); background: var(--mark-tint); }
-.sc { display: inline-grid; place-items: center; width: 34px; height: 20px; flex: none; border: 1.2px solid transparent; border-radius: var(--tick); font-size: .72rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-.sc3 { background: var(--mark); border-color: var(--mark); color: #fff; }
-.sc2 { background: rgba(193, 64, 31, .14); border-color: var(--mark); color: var(--mark-hi); }
-.sc1 { background: var(--field); border-color: var(--rule); color: var(--ink-2); }
 
 /* ---------- Secțiuni: foi de hartă ---------- */
 .sheet-section { position: relative; padding: clamp(3.5rem, 8vw, 6.5rem) 0; background: var(--paper); }

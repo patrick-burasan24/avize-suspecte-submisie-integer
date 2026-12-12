@@ -101,7 +101,6 @@ export const COPY = {
       flagged: 'Aviz semnalat',
       night: 'Ore de noapte',
       lupa: 'Lupă pe minute',
-      score: 'Scor de risc',
     },
 
     problema: {

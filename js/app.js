@@ -271,7 +271,6 @@ function renderIntro() {
   const I = C.intro, L = I.legenda, X = I.exemplu;
   // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
-  const level = (n) => `<li><i class="sc sc${n}">${D.LEVELS[n].min}${n === 3 ? '+' : ''}</i>${esc(D.LEVELS[n].label)}</li>`;
   const ext = (href, label) => `<a class="text-link" href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)} ${Art.EXTERNAL}</a>`;
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
   const P = I.sursa.paragraphs;
@@ -294,7 +293,6 @@ function renderIntro() {
         <aside class="legend" aria-label="${esc(L.label)}">
           <h2 class="legend-title">${esc(L.title)}</h2>
           <ul class="legend-marks"><li><i class="mk mk-tick"></i>${esc(L.normal)}</li><li><i class="mk mk-flag"></i>${esc(L.flagged)}</li><li><i class="mk mk-night"></i>${esc(L.night)}</li><li><i class="mk mk-lupa"></i>${esc(L.lupa)}</li></ul>
-          <ul class="legend-score" aria-label="${esc(L.score)}">${level(3)}${level(2)}${level(1)}</ul>
         </aside>
       </div>
     </section>
