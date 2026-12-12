@@ -219,8 +219,11 @@ abbr.lbl-short { text-decoration: none; }
 .days-grid label { display: flex; gap: .6rem; align-items: center; min-height: 44px; padding: 0 .6rem; border-radius: var(--tick); font-size: .92rem; cursor: pointer; }
 .days-grid label:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .days-grid input { width: 18px; height: 18px; }
-.days-bulk { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
-.days-foot { display: flex; justify-content: space-between; align-items: center; margin-top: .6rem; position: sticky; bottom: -1rem; background: var(--sheet); padding: .6rem 0 0; border-top: 1px solid var(--rule); }
+.days-bulk { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .5rem; }
+.days-bulk .btn { min-height: 40px; padding: .3rem .4rem; font-size: .85rem; white-space: nowrap; }
+@media (max-width: 360px) { .days-bulk .btn { font-size: .8rem; padding-inline: .25rem; } }
+@media (pointer: coarse) { .days-bulk .btn { min-height: 44px; } }
+.days-foot { display: grid; margin-top: .6rem; position: sticky; bottom: -1rem; background: var(--sheet); padding: .6rem 0 0; border-top: 1px solid var(--rule); }
 
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid var(--warn-line); padding: .5rem var(--gutter); font-size: .9rem; font-weight: 600; }
 .demo-bar .link-btn { margin-left: auto; color: var(--warn-ink); text-decoration-color: var(--warn-ink); }
