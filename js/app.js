@@ -752,7 +752,7 @@ function renderOverview() {
   main().innerHTML = `${pageHead(O.title, O.intro)}
     <p class="lead-stat">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
     <div class="charts">
-      <section class="chart anim wait panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, în roșu și pe scara lor: avizele semnalate pe oră.</p>${V.hourBars(hours, fh, nightHours(), chartW(1280), true)}<p class="hint">Scrie sau alege o oră pentru a vedea avizele semnalate. <label>Ora <input id="hour-jump" list="hour-opts" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="ex. 14 sau 14:00" pattern="([01]?[0-9]|2[0-3])(:00)?" title="Scrie o oră între 0 și 23, de exemplu 14 sau 14:00."></label><datalist id="hour-opts">${hours.map((_,h)=>`<option value="${V.hhmm(h*60)}" label="${fh[h]} semnalate">`).join('')}</datalist></p></section>
+      <section class="chart anim wait panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, în roșu și pe scara lor: avizele semnalate pe oră.</p>${V.hourBars(hours, fh, nightHours(), chartW(1280), true)}<p class="hint hour-pick">Scrie sau alege o oră pentru a vedea avizele semnalate. <label>Ora <input id="hour-jump" list="hour-opts" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="ex. 14 sau 14:00" pattern="([01]?[0-9]|2[0-3])(:00)?" title="Scrie o oră între 0 și 23, de exemplu 14 sau 14:00."></label><datalist id="hour-opts">${hours.map((_,h)=>`<option value="${V.hhmm(h*60)}" label="${fh[h]} semnalate">`).join('')}</datalist></p></section>
       <section class="chart anim wait panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
       <section class="chart anim wait panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows, { flag: true })}<a class="btn btn-small" href="#/semnalate">${esc(O.cta)}</a></section>
       ${dRows.length > 1 ? `<section class="chart anim wait panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
@@ -952,14 +952,14 @@ document.addEventListener('input', e => {
   if (k && el.validity.valid && el.value !== '') setThreshold(k, thrValue(el));
   if (el.id === 'case-note') saveRecord('note', el.value);
   // an option picked from the list arrives as an exact "HH:00": go right away
-  if (el.id === 'hour-jump' && /^[0-9]{2}:00$/.test(el.value) && el.validity.valid) jumpHour(el.value);
+  if (el.id === 'hour-jump') { el.setCustomValidity(''); if (/^[0-9]{2}:00$/.test(el.value) && el.validity.valid) jumpHour(el.value); }
 });
 document.addEventListener('change', e => {
   const el = e.target, k = el.dataset?.thr;
   if (k) { if (!el.validity.valid || el.value === '') { el.reportValidity(); return; } setThreshold(k, thrValue(el)); applyThresholds(); }
   if (el.id === 'work-filter') { S.workStatus = el.value; S.shown = 100; renderFlagged(); $('#work-filter')?.focus(); }
   if (el.id === 'case-status') saveRecord('status', el.value);
-  if (el.id === 'hour-jump' && (el.value = el.value.trim()) !== '') { if (!el.validity.valid) { el.reportValidity(); return; } jumpHour(el.value); }
+  if (el.id === 'hour-jump' && (el.value = el.value.trim()) !== '') { if (!el.validity.valid) { el.setCustomValidity(el.title); el.reportValidity(); return; } jumpHour(el.value); }
 });
 function jumpHour(v) { S.hour = parseInt(v, 10); S.filter = 'toate'; S.query = ''; S.series = null; S.workStatus = 'all'; S.shown = 100; location.hash = '#/semnalate'; }
 let searchTimer;
