@@ -58,7 +58,7 @@ function setTheme(t, animate) {
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 300); }
   root.dataset.theme = t;
   $('#theme-switch')?.setAttribute('aria-checked', String(t === 'dark'));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#111813' : '#eef1ea');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#1b231e' : '#eef1ea');
 }
 setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const defaultSettings = () => Object.fromEntries(Object.entries(D.DEFAULTS).map(([k, v]) => [k, v.value]));
@@ -172,7 +172,7 @@ function renderShell(r) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
     tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
-  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" aria-controls="thr-drawer">${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
   $('#toolbar').hidden = !tools.length;
 
@@ -237,6 +237,7 @@ async function render() {
   if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false); // a link inside the sheet leaves the page
   document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: r.name === 'metoda' ? 'Cum funcționează' : C.nav[r.name] || C.app.name });
   if (r.name !== 'semnalate') S.thrOpen = false;
+  document.documentElement.classList.toggle('thr-on', S.thrOpen);
   main().classList.toggle('is-intro', r.name === 'intro');
   S.fresh = S.lastRoute !== r.name; S.lastRoute = r.name;
   setMenu(false);
@@ -593,7 +594,8 @@ function filterBarHTML(chips) {
   const active = [['query', S.query && 'Căutare: ' + S.query], ['hour', S.hour != null && 'Ora ' + V.hhmm(S.hour * 60)], ['filter', S.filter !== 'toate' && typeLabel(S.filter)], ['work', S.workStatus !== 'all' && WORK_STATES[S.workStatus]], ['series', S.series && 'Avize din aceeași serie']].filter(([, t]) => t);
   const opt = (v, t, on) => `<option value="${v}"${on ? ' selected' : ''}>${esc(t)}</option>`;
   const shown = visibleFlags().length;
-  return `<section class="search-panel" aria-label="Caută și filtrează avize">
+  const more = active.filter(([k]) => k !== 'query').length;
+  return `<section class="search-panel${S.filtersOpen ? ' is-open' : ''}" id="filter-sheet" aria-label="Caută și filtrează avize">
     <div class="search-controls">
       <label class="search-field" for="notice-search">Caută<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label>
       <label for="hour-filter">Ora<select id="hour-filter">${opt('', 'Toate orele', S.hour == null)}${Array.from({ length: 24 }, (_, h) => opt(h, V.hhmm(h * 60), S.hour === h)).join('')}</select></label>
@@ -603,6 +605,7 @@ function filterBarHTML(chips) {
     ${active.length ? `<div class="filter-row filter-active"><span class="seg-label">Filtre active</span><div class="filter-summary">${active.map(([k, t]) => `<button type="button" class="active-filter" data-clear="${k}" aria-label="Elimină filtrul ${esc(t)}">${esc(t)}${X}</button>`).join('')}${active.length > 1 ? '<button class="link-btn" data-act="clear-filters">Șterge toate</button>' : ''}</div></div>` : ''}
     <div class="filter-foot">
       <span role="status" id="result-count"><b>${count(shown, 'aviz')}</b> în rezultate</span>
+      <button type="button" class="btn btn-line btn-small filters-toggle" data-act="toggle-filters" aria-expanded="${!!S.filtersOpen}" aria-controls="filter-sheet">Filtre${more ? ` · ${more}` : ''}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
       <div class="viewbar">
         <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
         <div class="seg-wrap seg-view"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
@@ -627,7 +630,8 @@ function renderFlagged() {
     <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
       <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
       <button type="button" class="pane-scrim" data-act="close-pane" tabindex="-1" aria-hidden="true"></button>
-      <aside class="pane panel${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
+      <aside class="pane panel" id="pane" aria-label="${esc(C.flagged.detail.evidence)}">${paneHTML()}</aside>
+      ${S.thrOpen ? `<aside class="thr-drawer panel${S.thrEnter ? ' enter' : ''}" id="thr-drawer" aria-labelledby="thr-title"><div class="thr-bar"><h2 id="thr-title">${esc(C.thresholds.title)}</h2><button type="button" class="btn btn-line btn-small thr-close" data-act="close-thr">Închide</button></div>${thrHTML()}</aside>` : ''}</div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
     <p class="hint foot-note">${esc(C.flagged.note)} Stările și notițele se păstrează doar în acest browser.</p>`;
 }
@@ -683,7 +687,7 @@ function paneHTML() {
       <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
       <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
       <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></details>
-    <p class="hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
+    <p class="hint kbd-hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
 
 function interactiveDayAxis(dayList, selected, zoom) {
@@ -704,7 +708,6 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
   }
   const pane = $('#pane');
   if (!pane) return;
-  if (S.thrOpen) { S.thrOpen = false; renderShell(route()); pane.classList.remove('as-thr'); pane.setAttribute('aria-label', C.flagged.detail.evidence); }
   pane.innerHTML = paneHTML();
   pane.scrollTop = 0;
   const f = S.flagByRand.get(rand);
@@ -721,9 +724,21 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
 // While the sheet is open everything behind it is inert, so Tab stays inside it and the page does not scroll.
 function paneBackdrop(on) {
   document.documentElement.classList.toggle('pane-open', on);
-  for (const el of document.querySelectorAll('#site-header, #toolbar, #demo-bar, #footer, main > :not(.work), #list-area')) el.toggleAttribute('inert', on);
+  for (const el of document.querySelectorAll('#site-header, #toolbar, #demo-bar, #footer, main > :not(.work), #list-area, #thr-drawer')) el.toggleAttribute('inert', on);
   if (on) $('#pane')?.setAttribute('role', 'dialog'), $('#pane')?.setAttribute('aria-modal', 'true');
   else $('#pane')?.removeAttribute('aria-modal');
+}
+// Thresholds slide in from the right, under the header; the list stays live beside them.
+function toggleThr(open) {
+  if (route().name !== 'semnalate' || !S.result) return;
+  S.thrOpen = open; S.thrEnter = open;
+  renderShell(route());
+  const y = scrollY;
+  renderFlagged();
+  S.thrEnter = false;
+  scrollTo(0, y);
+  document.documentElement.classList.toggle('thr-on', open);
+  (open ? $('#thr-drawer .thr-close') : $('#thr-btn'))?.focus({ preventScroll: true });
 }
 function closePane() {
   const pane = $('#pane');
@@ -744,7 +759,7 @@ function setThreshold(k, v) {
 // Recompute on release (change), keeping the open panel node so focus and scroll stay put.
 function applyThresholds() {
   if (!S.avize || route().name !== 'semnalate') return;
-  const y = scrollY, panel = $('#thr'), paneScroll = $('#pane')?.scrollTop ?? 0, active = document.activeElement;
+  const y = scrollY, panel = $('#thr'), drawerScroll = $('#thr-drawer')?.scrollTop ?? 0, active = document.activeElement;
   const previous = S.result.flags.length;
   analyze();
   S.thresholdEditing = false;
@@ -757,7 +772,7 @@ function applyThresholds() {
     panel.querySelector('#threshold-feedback').innerHTML = thresholdFeedback();
     fresh.replaceWith(panel);
   }
-  if ($('#pane')) $('#pane').scrollTop = paneScroll;
+  if ($('#thr-drawer')) $('#thr-drawer').scrollTop = drawerScroll;
   scrollTo(0, y);
   if (active && panel?.contains(active)) active.focus({ preventScroll: true });
 }
@@ -892,7 +907,7 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
   if (t.id === 'theme-switch') { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('tema', next); setTheme(next, true); return; }
-  if (t.id === 'thr-btn') { S.thrOpen = !S.thrOpen; await render(); (S.thrOpen ? $('#thr input') : $('#thr-btn'))?.focus(); return; }
+  if (t.id === 'thr-btn') { toggleThr(!S.thrOpen); return; }
   if (t.id === 'demo-off') { S.demo = false; store.set('demo', false); resetData(); location.hash = '#/semnalate'; render(); return; }
   if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
   if (t.dataset.pick) { select(Number(t.dataset.pick), { open: true }); return; }
@@ -911,11 +926,13 @@ document.addEventListener('click', async (e) => {
   const act = t.dataset.act;
   if (!act) return;
   if (act === 'presentation') { playSplash(true); return; }
+  if (act === 'close-thr') { toggleThr(false); return; }
+  if (act === 'toggle-filters') { S.filtersOpen = !S.filtersOpen; $('#filter-sheet').classList.toggle('is-open', S.filtersOpen); t.setAttribute('aria-expanded', String(S.filtersOpen)); return; }
   if (act === 'clear-filters') { S.query = ''; S.hour = null; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; renderFlagged(); $('#notice-search')?.focus(); return; }
   if (act === 'show-series') { const f = S.flagByRand.get(S.selected); S.series = f.findings.map(x=>x.groupId).filter(Boolean); S.query = ''; S.hour = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; closePane(); renderFlagged(); return; }
   if (act === 'undo-thr') { if (!S.thresholdUndo) return; S.settings = S.thresholdUndo; S.thresholdUndo = null; S.thresholdEditing = false; store.set('praguri', S.settings); analyze(); S.thresholdMessage = 'Ultima modificare a fost anulată.'; renderShell(route()); renderFlagged(); return; }
   if (act === 'export') { const blob = new Blob([exportFlags(visibleFlags(), S.records, S.demo)], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'avize-' + (S.demo ? 'demo-' : '') + S.days.join('_') + '.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000); return; }
-  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; if (!S.thrOpen) $('#pane').innerHTML = paneHTML(); return; }
+  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; $('#pane').innerHTML = paneHTML(); return; }
   if (act === 'close-pane') { closePane(); return; }
   if (act === 'reset-thr') { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = false; S.thresholdMessage = 'Pragurile implicite au fost restabilite.'; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderShell(route()); renderFlagged(); return; }
   if (act === 'demo-on') { S.demo = true; store.set('demo', true); resetData(); render(); return; }
@@ -1009,7 +1026,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if ($('#site-header').classList.contains('nav-open')) { setMenu(false, { focus: true }); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
-    closePane();
+    if ($('#pane')?.classList.contains('open')) { closePane(); return; }
+    if (S.thrOpen) toggleThr(false);
     return;
   }
   if (route().name !== 'semnalate' || !S.result || e.metaKey || e.ctrlKey || e.altKey) return;
