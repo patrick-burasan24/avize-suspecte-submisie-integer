@@ -3,6 +3,8 @@ import * as D from './detect.js';
 import { makeDemoDay, DEMO_DAYS } from './demo.js';
 import * as api from './api.js';
 import * as V from './viz.js';
+import * as Art from './art.js';
+import { STAND_MAP } from './standmap.js';
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,6 +31,14 @@ const TYPE_COPY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', 
 const typeKeys = () => Object.keys(D.TYPES).filter((k) => S.settings[`${k}On`] !== false || (S.result?.byType[k] || []).length);
 const typeLabel = (k) => C.tipuri[TYPE_COPY[k]]?.short ?? D.TYPES[k]?.short ?? D.TYPES[k]?.label ?? k;
 const mijlocLabel = (m) => C.mijloc[m] ?? m ?? C.mijloc.necunoscut;
+// Semnul convențional al fiecărui tip de situație (desenat în js/art.js).
+const SIGN_KEY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', noapte: 'noapte', operatori: 'operatori', volumRepetat: 'volumRepetat' };
+const signOf = (k) => Art.sym(SIGN_KEY[k]);
+// Titlul fiecărui ecran de lucru: un cartuș peste o fâșie de hartă, ca pe foile unui plan.
+function pageHead(title, sub) {
+  return `<header class="sheet-head"><div class="head-map" aria-hidden="true"><div class="neatline neatline-band"><span class="nx" style="left:22%">412</span><span class="nx" style="left:52%">413</span><span class="nx" style="left:82%">414</span></div></div>
+    <div class="head-cartouche"><h1>${esc(title)}</h1><p class="head-sub">${esc(sub)}</p>${S.demo ? '<span class="badge badge-warn">Date demonstrative</span>' : ''}</div></header>`;
+}
 
 // ---------- state ----------
 const store = {
@@ -45,7 +55,7 @@ const S = {
   byVehDay: new Map(), byOpDay: new Map(), flagByRand: new Map(),
   settings: { ...defaultSettings(), ...store.get('praguri', {}) },
   filter: 'toate', mode: 'scor', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
-  selected: null, thrOpen: false, daysOpen: false,
+  selected: null, thrOpen: false, daysOpen: false, fresh: false, lastRoute: '',
   status: { ...STATUS_RO }, cmp: null,
 };
 let seq = 0;
@@ -142,28 +152,47 @@ function renderShell(r) {
   const tools = [];
   if (hasAccess() && r.name !== 'intro' && S.available.length) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
-    tools.push(`<div class="days"><button class="btn btn-ghost" id="days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
+    tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
-  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-light" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
+  $('#toolbar').hidden = !tools.length;
 
-  $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
-  $('#footer').innerHTML = `<span>${esc(C.footer.team)}</span><span>${esc(C.footer.source)}</span>${api.getKey() ? `<button type="button" class="linkish" id="forget-key">${esc(C.key.forget)}</button>` : ''}`;
+  $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" class="link-btn" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
+  $('#footer').innerHTML = `<div class="footer-inner"><p>${esc(C.footer.team)}</p><p>${esc(C.footer.source)}</p>${api.getKey() ? `<button type="button" class="link-btn" id="forget-key">${esc(C.key.forget)}</button>` : ''}</div>`;
 }
 
 function daysPopHTML() {
   return `<div class="days-pop" id="days-pop" role="dialog" aria-label="${esc(C.days.label)}">
     <h2>${esc(C.days.hint)}</h2><p>${esc(C.days.note)}</p>
     <form id="days-form"><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayShort.format(asDate(d)))}</label>`).join('')}</div>
-    <div class="days-foot"><button type="button" class="linkish" id="days-all">${esc(C.days.selectAll)}</button><button class="btn btn-dark" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
+    <div class="days-foot"><button type="button" class="link-btn" id="days-all">${esc(C.days.selectAll)}</button><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
 }
 
 const main = () => $('#main');
+// Width for a hand-drawn chart inside a panel: its natural size when it fits, so axis labels keep their size on any screen.
+// cols = panels per row; extra = padding of anything between the panel and the chart.
+function chartW(max, { cols = 1, extra = 0 } = {}) {
+  const m = main();
+  const pad = parseFloat(getComputedStyle(m).paddingLeft) || 0;
+  const avail = (m.clientWidth - 2 * pad - 16 * (cols - 1)) / cols - 46 - extra; // 46 = panel padding and frame
+  return Math.round(Math.max(280, Math.min(max, avail || max)));
+}
+const chartCols = () => (innerWidth > 900 ? 2 : 1);
+// Decorative draw-ins (.anim.wait) start when their figure scrolls into view; without IntersectionObserver they just play.
+const inView = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('go'); inView.unobserve(e.target); } }, { threshold: 0.3 }) : null;
+function arm() { for (const el of main().querySelectorAll('.anim.wait:not(.go)')) (inView ? inView.observe(el) : el.classList.add('go')); }
+function setMenu(open) {
+  $('#site-header').classList.toggle('nav-open', open);
+  const b = $('#menu-toggle');
+  b.setAttribute('aria-expanded', String(open));
+  b.setAttribute('aria-label', open ? C.nav.menuClose : C.nav.menuOpen);
+}
 function showLoading(text, p) {
   const pct = Math.round((p || 0) * 100);
   let box = $('#loading');
   if (!box) {
-    main().innerHTML = `<section class="state" id="loading" aria-busy="true"><h2>${esc(C.states.loading.generic)}</h2><p role="status" id="loading-text"></p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(C.states.loading.generic)}"><i></i></div><p class="hint">${esc(C.states.loading.slow)}</p></section>`;
+    main().innerHTML = `<section class="state" id="loading" aria-busy="true"><div class="state-head"><span class="spinner" aria-hidden="true"></span><h2>${esc(C.states.loading.generic)}</h2></div><p role="status" id="loading-text"></p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(C.states.loading.generic)}"><i></i></div><p class="hint">${esc(C.states.loading.slow)}</p></section>`;
     box = $('#loading');
   }
   $('#loading-text').textContent = text;
@@ -173,11 +202,11 @@ function showLoading(text, p) {
 function showError(e) {
   const kind = e?.kind && C.states.errors[e.kind] ? e.kind : 'necunoscut';
   const t = C.states.errors[kind];
-  main().innerHTML = `<section class="state error" role="alert"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p><div class="acts"><button class="btn btn-dark" data-act="err-${kind}">${esc(t.button)}</button></div></section>`;
+  main().innerHTML = `<section class="state error" role="alert"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p><div class="acts"><button class="btn" data-act="err-${kind}">${esc(t.button)}</button></div></section>`;
   if (!e?.kind) console.error(e);
 }
-function showEmpty(t, act) {
-  main().innerHTML = `<section class="state"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p>${t.button ? `<div class="acts"><button class="btn btn-dark" data-act="${act}">${esc(t.button)}</button></div>` : ''}</section>`;
+function showEmpty(t, act, art = 'blank') {
+  main().innerHTML = `<section class="state">${Art.emptyArt(art)}<h2>${esc(t.title)}</h2><p>${esc(t.body)}</p>${t.button ? `<div class="acts"><button class="btn" data-act="${act}">${esc(t.button)}</button></div>` : ''}</section>`;
 }
 
 // ---------- render ----------
@@ -186,6 +215,9 @@ async function render() {
   const r = route();
   document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: C.nav[r.name] || C.app.name });
   if (r.name !== 'semnalate') S.thrOpen = false;
+  main().classList.toggle('is-intro', r.name === 'intro');
+  S.fresh = S.lastRoute !== r.name; S.lastRoute = r.name;
+  setMenu(false);
   renderShell(r);
   if (r.name === 'intro') return renderIntro();
   if (!hasAccess()) return renderKey();
@@ -196,7 +228,7 @@ async function render() {
     if (!S.days.length) return showEmpty(C.states.empty.noDay, 'open-days');
     if (r.name === 'comparatie') return await renderCompare(token);
     if (!(await ensureData(token)) || token !== seq) return;
-    if (!S.avize.length) return showEmpty({ ...C.states.empty.noAvize, title: fill(C.states.empty.noAvize.title, { zi: daysText(S.days) }) }, 'open-days');
+    if (!S.avize.length) return showEmpty({ ...C.states.empty.noAvize, title: fill(C.states.empty.noAvize.title, { zi: daysText(S.days) }) }, 'open-days', 'ring');
     if (r.name === 'ansamblu') return renderOverview();
     if (r.name === 'vehicul' || r.name === 'operator') { if (!r.id) { location.hash = '#/semnalate'; return; } return await renderEntity(r, token); }
     return renderFlagged();
@@ -208,54 +240,99 @@ async function render() {
 }
 
 // ---------- intro ----------
+// Foaia de început: harta ilustrativă, cartușul cu titlul și legenda, apoi secțiunile ca foi de hartă.
+let introPlayed = false;
 function renderIntro() {
-  const I = C.intro;
-  const typeIcon = (k) => {
-    const draws = {
-      volum: '<rect x="3" y="12" width="16" height="7" fill="#1e2328"/><rect x="3" y="5" width="16" height="6" fill="#d7262e"/>',
-      codRepetat: '<rect x="2" y="4" width="12" height="9" fill="none" stroke="#1e2328" stroke-width="2"/><rect x="8" y="9" width="12" height="9" fill="#fff" stroke="#d7262e" stroke-width="2"/>',
-      vehiculRapid: '<line x1="3" y1="18" x2="19" y2="18" stroke="#9aa6af"/><line x1="8" y1="4" x2="8" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="4" x2="11" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="14" y1="4" x2="14" y2="17" stroke="#d7262e" stroke-width="2"/>',
-      noapte: '<rect x="2" y="3" width="18" height="15" fill="#dde3e6"/><line x1="7" y1="6" x2="7" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="6" x2="11" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="15" y1="6" x2="15" y2="15" stroke="#d7262e" stroke-width="2"/>',
-    };
-    return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${draws[k] || ''}</svg>`;
-  };
+  const I = C.intro, L = I.legenda, X = I.exemplu;
   // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
-  const example = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134);
+  const level = (n) => `<li><i class="sc sc${n}">${D.LEVELS[n].min}${n === 3 ? '+' : ''}</i>${esc(D.LEVELS[n].label)}</li>`;
+  const ext = (href, label) => `<a class="text-link" href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)} ${Art.EXTERNAL}</a>`;
+  const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
+  const P = I.sursa.paragraphs;
+  const seen = introPlayed;
+  introPlayed = true;
   main().innerHTML = `<article class="intro">
-    <header class="intro-hero">
-      <div>
-        <h1>${esc(I.hero.headline)}</h1>
-        <p>${esc(I.hero.subhead)}</p>
-        <div class="acts"><a class="btn btn-dark" href="#/semnalate">${esc(I.hero.ctaPrimary)}</a><a class="btn btn-line" href="#/ansamblu">${esc(I.hero.ctaSecondary)}</a></div>
-        <p class="hint" style="margin-top:16px">${esc(I.hero.facts)}</p>
+    <section class="hero${seen ? ' intro-seen' : ''}" aria-labelledby="hero-title">
+      <div class="hero-map">
+        <div class="neatline" aria-hidden="true"><span class="nx" style="left:20%">412</span><span class="nx opt" style="left:50%">413</span><span class="nx" style="left:80%">414</span><span class="ny opt" style="top:30%">5 018</span><span class="ny" style="top:70%">5 017</span></div>
+        ${STAND_MAP}
       </div>
-      <figure class="demo-card" aria-label="Exemplu de aviz semnalat">
-        <span class="tag">Exemplu ilustrativ</span>
-        <div class="demo-row"><span class="score l3">94</span><span class="code">AV-0000000</span><p>${esc(fill(C.motive.vehiculRapid, { n: 10, minute: 9 }))}</p></div>
-        <div class="dayline"><div class="dayline-head"><b>${esc(C.flagged.detail.timeline)}</b><span>VEH-000000</span></div>${example}
-        <div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)}</span><span><i></i>${esc(C.flagged.detail.timelineNormal)}</span><span><i class="n"></i>noapte</span></div></div>
-      </figure>
-    </header>
-    <section><h2>${esc(I.problema.title)}</h2><div class="body">${I.problema.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div></section>
-    <section><h2>${esc(I.verificari.title)}</h2><div class="body"><p>${esc(I.verificari.intro)}</p>
-      <ul class="types">${I.verificari.items.map((it) => `<li>${typeIcon(it.tip)}<div><strong>${esc(it.title)}</strong>${esc(it.text)}</div></li>`).join('')}</ul>
-      <p style="margin-top:16px">${I.verificari.pragHtml}</p></div></section>
-    <section><h2>${esc(I.citire.title)}</h2><div class="body"><p>${esc(I.citire.intro)}</p><ul class="types plain">${I.citire.items.map((it) => `<li><div><strong>${esc(it.title)}</strong>${esc(it.text)}</div></li>`).join('')}</ul></div></section>
-    <section><h2>${esc(I.sursa.title)}</h2><div class="body">${I.sursa.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <p><a href="${I.sursa.glossaryUrl}" target="_blank" rel="noopener">${esc(I.sursa.glossaryLink)}</a> · <a href="${I.sursa.apiUrl.replace('/api/v1', '/api-docs')}" target="_blank" rel="noopener">${esc(I.sursa.apiLink)}</a></p></div></section>
-    <section><h2>${esc(I.limite.title)}</h2><div class="body"><p class="note">${esc(I.limite.text)}</p></div></section>
-    <section><h2>${esc(I.final.title)}</h2><div class="body"><a class="btn btn-dark" href="#/semnalate">${esc(I.final.cta)}</a></div></section>
+      <div class="hero-sheet">
+        <div class="cartouche">
+          <h1 id="hero-title">${esc(I.hero.headline)}</h1>
+          <p class="lead">${esc(I.hero.subhead)}</p>
+          ${Art.dayDust(I.hero.stripLabel)}<p class="dust-note">${esc(I.hero.stripNote)}</p>
+          <div class="acts"><a class="btn btn-mark" href="#/semnalate">${esc(I.hero.ctaPrimary)} ${Art.ARROW}</a><a class="btn btn-line" href="#/ansamblu">${esc(I.hero.ctaSecondary)}</a></div>
+          <p class="hero-facts">${esc(I.hero.facts)}</p>
+        </div>
+        <aside class="legend" aria-label="${esc(L.label)}">
+          <h2 class="legend-title">${esc(L.title)}</h2>
+          <ul class="legend-marks"><li><i class="mk mk-tick"></i>${esc(L.normal)}</li><li><i class="mk mk-flag"></i>${esc(L.flagged)}</li><li><i class="mk mk-night"></i>${esc(L.night)}</li><li><i class="mk mk-lupa"></i>${esc(L.lupa)}</li></ul>
+          <ul class="legend-score" aria-label="${esc(L.score)}">${level(3)}${level(2)}${level(1)}</ul>
+          <p class="legend-note">${esc(L.note)}</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="sheet-section" aria-labelledby="s-problema">
+      <div class="container two-col">
+        <div class="prose"><h2 id="s-problema">${esc(I.problema.title)}</h2>${paras(I.problema.paragraphs)}</div>
+        <figure class="inset inset-example" aria-label="${esc(X.label)}">
+          <span class="badge badge-warn">${esc(X.tag)}</span>
+          <h3 class="inset-title">${esc(X.title)}</h3>
+          <div class="demo-row"><span class="score l3">94</span><span class="code">AV-0000000</span><p>${esc(fill(C.motive.vehiculRapid, { n: 10, minute: 9 }))}</p></div>
+          <div class="dayline anim wait"><div class="dayline-head"><b>${esc(C.flagged.detail.timeline)}</b><span>VEH-000000</span></div><div id="example-axis"></div>
+            <div class="legend-row"><span><i class="lk-flag"></i>${esc(C.flagged.detail.timelineFlagged)}</span><span><i class="lk-tick"></i>${esc(C.flagged.detail.timelineNormal)}</span><span><i class="lk-night"></i>${esc(X.night)}</span><span><i class="lk-lupa"></i>${esc(L.lupa)}</span></div></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sheet-section tinted" aria-labelledby="s-verificari">
+      <div class="container">
+        <header class="sec-head wide"><h2 id="s-verificari">${esc(I.verificari.title)}</h2><p class="sec-intro">${esc(I.verificari.intro)}</p></header>
+        <ul class="key anim wait">${I.verificari.items.map((it) => `<li>${Art.sym(it.tip)}<h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul>
+        <p class="note">${I.verificari.pragHtml}</p>
+      </div>
+    </section>
+
+    <section class="sheet-section" aria-labelledby="s-citire">
+      <div class="container">
+        <header class="sec-head wide"><h2 id="s-citire">${esc(I.citire.title)}</h2><p class="sec-intro">${esc(I.citire.intro)}</p></header>
+        <ol class="itinerary anim wait">${I.citire.items.map((it, i) => `<li style="--k:${i}"><span class="stop">${i + 1}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ol>
+      </div>
+    </section>
+
+    <section class="sheet-section tinted" aria-labelledby="s-sursa">
+      <div class="container">
+        <header class="sec-head wide"><h2 id="s-sursa">${esc(I.sursa.title)}</h2></header>
+        <div class="insets">
+          <article class="inset"><h3 class="inset-title">${esc(I.sursa.insetTitles[0])}</h3>${paras(P.slice(0, 2))}${ext(I.sursa.apiUrl.replace('/api/v1', '/api-docs'), I.sursa.apiLink)}</article>
+          <article class="inset"><h3 class="inset-title">${esc(I.sursa.insetTitles[1])}</h3>${paras(P.slice(2))}${ext(I.sursa.glossaryUrl, I.sursa.glossaryLink)}</article>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet-section" aria-labelledby="s-limite">
+      <div class="container">
+        <header class="sec-head"><h2 id="s-limite">${esc(I.limite.title)}</h2></header>
+        <p class="note">${esc(I.limite.text)}</p>
+        <div class="close"><p class="close-line">${esc(I.final.title)}</p><a class="btn btn-mark" href="#/semnalate">${esc(I.final.cta)} ${Art.ARROW}</a></div>
+      </div>
+    </section>
   </article>`;
+  const slot = $('#example-axis');
+  if (slot) slot.innerHTML = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134, Math.max(260, Math.min(560, slot.clientWidth)));
+  arm();
 }
 
 // ---------- key ----------
 function renderKey(error = '') {
-  main().innerHTML = `<section class="state key"><h1>${esc(C.key.title)}</h1><p>${esc(C.key.why)} ${esc(C.key.privacy)}</p>
-    <form id="key-form" novalidate><label for="key-in">${esc(C.key.label)}</label>
-    <input id="key-in" name="cheie" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(C.key.placeholder)}" ${error ? 'aria-invalid="true" aria-describedby="key-err"' : ''}>
+  main().innerHTML = `<section class="state key-screen"><h1>${esc(C.key.title)}</h1><p>${esc(C.key.why)} ${esc(C.key.privacy)}</p>
+    <form id="key-form" class="key-form" novalidate><label for="key-in">${esc(C.key.label)}</label>
+    <span class="field"><input id="key-in" name="cheie" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(C.key.placeholder)}" ${error ? 'aria-invalid="true" aria-describedby="key-err"' : ''}></span>
     <p class="field-error" id="key-err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p>
-    <div class="row"><button class="btn btn-dark" type="submit">${esc(C.key.submit)}</button><button class="linkish" type="button" data-act="demo-on">${esc(C.key.demoLink)}</button></div>
+    <div class="row"><button class="btn" type="submit">${esc(C.key.submit)}</button><button class="link-btn" type="button" data-act="demo-on">${esc(C.key.demoLink)}</button></div>
     <p class="hint">${esc(C.key.demoNote)}</p></form></section>`;
   if (error) $('#key-in').focus();
 }
@@ -288,11 +365,11 @@ function stripFor(f) {
   return V.strip(normal, flagged, nightHours());
 }
 
-function rowHTML(f) {
+function rowHTML(f, n = 0) {
   const a = f.aviz;
   const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
   const sel = S.selected === a.rand;
-  return `<tr data-rand="${a.rand}" class="${sel ? 'is-sel' : ''}">
+  return `<tr data-rand="${a.rand}" style="--n:${n}" class="${sel ? 'is-sel' : ''}">
     <td class="c-score"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span></td>
     <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button></td>
     <td class="why">${esc(top?.title)}${f.findings.length > 1 ? ` <span class="hint">· ${esc(f.findings.length === 2 ? C.motive.multipleOne : fill(C.motive.multiple, { n: f.findings.length - 1 }))}</span>` : ''}</td>
@@ -316,15 +393,15 @@ function headHTML() {
 }
 
 function bodyHTML() {
-  const empty = `<tr class="empty-row"><td colspan="9"><strong>${esc(C.states.empty.noFlags.title)}</strong><br>${esc(C.states.empty.noFlags.body)}<br><button class="btn btn-line" style="margin-top:12px" data-act="reset-thr">${esc(C.states.empty.noFlags.button)}</button></td></tr>`;
+  const empty = `<tr class="empty-row"><td colspan="9">${Art.emptyArt('strip')}<strong>${esc(C.states.empty.noFlags.title)}</strong><br>${esc(C.states.empty.noFlags.body)}<br><button class="btn btn-line btn-small" data-act="reset-thr">${esc(C.states.empty.noFlags.button)}</button></td></tr>`;
   if (S.mode === 'tipuri') {
     const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
     const html = keys.map((k) => {
       const list = S.result.byType[k] || [];
       if (!list.length) return '';
       const limit = S.groupShown[k] || 20;
-      const more = list.length > limit ? `<tr class="group-row"><td colspan="9"><button class="btn btn-line" data-more-group="${k}">${esc(fill(C.flagged.showMore, { n: Math.min(50, list.length - limit) }))}</button></td></tr>` : '';
-      return `<tr class="group-row"><td colspan="9"><strong>${esc(C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k))}</strong><span>${num(list.length)}</span></td></tr>${list.slice(0, limit).map(rowHTML).join('')}${more}`;
+      const more = list.length > limit ? `<tr class="group-row"><td colspan="9"><button class="btn btn-line btn-small" data-more-group="${k}">${esc(fill(C.flagged.showMore, { n: Math.min(50, list.length - limit) }))}</button></td></tr>` : '';
+      return `<tr class="group-row"><td colspan="9"><div class="group-head">${signOf(k)}<strong>${esc(C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k))}</strong><span>${num(list.length)}</span></div></td></tr>${list.slice(0, limit).map(rowHTML).join('')}${more}`;
     }).join('');
     return html || empty;
   }
@@ -347,9 +424,9 @@ function thrHTML() {
   const items = [...groups].map(([det, list]) => `<fieldset class="thr-group"><legend>${esc(D.TYPES[det]?.label || typeLabel(det))}</legend>${list.map(item).join('')}</fieldset>`).join('');
   const vol = R.thresholds?.volum || {};
   const derived = Object.entries(vol).map(([m, t]) => `<li>${esc(t.sursa || `${mijlocLabel(m)}: ${num(t.prag ?? t.value, 1)} m³`)}</li>`).join('');
-  return `<section class="thr" id="thr" aria-label="${esc(C.thresholds.title)}"><div class="thr-head"><h2>${esc(C.thresholds.title)}</h2><p>${esc(C.thresholds.intro)}</p><button class="btn btn-line" data-act="reset-thr">${esc(C.thresholds.reset)}</button></div>
-    <p class="hint">${esc(C.thresholds.origin)}</p><div class="thr-grid">${items}</div>
-    <ul class="hint" id="thr-derived" style="margin:14px 0 0;padding-left:18px">${derived}</ul></section>`;
+  return `<section class="thr" id="thr" aria-label="${esc(C.thresholds.title)}"><div class="thr-head"><h2>${esc(C.thresholds.title)}</h2><p>${esc(C.thresholds.intro)}</p><button class="btn btn-line btn-small" data-act="reset-thr">${esc(C.thresholds.reset)}</button></div>
+    <p class="hint thr-origin">${esc(C.thresholds.origin)}</p><div class="thr-grid">${items}</div>
+    <ul class="hint" id="thr-derived">${derived}</ul></section>`;
 }
 
 function renderFlagged() {
@@ -357,17 +434,18 @@ function renderFlagged() {
   const n = R.flags.length;
   const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
   const chips = [['toate', C.flagged.filterAll, n], ...typeKeys().map((k) => [k, typeLabel(k), (R.byType[k] || []).length])]
-    .map(([k, label, c]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${esc(label)}<b>${num(c)}</b></button>`).join('');
+    .map(([k, label, c]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${k === 'toate' ? '' : signOf(k)}${esc(label)}<b>${num(c)}</b></button>`).join('');
   const shownR = displayRands();
   if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
-  main().innerHTML = `<div class="page-head"><h1>${esc(header)}</h1><p>${esc(fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+  main().classList.toggle('rows-in', S.fresh); S.fresh = false; // the rows rise in only when the screen is entered, not on every filter click
+  main().innerHTML = `${pageHead(header, fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}
     <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}
       <div class="seg" role="group" aria-label="${esc(C.flagged.sortLabel)}"><button type="button" data-mode="scor" aria-pressed="${S.mode === 'scor'}">${esc(C.flagged.sortScore)}</button><button type="button" data-mode="tipuri" aria-pressed="${S.mode === 'tipuri'}">${esc(C.flagged.sortType)}</button></div></div>
-    <div class="work"><div class="table-wrap"><table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>
-      <div class="more" ${S.mode === 'scor' && visibleFlags().length > S.shown ? '' : 'hidden'}><button class="btn btn-line" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
-      <aside class="pane${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
+    <div class="work"><div class="table-wrap panel"><table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>
+      <div class="more" ${S.mode === 'scor' && visibleFlags().length > S.shown ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
+      <aside class="pane panel${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
-    <p class="hint" style="margin-top:12px">${esc(C.flagged.note)}</p>`;
+    <p class="hint foot-note">${esc(C.flagged.note)}</p>`;
 }
 
 function zoomFor(f, dayList) {
@@ -384,6 +462,12 @@ function zoomOver(mins) {
   return { from: Math.max(0, lo - pad), to: Math.min(1440, hi + pad) };
 }
 
+// Width of the day axis inside the detail pane (pane padding and frames taken off), so its labels keep their size.
+function paneAxisW() {
+  const w = $('#pane')?.clientWidth || (innerWidth <= 1180 ? Math.min(640, innerWidth) : 420);
+  return Math.round(Math.max(260, Math.min(560, w - 76)));
+}
+
 function paneHTML() {
   const f = S.flagByRand.get(S.selected);
   const P = C.flagged.detail;
@@ -397,20 +481,20 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<button class="btn btn-line pane-back" data-act="close-pane">← ${esc(P.close)}</button>
-    <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b style="color:var(--ink)">${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
+  return `<button class="btn btn-line btn-small pane-back" data-act="close-pane">← ${esc(P.close)}</button>
+    <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
     <h2>${esc(top?.title)}</h2>
-    <div class="dayline"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
-      ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), 360, a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
-      <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
-    <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
-    <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint" style="margin:8px 0 0">${esc(f.scoreText)}</p></div>
+    <div class="dayline anim"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
+      ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), paneAxisW(), a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
+      <div class="legend-row"><span><i class="lk-flag"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i class="lk-tick"></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="lk-night"></i>noapte</span>${zoom ? `<span><i class="lk-lupa"></i>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
+    <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><div class="finding-head">${signOf(x.type)}<p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p></div>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
+    <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint parts-note">${esc(f.scoreText)}</p></div>
     <div><h3>Avizul</h3><dl class="ev">
       <dt>${esc(fields.zi)}</dt><dd>${esc(dayLabel(a.zi))}</dd><dt>${esc(fields.ora)}</dt><dd>${esc(a.ts?.slice(11) || timeOf(a))}</dd>
       <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
       <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
       <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></div>
-    <div class="acts">${a.veh ? `<a class="btn btn-dark" href="#/vehicul/${encodeURIComponent(a.veh)}">${esc(P.vehicleHistory)} ${esc(a.veh)}</a>` : ''}${a.op ? `<a class="btn btn-line" href="#/operator/${encodeURIComponent(a.op)}">${esc(P.operatorHistory)} ${esc(a.op)}</a>` : ''}</div>
+    <div class="acts">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">${esc(P.vehicleHistory)} ${esc(a.veh)}</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">${esc(P.operatorHistory)} ${esc(a.op)}</a>` : ''}</div>
     <p class="hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
 
@@ -487,16 +571,17 @@ function renderOverview() {
   const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(mijlocLabel(m)), value: x.v, text: `${num(x.v)} m³ · ${num(x.n)}` }));
   const sRows = [...byS].sort((x, y) => y[1] - x[1]).map(([s, n]) => ({ label: esc(statusLabel(s)), value: n, text: num(n) }));
   const dRows = [...byD].sort().map(([d, x]) => ({ label: esc(dayShort.format(asDate(d))), value: x.v, text: `${num(x.v)} m³` }));
-  const tRows = typeKeys().map((k) => ({ label: `<a href="#/semnalate" data-filter-link="${k}">${esc(typeLabel(k))}</a>`, value: (S.result.byType[k] || []).length, text: num((S.result.byType[k] || []).length) }));
-  main().innerHTML = `<div class="page-head"><h1>${esc(O.title)}</h1><p>${esc(O.intro)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
-    <p class="lead">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
+  const tRows = typeKeys().map((k) => ({ label: `<span class="lbl-sign">${signOf(k)}<a href="#/semnalate" data-filter-link="${k}">${esc(typeLabel(k))}</a></span>`, value: (S.result.byType[k] || []).length, text: num((S.result.byType[k] || []).length) }));
+  main().innerHTML = `${pageHead(O.title, O.intro)}
+    <p class="lead-stat">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
     <div class="charts">
-      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), 1280)}</section>
-      <section class="panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
-      <section class="panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows)}<p style="margin-top:14px"><a class="btn btn-dark" href="#/semnalate">${esc(O.cta)}</a></p></section>
-      ${dRows.length > 1 ? `<section class="panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
-      <section class="panel ${dRows.length > 1 ? '' : 'wide'}"><h2>${esc(O.byStatus.title)}</h2><p>${esc(O.byStatus.hint)}</p>${V.hbars(sRows)}</section>
+      <section class="chart anim wait panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, în roșu și pe scara lor: avizele semnalate pe oră. Orele de noapte sunt hașurate.</p>${V.hourBars(hours, fh, nightHours(), chartW(1280))}</section>
+      <section class="chart anim wait panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
+      <section class="chart anim wait panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows, { flag: true })}<a class="btn btn-small" href="#/semnalate">${esc(O.cta)}</a></section>
+      ${dRows.length > 1 ? `<section class="chart anim wait panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
+      <section class="chart anim wait panel ${dRows.length > 1 ? '' : 'wide'}"><h2>${esc(O.byStatus.title)}</h2><p>${esc(O.byStatus.hint)}</p>${V.hbars(sRows)}</section>
     </div>`;
+  arm();
 }
 
 // ---------- compare ----------
@@ -514,8 +599,8 @@ async function renderCompare(token) {
   const L = C.compare.labels;
   if (!S.cmp) S.cmp = { a: S.available[0], b: S.available[Math.min(1, S.available.length - 1)], data: null };
   const opts = (sel) => S.available.map((d) => `<option value="${esc(d)}" ${d === sel ? 'selected' : ''}>${esc(dayLabel(d))}</option>`).join('');
-  const head = `<div class="page-head"><h1>${esc(C.compare.title)}</h1><p>${esc(C.compare.explanation)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
-    <form class="cmp-pick" id="cmp-form"><label>${esc(C.compare.dayA)}<select name="a">${opts(S.cmp.a)}</select></label><label>${esc(C.compare.dayB)}<select name="b">${opts(S.cmp.b)}</select></label><button class="btn btn-dark" type="submit">${esc(C.compare.button)}</button></form>`;
+  const head = `${pageHead(C.compare.title, C.compare.explanation)}
+    <form class="cmp-pick" id="cmp-form"><label>${esc(C.compare.dayA)}<span class="field"><select name="a">${opts(S.cmp.a)}</select></span></label><label>${esc(C.compare.dayB)}<span class="field"><select name="b">${opts(S.cmp.b)}</select></span></label><button class="btn" type="submit">${esc(C.compare.button)}</button></form>`;
   if (S.cmp.a === S.cmp.b) { main().innerHTML = head + `<p class="field-error" role="alert">${esc(C.compare.sameDay)}</p>`; return; }
   const key = `${S.cmp.a}|${S.cmp.b}|${S.demo}|${JSON.stringify(S.settings)}`;
   if (S.cmp.key !== key) {
@@ -532,10 +617,11 @@ async function renderCompare(token) {
     return `<tr><td>${esc(label)}</td><td>${num(va, d)}</td><td>${num(vb, d)}</td><td class="${flag && diff > 0 ? 'delta-up' : ''}">${diff > 0 ? '+' : ''}${num(diff, d)}</td></tr>`;
   };
   main().innerHTML = head + `<div class="charts">
-    <section class="panel"><h2>${esc(C.entity.summary)}</h2><table class="cmp"><thead><tr><th></th><th>${esc(dayShort.format(asDate(a.zi)))}</th><th>${esc(dayShort.format(asDate(b.zi)))}</th><th>${esc(L.diferenta)}</th></tr></thead><tbody>
+    <section class="chart panel"><h2>${esc(C.entity.summary)}</h2><table class="cmp"><thead><tr><th></th><th>${esc(dayShort.format(asDate(a.zi)))}</th><th>${esc(dayShort.format(asDate(b.zi)))}</th><th>${esc(L.diferenta)}</th></tr></thead><tbody>
       ${row(L.avize, a.avize.length, b.avize.length, 0, false)}${row(L.volum, a.vol, b.vol, 0, false)}${row(L.semnalate, a.res.flags.length, b.res.flags.length)}${row(L.rata, rate(a), rate(b), 1)}
       ${typeKeys().map((k) => row(typeLabel(k), (a.res.byType[k] || []).length, (b.res.byType[k] || []).length)).join('')}</tbody></table></section>
-    <section class="panel"><h2>Avize semnalate pe ore</h2><p class="hint">Unde apar diferențele dintre zile: câte avize semnalate pe fiecare oră.</p><p><span style="color:var(--ink);font-weight:600">— ${esc(dayShort.format(asDate(a.zi)))}</span> · <span style="color:var(--mute);font-weight:600">- - ${esc(dayShort.format(asDate(b.zi)))}</span></p>${V.hourLines(a.fh, b.fh, a.res.thresholds?.noapte?.hours ?? nightHours())}</section></div>`;
+    <section class="chart anim wait panel"><h2>Avize semnalate pe ore</h2><p class="hint">Unde apar diferențele dintre zile: câte avize semnalate pe fiecare oră.</p><div class="legend-row"><span><svg width="28" height="12" aria-hidden="true"><path d="M0 6H28" class="ln-a"/><rect x="10.5" y="2.5" width="7" height="7" class="mk-a"/></svg>${esc(dayShort.format(asDate(a.zi)))}</span><span><svg width="28" height="12" aria-hidden="true"><path d="M0 6H28" class="ln-b"/><circle cx="14" cy="6" r="3.6" class="mk-b"/></svg>${esc(dayShort.format(asDate(b.zi)))}</span></div>${V.hourLines(a.fh, b.fh, a.res.thresholds?.noapte?.hours ?? nightHours(), chartW(640, { cols: chartCols() }))}</section></div>`;
+  arm();
 }
 
 // ---------- entity history ----------
@@ -548,7 +634,7 @@ async function renderEntity(r, token) {
   if (S.demo) list = S.avize.filter((a) => (isVeh ? a.veh : a.op) === id);
   else list = D.fromObjects(await (isVeh ? api.vehicleAvize(id) : api.operatorAvize(id)));
   if (token !== seq) return;
-  if (!list.length) return showEmpty({ ...C.states.empty.noHistory }, 'back-list');
+  if (!list.length) return showEmpty({ ...C.states.empty.noHistory }, 'back-list', 'ring');
   list.sort((x, y) => x.min - y.min);
   const own = D.detect(list, S.settings, S.stats || D.computeStats(list));
   const ownMap = new Map(own.flags.map((f) => [f.aviz.rand, f]));
@@ -562,25 +648,28 @@ async function renderEntity(r, token) {
   const blocks = [...days].map(([zi, l]) => {
     const fl = l.filter(isFlag);
     const zoom = zoomOver(fl.map(tod));
-    const axis = V.dayAxis(l.filter((a) => !isFlag(a)).map(tod), fl.map(tod), nightHours(), zoom, null, 1200, isVeh ? 'Ziua vehiculului' : 'Ziua operatorului');
+    const axis = V.dayAxis(l.filter((a) => !isFlag(a)).map(tod), fl.map(tod), nightHours(), zoom, null, chartW(1200, { extra: 34 }), isVeh ? 'Ziua vehiculului' : 'Ziua operatorului');
     const rows = l.map((a) => {
       const f = flagOf(a);
       const t = f && (f.findings.find((x) => x.type === f.primary) || f.findings[0]);
       return `<tr class="${f ? 'is-flag' : ''}"><td>${f ? `<span class="score l${f.level}">${f.score}</span>` : ''}</td><td class="code">${esc(a.id)}</td><td class="n">${timeOf(a)}</td><td>${esc((isVeh ? a.op : a.veh) || '—')}</td><td>${esc(a.prov || '—')}</td><td class="n">${num(a.vol, 1)}</td><td class="why">${esc(t?.title || '')}</td></tr>`;
     }).join('');
     return `<details class="dayblock" ${fl.length ? 'open' : ''}><summary><strong>${esc(dayLabel(zi))}</strong> <span>${count(l.length, 'aviz')}${fl.length ? ` · ${num(fl.length)} semnalate` : ''}</span></summary>
-      <div class="dayline" style="margin:8px 0">${axis}<div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)} (${fl.length})</span><span><i></i>${esc(C.flagged.detail.timelineNormal)} (${l.length - fl.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
+      <div class="dayline anim wait">${axis}<div class="legend-row"><span><i class="lk-flag"></i>${esc(C.flagged.detail.timelineFlagged)} (${fl.length})</span><span><i class="lk-tick"></i>${esc(C.flagged.detail.timelineNormal)} (${l.length - fl.length})</span><span><i class="lk-night"></i>noapte</span>${zoom ? `<span><i class="lk-lupa"></i>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
       <div class="table-wrap"><table class="list static"><thead><tr><th>${esc(C.flagged.columns.scor)}</th><th>${esc(C.flagged.columns.aviz)}</th><th class="n">${esc(C.flagged.columns.ora)}</th><th>${esc(isVeh ? C.flagged.columns.operator : C.flagged.columns.vehicul)}</th><th>${esc(C.flagged.detail.fields.provenienta)}</th><th class="n">${esc(C.flagged.columns.volum)}</th><th>${esc(C.flagged.columns.motiv)}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }).join('');
   const F = E.fields;
-  main().innerHTML = `<div class="page-head"><h1>${esc(fill(isVeh ? E.vehicleTitle : E.operatorTitle, { id }))}</h1><p>${esc(E.note)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+  main().innerHTML = `${pageHead(fill(isVeh ? E.vehicleTitle : E.operatorTitle, { id }), E.note)}
     <dl class="entity-sum"><div><dt>${esc(F.avize)}</dt><dd>${num(list.length)}</dd></div><div><dt>${esc(F.semnalate)}</dt><dd>${num(flaggedN)}</dd></div><div><dt>${esc(F.zile)}</dt><dd>${num(days.size)}</dd></div><div><dt>${esc(F.volum)}</dt><dd>${num(vol, 1)}</dd></div><div><dt>${esc(isVeh ? F.operatori : F.vehicule)}</dt><dd>${num(others)}</dd></div></dl>
-    <section class="panel"><h2>${esc(E.timeline)}</h2>${blocks}</section>
+    <section class="chart panel"><h2>${esc(E.timeline)}</h2>${blocks}</section>
     <a class="btn btn-line back" href="#/semnalate">← ${esc(E.back)}</a>`;
+  arm();
 }
 
 // ---------- events ----------
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('#menu-toggle')) { setMenu(!$('#site-header').classList.contains('nav-open')); return; }
+  if ($('#site-header').classList.contains('nav-open') && (e.target.closest('#nav a') || !e.target.closest('#site-header'))) setMenu(false);
   if (S.daysOpen && !e.target.closest('.days')) { S.daysOpen = false; renderShell(route()); }
   const t = e.target.closest('button, a, tr[data-rand]');
   if (!t) return;
@@ -647,6 +736,7 @@ document.addEventListener('change', (e) => { const k = e.target.dataset?.thr; if
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if ($('#site-header').classList.contains('nav-open')) { setMenu(false); $('#menu-toggle').focus(); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
     closePane();
     return;
@@ -672,5 +762,15 @@ function resetData() {
   S.days = store.get('zile', []);
 }
 
-window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
+// Intrarea unui ecran: o ridicare scurtă. Clasa se scoate după puțin, ca reafișările (filtre, praguri) să n-o repete.
+function enter() {
+  const m = main();
+  m.classList.remove('enter');
+  void m.offsetWidth;
+  m.classList.add('enter');
+  clearTimeout(enter.t);
+  enter.t = setTimeout(() => m.classList.remove('enter'), 900);
+}
+window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); enter(); await render(); $('#main')?.focus({ preventScroll: true }); });
+enter();
 render();

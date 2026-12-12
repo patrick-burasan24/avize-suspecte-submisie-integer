@@ -23,6 +23,13 @@ Pe GitHub Pages, spațiul de stocare al browserului e comun tuturor paginilor de
 | `#/comparatie` | Două zile puse una lângă alta |
 | `#/vehicul/VEH-…`, `#/operator/OP-…` | Istoricul unui vehicul sau operator, zi cu zi, cu avizele semnalate marcate |
 
+## Aspect
+
+Fiecare ecran e o foaie dintr-o hartă de amenajament silvic, în limbajul vizual al proiectului-soră „Raza de acțiune a agentului economic”: hârtie și tuș, linii duble, albastru de topograf pentru avizele obișnuite și roșu de marcaj doar pentru cele semnalate. Sistemul complet e în `DESIGN.md`.
+
+- Fontul Archivo, cu axa de lățime, se încarcă de la Google Fonts. Dacă nu răspunde, aplicația folosește fața locală din `assets/fonts/`, fără axa de lățime; restul aplicației nu depinde de nimic extern.
+- Ilustrațiile hărții (`js/standmap.js`, `assets/stand-band.svg`) sunt generate cu `tools/make_standmap.py` (sămânță fixă, deci același rezultat de fiecare dată): `python3 tools/make_standmap.py .` din rădăcina proiectului. Nu arată un loc real și nu poartă date.
+
 ## Cum se detectează
 
 Codul e în `js/detect.js`. Pragurile se calculează din datele zilelor alese și se pot muta din aplicație.

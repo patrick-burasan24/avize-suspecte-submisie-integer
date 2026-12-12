@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "text-occlusion",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T11:03:13.993Z",
+        "reason": "decorative aria-hidden parcel labels of the illustrative stand map sit under the cartouche and legend by design: the map is the ground and the panels lie over it, as on a printed sheet"
+      }
+    ]
+  }
+}

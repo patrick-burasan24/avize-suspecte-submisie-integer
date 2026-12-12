@@ -1,261 +1,339 @@
 ---
 name: Avize suspecte
-description: Inspector's worklist for suspicious timber-transport notices, each vehicle's day read like a tachograph trace.
+description: Inspector's worklist for suspicious timber-transport notices, drawn as sheets of a forest-management stand map: ordinary notices in surveyor's ink, flagged ones in red pencil.
 colors:
-  shell: "#1e2328"
-  shell-raised: "#343b42"
-  shell-line: "#4a535c"
-  shell-ink: "#e4e8ea"
-  shell-mute: "#a3afb8"
-  ground: "#e4e8ea"
-  surface: "#ffffff"
-  line: "#c9d1d6"
-  line-soft: "#e4e8ea"
-  ink: "#1b2025"
-  mute: "#56656f"
-  night: "#dde3e6"
-  red: "#d7262e"
-  red-ink: "#b3141c"
-  red-mid: "#e9858a"
-  red-pale: "#f4c7c9"
-  red-tint: "#fcedee"
-  focus: "#1e6fd9"
-  demo-bg: "#fff4d6"
-  demo-ink: "#5c4400"
+  mark: "#c1401f"
+  mark-hi: "#a6361a"
+  mark-tint: "rgba(193, 64, 31, .08)"
+  route: "#34408f"
+  paper: "#eef1ea"
+  sheet: "#f8f9f5"
+  field-white: "#ffffff"
+  ink: "#17231c"
+  ink-2: "#4a574e"
+  rule: "#b3bdb5"
+  rule-soft: "#d5dcd5"
+  molid: "#6b998b"
+  brad: "#86ae9f"
+  fag: "#9cc27c"
+  stejar: "#d8bd6a"
+  pin: "#8eab6b"
+  carpen: "#b9d19a"
+  other-species: "#c9d0c6"
+  contour: "#9a6b3f"
+  water: "#2f6f9f"
+  warn-ink: "#5e4500"
+  warn-bg: "#fbedb8"
+  warn-line: "#c9a43a"
 typography:
   display:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(34px, 4.2vw, 54px)"
-    fontWeight: 800
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo H1 Fallback', sans-serif"
+    fontSize: "clamp(2rem, 3.9vw, 3.2rem)"
+    fontWeight: 750
+    lineHeight: 1.03
+    letterSpacing: "-0.035em"
+    fontVariation: "'wdth' 116"
+  headline:
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo H2 Fallback', sans-serif"
+    fontSize: "clamp(1.85rem, 3.6vw, 2.8rem)"
+    fontWeight: 750
+    lineHeight: 1.08
+    letterSpacing: "-0.025em"
+    fontVariation: "'wdth' 112"
+  sheet-title:
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo H1 Fallback', sans-serif"
+    fontSize: "clamp(1.45rem, 2.5vw, 2rem)"
+    fontWeight: 750
     lineHeight: 1.05
     letterSpacing: "-0.03em"
-  headline:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "30px"
-    fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.02em"
+    fontVariation: "'wdth' 114"
   title:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "22px"
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
+    fontSize: "1.08rem"
     fontWeight: 700
     lineHeight: 1.25
-    letterSpacing: "-0.01em"
-  section:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "16px"
-    fontWeight: 700
-    lineHeight: 1.3
   body:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "15px"
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.5
-    fontFeature: "tnum"
+    lineHeight: 1.6
   data:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "13px"
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
+    fontSize: "0.8125rem"
     fontWeight: 400
     lineHeight: 1.5
     fontFeature: "tnum"
   label:
-    fontFamily: "Archivo, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
+    fontSize: "0.72rem"
+    fontWeight: 800
+    letterSpacing: "0.09em"
+    fontVariation: "'wdth' 110"
+  chart-lettering:
+    fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
     fontSize: "12px"
     fontWeight: 600
-    lineHeight: 1.4
+    fontVariation: "'wdth' 88"
 rounded:
-  xs: "4px"
-  sm: "6px"
-  md: "8px"
-  pill: "999px"
+  none: "0px"
+  tick: "2px"
+  control: "4px"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
+  gutter: "clamp(1rem, 3vw, 2rem)"
+  panel-gap: "1rem"
+  section: "clamp(3.5rem, 8vw, 6.5rem)"
 components:
-  button-dark:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.sm}"
-    padding: "7px 14px"
-    height: "36px"
-  button-dark-hover:
-    backgroundColor: "#2f363d"
+  button-primary:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.field-white}"
+    rounded: "{rounded.control}"
+    padding: "0.65rem 1.3rem"
+    height: "48px"
+  button-mark:
+    backgroundColor: "{colors.mark}"
+    textColor: "{colors.field-white}"
+    rounded: "{rounded.control}"
+    padding: "0.65rem 1.3rem"
+    height: "48px"
   button-line:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.shell}"
-    rounded: "{rounded.sm}"
-    padding: "7px 14px"
-    height: "36px"
-  button-line-hover:
-    backgroundColor: "{colors.ground}"
-  button-light:
-    backgroundColor: "{colors.shell-ink}"
-    textColor: "{colors.shell}"
-    rounded: "{rounded.sm}"
-    padding: "7px 14px"
-    height: "36px"
-  button-ghost:
     backgroundColor: "transparent"
-    textColor: "{colors.shell-ink}"
-    rounded: "{rounded.sm}"
-    padding: "7px 14px"
-    height: "36px"
-  chip:
-    backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    padding: "6px 12px"
-    height: "32px"
+    rounded: "{rounded.control}"
+    padding: "0.4rem 1rem"
+    height: "44px"
+  button-line-hover:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.field-white}"
+  chip:
+    backgroundColor: "{colors.field-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tick}"
+    padding: "0.3rem 0.85rem"
+    height: "40px"
   chip-pressed:
-    backgroundColor: "{colors.shell}"
-    textColor: "{colors.surface}"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.field-white}"
   score-high:
-    backgroundColor: "{colors.red}"
-    textColor: "{colors.surface}"
-    rounded: "{rounded.xs}"
-    width: "34px"
+    backgroundColor: "{colors.mark}"
+    textColor: "{colors.field-white}"
+    rounded: "{rounded.tick}"
+    width: "38px"
   score-mid:
-    backgroundColor: "{colors.red-mid}"
-    textColor: "#2a0b0d"
-    rounded: "{rounded.xs}"
-    width: "34px"
+    backgroundColor: "rgba(193, 64, 31, .14)"
+    textColor: "{colors.mark-hi}"
+    rounded: "{rounded.tick}"
+    width: "38px"
   score-low:
-    backgroundColor: "{colors.red-pale}"
-    textColor: "#2a0b0d"
-    rounded: "{rounded.xs}"
-    width: "34px"
-  panel:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.md}"
-    padding: "18px"
+    backgroundColor: "{colors.field-white}"
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.tick}"
+    width: "38px"
+  panel-sheet:
+    backgroundColor: "{colors.sheet}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+  cartouche:
+    backgroundColor: "rgba(248, 249, 245, .95)"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "clamp(1.4rem, 3vw, 2.2rem)"
+  table-row:
+    backgroundColor: "{colors.field-white}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tick}"
+    padding: "0.62rem 0.7rem"
+  table-row-selected:
+    backgroundColor: "#fbefeb"
+    textColor: "{colors.mark-hi}"
   detail-pane:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.md}"
-    padding: "22px"
+    backgroundColor: "{colors.sheet}"
+    rounded: "{rounded.none}"
+    padding: "1.25rem 1.3rem"
     width: "420px"
-  row-selected:
-    backgroundColor: "{colors.red-tint}"
-    textColor: "{colors.red-ink}"
+  badge-demo:
+    backgroundColor: "{colors.warn-bg}"
+    textColor: "{colors.warn-ink}"
+    rounded: "{rounded.tick}"
+    padding: "1px 7px"
 ---
 
 # Design System: Avize suspecte
 
+> Restyled on request in the visual language of the sister project "Raza de acțiune a agentului economic" (`zebra-hack-economic-range-mockup-redesign-harta-amenajament`). It replaces the earlier graphite "tachograph" direction. Behaviour, copy and detection logic are unchanged; only the surface changed.
+
 ## Overview
 
-**Creative North Star: "The Tachograph Trace"**
+**Creative North Star: "The Stand Map, Surveyed"**
 
-Every vehicle's day is read as the trace a tachograph leaves: a 24-hour band per table row, and in the detail pane the full day axis with a magnifier ("lupă") that opens the suspicious minutes at minute scale. The product is a dense working tool for an inspector at a laptop, not an admin dashboard: no big number cards, no colored status pills, one red that always means "look here".
+Every screen is a sheet of a Romanian forest-management stand map (hartă de amenajament silvic). Parcels are tinted by species, conifers carry hatching, brown contours run under everything, and a title block (cartouche) sits on a strip of map. The inspector's work is drawn the way a surveyor would draw it: **ordinary notices are recorded in surveyor's blue-violet ink, flagged notices are marked over them in red pencil**, and the whole thing is framed in black neatlines with a second rule. Nothing here is an admin dashboard: no number cards, no rounded SaaS panels, no graphite bar.
 
-A graphite top bar sits over a cool blue-gray ground; work happens on white surfaces with hairline borders and small corners. Night hours are shaded on every time chart, so "at night" is visible before it is read. One interface face, Archivo, with tabular figures everywhere, so times, scores and volumes align in columns.
+The product is still a dense working tool. The list, the day strip and the detail pane keep the density of a working plan: thin ink rules, small tracked labels, tabular figures, generous paper between sheets. The tone is calm and factual: "merită verificat", never "fraudă".
 
 **Key Characteristics:**
-- Graphite shell, cool ground, white work surfaces, hairline borders.
-- Red reserved for flagged notices and severity; everything else is graphite and slate.
-- Time drawn linearly (00–24) with shaded night and a minute-scale zoom.
-- One family (Archivo), tabular numerals, weight carries hierarchy.
-- Flat: depth comes from tone and borders, not shadows.
+- Cool map-paper ground (paper), lighter sheets (sheet), white only for records you can touch (field-white).
+- Ink neatlines and double rules instead of shadows; square sheets, 4px controls, 2px marks.
+- Archivo, with the width axis (`wdth`) assigning role: wide for titles, normal for reading, condensed for lettering on charts.
+- Vermilion for what is flagged; blue-violet for what is recorded; ink for structure.
+- A survey-draw motion grammar with full reduced-motion fallbacks.
 
 ## Colors
 
-A cold, near-monochrome slate palette with one tachograph red.
+A cool, desaturated forest-plan palette: grey-green paper and ink, two survey inks and one red pencil. Species tints exist only in the illustrative backdrop and its symbols.
 
 ### Primary
-- **Tachograph Red** (#d7262e): flagged ticks on strips and axes, the flagged-per-hour strip, score badges at the highest tier, score-part bars. Never decoration, never a generic accent.
-- **Red Ink** (#b3141c): red text on white (selected notice code, increases in the comparison table, error headings), 6.2:1.
-- **Severity tints** (#e9858a, #f4c7c9): middle and low score tiers; **Red Tint** (#fcedee) for the selected row and the zoom band background.
+- **Red Pencil Vermilion** (mark, #c1401f): flagged notices and severity: flagged ticks on strips and axes, the flagged-per-hour strip, score badges at the highest tier, score-part bars, the selected row's frame, the zoom ("lupă") band. Also the single primary call to action ("Vezi avizele de verificat"), the current-page underline in the nav and link underlines. White on it is 5.2:1.
+- **Pressed Vermilion** (mark-hi, #a6361a): red text on paper, sheet or white (selected notice code, mid-tier score digits, increases in the comparison table, error headings) and the hover of the vermilion button.
+- **Vermilion Wash** (mark-tint, 8%): the selected row, the zoom band, the caveat note and the "lupă" legend sign.
+
+### Secondary
+- **Surveyor Blue-Violet** (route, #34408f): every ordinary notice: ticks on day strips and axes, hour bars, volume and count bars, the second day in the comparison, the stops of the "Cum citești" itinerary.
+
+### Tertiary (illustrative backdrop only)
+- **Molid, Brad, Fag, Stejar, Pin, Carpen, Other** (#6b998b, #86ae9f, #9cc27c, #d8bd6a, #8eab6b, #b9d19a, #c9d0c6): parcels of the stand map on the introduction page and on the strip behind each sheet title. Conifers carry hatching (45° molid, −45° brad), pine a dot screen. They never colour UI.
+- **Contour Brown** (#9a6b3f) and **Stream Blue** (#2f6f9f): contours, stream and their lettering.
 
 ### Neutral
-- **Graphite Shell** (#1e2328): top bar, primary buttons, pressed chips and segments, normal ticks and hour bars in charts. Raised shell (#343b42) marks the current nav item; shell line (#4a535c) outlines ghost buttons; shell ink (#e4e8ea) and shell mute (#a3afb8) are text on the bar.
-- **Cool Ground** (#e4e8ea): page background and group-row fill.
-- **Surface** (#ffffff): tables, panes, panels, popovers.
-- **Hairline** (#c9d1d6) for borders and chart grid; **Soft Hairline** (#e4e8ea) for row dividers and inner groups.
-- **Ink** (#1b2025) body text; **Slate Mute** (#56656f) secondary text, headers and axis labels, 5.6:1 on white.
-- **Night** (#dde3e6): shaded night hours in every time chart.
-- **Focus Blue** (#1e6fd9): focus rings only.
-- **Demo Notice** (#fff4d6 on #5c4400, border #ecd9a2): the demo-data bar only.
+- **Map Paper** (paper, #eef1ea): page ground, header, toolbar rail of the stand map.
+- **Sheet** (sheet, #f8f9f5): panels, cartouche, legend, tinted sections, table header.
+- **Field White** (#ffffff): table rows, filter chips, inputs, the day-axis band.
+- **Ink** (#17231c): text, neatlines, sheet frames, primary buttons, pressed chips, the footer.
+- **Faded Ink** (ink-2, #4a574e): secondary text, labels, notes (6.7:1 on paper).
+- **Rule / Soft Rule** (#b3bdb5 / #d5dcd5): dividers, row outlines, chart grid.
+- **Demo Notice** (#5e4500 on #fbedb8, border #c9a43a): the one off-palette mark, reserved for labelling demonstration data.
 
 ### Named Rules
-**The One Red Rule.** Red marks a flagged notice or its severity and nothing else; if an element is red, an inspector should be able to ask "which notice?" and get an answer.
+**The Red Pencil Rule.** Vermilion marks; it never paints. It appears as ticks, rings, thin frames, small fills (the score badge, the one primary button) or an 8% wash, never as a section or panel background. If an element is red, an inspector can ask "which notice?" and get an answer. The only non-notice uses are the one primary action, the current nav page and link underlines.
 
-**The Never Only Red Rule.** Every red signal also carries a number, a label or position (score digits, legend text, the separate flagged strip), so color is never the sole carrier.
+**The Route Ink Rule.** Everything that was recorded and is not flagged is blue-violet. Flagged notices are drawn over them in vermilion, never beside them in a second chart.
+
+**The Never Only Red Rule.** Every red signal also carries a number, a label or a position: score digits, legend text, the separate flagged strip, the sign beside the reason.
+
+**The Closed Legend Rule.** Species tints mean species and live only in the backdrop. The product's own data never uses them.
 
 ## Typography
 
-**Interface Font:** Archivo (self-hosted variable woff2, 100–900, latin and latin-ext for Romanian diacritics), falling back to system-ui. Grotesque, compact, neutral; numerals set tabular across the whole document (`font-variant-numeric: tabular-nums` on body).
+**Interface Font:** Archivo variable, `wdth` 62–125, `wght` 400–800, from Google Fonts (`<link>` in `index.html`). The self-hosted `assets/fonts/archivo-*.woff2` (weight axis only) stay as the family "Archivo Local" so text still renders when Google Fonts is unreachable, only without the width axis. Size-matched Arial fallbacks ("Archivo Fallback", "Archivo H1 Fallback", "Archivo H2 Fallback") keep text from reflowing.
 
 ### Hierarchy
-- **Display** (800, clamp(34px, 4.2vw, 54px), 1.05, -0.03em): the Introducere hero headline only.
-- **Headline** (800, 30px, 1.15, -0.02em; 24px at ≤720px): page titles such as "N avize de verificat", balanced wrap.
-- **Title** (700, 22px, 1.25, -0.01em): detail-pane reason, state headings, intro section titles; the lead sentence on Ansamblu uses 22px/1.35 at 400 with 800 for numbers.
-- **Section** (700, 16px): panel and thresholds headings.
-- **Body** (400, 15px, 1.5): running text; 14px in evidence and pane prose.
-- **Data** (13px): table cells, chips, evidence lists; codes in 700.
-- **Label** (600, 12px, slate mute): column headers, pane sub-headings (13px), legends, axis text (11px in SVG).
+- **Display** (750, clamp(2rem, 3.9vw, 3.2rem), 1.03, wdth 116): the introduction's cartouche h1 only.
+- **Headline** (750, clamp(1.85rem, 3.6vw, 2.8rem), 1.08, wdth 112): section h2s on the introduction page, held to 18–26ch.
+- **Sheet title** (750, clamp(1.45rem, 2.5vw, 2rem), 1.05, wdth 114): the h1 of every working screen, inside its cartouche.
+- **Title** (700, 1.08–1.4rem): h3, panel titles, the detail pane's reason.
+- **Body** (400, 1rem, 1.6): reading text at 58–68ch; 15px/1.5 in evidence and pane prose.
+- **Data** (13px, tabular): table cells, chips, evidence lists; codes in 700.
+- **Label** (800, 0.72rem, 0.09em, wdth 110, uppercase): table headers, evidence terms, legend titles, sheet fieldset titles.
+- **Chart lettering** (600, 12px, wdth 88): axis text in the hand-drawn SVG charts.
+
+### Named Rules
+**The Width Is Role Rule.** Wide for titles, normal for reading, condensed for lettering on charts. Never add a second typeface to get contrast.
+
+**The Tabular Figures Rule.** Every number a reader compares (scores, times, volumes, counts, dates in lists and tables) is set with tabular numerals.
 
 ## Layout
 
-- Page gutter 24px (16px at ≤980px); vertical rhythm in 4/8/12/16/24px steps.
-- **Avize semnalate:** two-column work grid, fluid table plus a 420px sticky detail pane, 16px gap. Table headers stick under the 60px top bar.
-- **≤1499px:** Operator and transport-mode columns hide and the row strip narrows to 132px, so the table never clips horizontally.
-- **≤1180px:** the detail pane becomes a full-height overlay sheet (slides up, max 640px wide, right-aligned) with a back button; the thresholds panel takes the right column on wide screens and moves above the list here.
-- **≤980px:** top bar wraps, nav drops to its own row, chart grid becomes one column, intro hero stacks.
-- **≤720px:** table rows become stacked cards (score, code, time on one line; reason and day strip full width); nav wraps; filter chips scroll horizontally.
-- Ansamblu and Comparație use a two-column grid of panels; wide panels span both. Intro sections are a 280px label column plus a 68ch body.
+- Page gutter `clamp(1rem, 3vw, 2rem)`. Working screens are fluid up to 1760px; the introduction uses a 1200px container over a full-bleed map.
+- **Header:** 68px (62px at ≤900px), paper ground, double ink bottom rule. Under it a **toolbar** rail (day picker, "Pragurile" toggle) and, in demo mode, the amber notice.
+- **Introduction:** full-bleed stand map (min-height clamp(640px, 100svh − header, 920px)) with a cartouche top-left (max 580px) and a legend bottom-right (max 300px); then alternating paper and sheet sections.
+- **Working screens:** a sheet-title cartouche on a map strip, then the content. **Avize semnalate** is a fluid table sheet plus a 420px sticky detail pane (16px gap); the table header sticks under the 68px header.
+- **≤1499px:** Operator and transport-mode columns hide; the row strip narrows to 132px.
+- **≤1180px:** the detail pane becomes a full-height overlay (slides up, max 640px, right-aligned) with a back button; the thresholds sheet moves above the list.
+- **≤1000px:** the hero legend moves to the second column.
+- **≤900px:** the nav becomes a hamburger with a clip-path drop sheet; the hero map becomes a band and the cartouche overlaps it; itinerary and two-column sections stack; chart grid is one column.
+- **≤860px:** table rows become stacked cards (score, code, time on one line; reason and day strip full width). Group headers and the empty state stay whole.
+- **≤720px:** the map strip behind sheet titles becomes a 58px band the cartouche overlaps; filter chips scroll horizontally.
+- **≤560px:** the toolbar label hides visually (kept for assistive technology).
+
+**The 44px Rule.** Buttons are 44–48px, nav links 44px, day-picker rows 44px; filter chips and segments are 40px with a mouse and 44px on coarse pointers.
 
 ## Elevation & Depth
 
-Flat. Hierarchy comes from the graphite/ground/white tonal stack and 1px hairlines.
+Flat paper. Depth is drawn, not cast: an ink frame plus a second line says "this is a sheet": an outline offset on the title strip and the cartouche, an inner 5px rule inside insets, a ring of paper then ink around the main table sheet and the detail pane. Shadows exist only where a sheet floats or responds.
 
-**Shadow Vocabulary**
-- `0 12px 32px rgb(16 22 28 / .22)`: the day-picker popover only, because it floats over content.
+- **Sheet:** `0 1px 1px rgba(23,35,28,.06), 0 10px 24px -14px rgba(23,35,28,.28)`: the legend, the example inset, the day-axis frame, popovers' resting state.
+- **Lift:** `0 2px 3px rgba(23,35,28,.08), 0 18px 34px -16px rgba(23,35,28,.36)`: the day picker, the mobile nav sheet, inset hover.
+- **Halo:** `0 0 0 3px sheet, 0 0 0 4.5px ink`: button hover and field focus. Focus itself is a 2.5px **ink** outline at 3px offset (white on the footer), so it stays visible on the vermilion selected row.
 
-**The Hairline Rule.** Cards, panes and tables separate by a 1px hairline on tone, never by a drop shadow.
+**The Double Rule.** A framed thing gets a second line, not a shadow.
 
 ## Shapes
 
-Small, consistent corners: 4px for score badges, tags and checkboxes; 6px for buttons, segments and inner groups; 8px for tables, panes, panels and popovers; full pill for filter chips only. The overlay sheet drops to square corners. Charts are hand-drawn SVG with thin strokes (1.4–2.4px ticks, 4px for the selected tick in the zoom).
+Sheets are square: cartouche, legend, panels, insets, the detail pane. Controls (buttons, fields, the segment control) have a 4px corner. Small printed marks (score badges, chips, table rows, badges) have a 2px corner. Circles are reserved for the logo and the loading spinner.
 
 ## Components
 
-**Buttons.** Quiet, solid, 36px tall (44px in the intro hero), 600 weight, 6px radius.
-- Dark (graphite fill, white text) is the primary action; Line (white, graphite 1px border) is secondary; Light (shell ink on graphite bar) is the Praguri toggle; Ghost (transparent, shell-line border) is the day picker. Disabled at 50% opacity. Hover shifts tone only.
+### Buttons
+Firm, inked and quiet until touched. 1.5px border, 700 weight. **Primary** is ink fill; **vermilion** is reserved for the one action that opens the list; **line** (transparent, ink border) fills with ink on hover and when pressed (`aria-expanded`). A trailing arrow nudges 4px on hover. Text buttons carry a vermilion underline.
 
-**Filter chips and segment.** Pill chips with a bold count; pressed state is graphite fill. The "După scor / Pe tipuri" segment is a 6px-radius bordered pair, pressed half graphite.
+### Filter chips and segment
+Chips are 2px-cornered white boxes with a conventional sign for the situation type, a label and a bold count; pressed is ink fill. The "După scor / Pe tipuri" segment is an ink-bordered 4px track with 3px padding; the pressed segment is ink fill.
 
-**Score badge.** Tabular digits in a 34px block (42px in the pane), three tiers: red/white, mid tint, pale tint, both tints with dark red-brown text.
+### Conventional signs (`js/art.js`)
+Each situation type has a 40×40 sign drawn from the map's vocabulary: a stack above the capacity line (volum), two overlapping sheets (cod repetat), three close ticks among far ones (vehicul în câteva minute), a hatched band with ticks (noapte), a vehicle tied to three operators and equal bars (the two optional checks). They appear on filter chips, group headers, findings, the type bars and in the introduction's "Patru semne" list.
 
-**Flagged table.** White, hairline row dividers, 13px; hover #f4f6f7; selected row in red tint with the code in red ink. Grouped mode inserts ground-colored group rows with a muted count.
+### Score badge
+Tabular digits in a 38px block with a 2px corner, three tiers: vermilion fill with white digits (70+), vermilion outline on a 14% wash (45–69), rule outline on white (0–44). The digits always say the number.
 
-**Day strip (signature).** 180×18px per row: shaded night, baseline, graphite ticks for ordinary notices, slightly heavier red ticks for flagged ones.
+### Flagged table
+A sheet with sticky label-type header over an ink rule; rows are separate white strips (4px apart) outlined in soft rule; hover outlines the row in ink; the selected row gets a 2px vermilion frame and a wash. Grouped mode inserts a ruled header with the type's sign and a muted count. In history tables, flagged rows carry the wash and a thin vermilion outline.
 
-**Day axis with lupă (signature).** In the pane and vehicle/operator history: 00–24 band with 3-hour grid, shaded night, ticks; connector lines open a red-tint zoom band labelled at minute scale, the selected notice drawn thicker. Legend below in 12px mute.
+### Day strip (signature)
+180×18px per row: hatched night, baseline, blue-violet ticks for ordinary notices, slightly heavier vermilion ticks for flagged ones.
 
-**Hour bars.** 24 graphite bars over shaded night, with a separate flagged-per-hour red strip beneath, labelled, never stacked on the bars.
+### Day axis with lupă (signature)
+In the pane and in the vehicle/operator history: a 00–24 band with 3-hour grid and hatched night; leader lines open a vermilion-wash zoom band labelled at minute scale; the selected notice is drawn thicker. Legend below. It sits in a framed figure with a sheet shadow.
 
-**Detail pane.** Sticky white card: score and code line, title-size reason, day axis, evidence (`dt` mute / `dd` 600), score breakdown as 8px red tracks, history buttons.
+### Hour bars and comparison lines
+24 bars hatched like a scale bar (blue-violet diagonal hatch ending in a 1.5px ink cap), a separate flagged-per-hour strip below in vermilion hatch, never stacked on the bars. The comparison draws day A in ink with square marks and day B in blue-violet with round marks.
 
-**Thresholds panel.** Inline (never modal) fieldset groups with range sliders in graphite accent, live output value and a 12px explanation.
+### Sheet title (cartouche on a map strip)
+Every working screen opens with a 95% sheet cartouche (ink frame, inner outline at −6px) holding the h1 and the subline, laid over a strip of the stand map framed by a double rule with tick marks and grid values.
 
-**Navigation.** Text links in shell mute on the graphite bar; current page gets raised-shell fill.
+### Detail pane
+Sticky sheet: score and code line, title-size reason, framed day axis, evidence as ruled rows (label-type terms, tabular values), score breakdown as hatched vermilion tracks, history buttons.
 
-**Tag.** 12px mute text in a dashed 4px box, for "Date demonstrative" and illustrative examples.
+### Thresholds sheet
+Inline (never modal): bordered groups with a label-type title and a rule, range sliders with ink accent, live output values and a 12px explanation.
+
+### Introduction (Persuade)
+Stand-map hero with cartouche (headline, lead, the animated day-of-notices strip, buttons) and legend ("Legendă": the signs that exist in the app, plus the three score tiers); an example inset with a day axis; a ruled "key" list of the four situations with signs; a four-stop itinerary (the last stop vermilion); two insets for the data source; a dashed caveat note; a closing line with the vermilion button; an ink footer.
+
+### States
+Sheets with a double rule: a dashed vermilion spinner and a hatched progress bar for loading; a small drawn day strip for empty states; error headings in pressed vermilion with one action. Demonstration data is always labelled by the amber notice and the "Date demonstrative" badge.
+
+### Navigation
+Text links on paper; hover washes 6% ink and draws a vermilion underline to 35%; the current page carries the full vermilion underline and `aria-current`. Under 900px a 44px bordered hamburger morphs to an X and reveals a ruled sheet.
+
+## Motion: the survey draw
+
+- **Eases:** `cubic-bezier(.16,1,.3,1)` for arrivals, `cubic-bezier(.45,0,.2,1)` for strokes. Only transform, opacity and stroke offsets animate.
+- **Introduction, first visit:** the parcels are plotted row by row, the contours are traced (staggered 70ms) and the stream draws; the cartouche lifts (0.25s) and the legend (0.5s). Inside the cartouche, **a day of notices** stamps in tick by tick (about 120 thin blue-violet ticks on a 00–24 band, night hatched), then the few flagged ones pin in vermilion and are circled with a red pencil stroke, and the caption fades in. It dramatises the headline: thousands of notices, a handful worth checking. The strip is an illustration with invented ticks and says so in its caption. Coming back to the page without reloading skips all of it.
+- **Day axis with lupă:** ordinary ticks stamp in left to right, flagged ones follow, the two leader lines draw toward the zoom, the zoom band opens and its ticks stamp in. It plays whenever a notice is chosen (the pane), and once when the axis scrolls into view (the introduction's example, the vehicle and operator histories).
+- **Charts:** hour bars grow from the baseline with their ink caps arriving after, the flagged-per-hour strip grows separately, horizontal bars fill from the left, the comparison lines are traced and their marks pin in. Each chart waits until it scrolls into view.
+- **Signs and itinerary:** the four situation signs draw themselves once in the "Patru semne" list (the stack drops over the capacity line, the sheets slide together, the ticks stamp); in "Cum citești" the stops pin in one by one and the dotted route is drawn between them.
+- **List and screens:** table rows rise in a short cascade when the screen is entered (not on every filter click); content rises 8px over .45s on route change; the logo's red tick grows on load.
+- **Mechanism:** a figure that should wait carries `anim wait` and is paused on its first frame until an IntersectionObserver gives it `go`; one that plays at once carries only `anim`. Stagger comes from `--i`, `--j`, `--k` and `--n` set in the markup.
+- **Reduced motion:** every rule above lives under `prefers-reduced-motion: no-preference`, so nothing is drawn, stamped or lifted; the spinner slows to 2.4s and everything shows in its final state.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep red (#d7262e, #b3141c and the severity tints) for flagged notices and severity only.
-- **Do** draw every time-of-day view on a linear 00–24 axis with night shaded in #dde3e6.
-- **Do** pair each red mark with a number, legend or label.
-- **Do** use Archivo with tabular figures for all numbers.
-- **Do** separate surfaces with 1px hairlines (#c9d1d6 / #e4e8ea) on the cool ground.
-- **Do** keep the flagged count in its own strip rather than stacked on totals.
+- **Do** set every surface on paper or sheet, framed in ink, with a second rule rather than a shadow.
+- **Do** draw ordinary notices in blue-violet and flagged notices in vermilion, on the same axis, with night hatched.
+- **Do** pair each red mark with a number, a legend entry or a sign.
+- **Do** use Archivo's width axis for hierarchy and tabular figures for every compared number.
+- **Do** keep taps at 44px or more on touch screens and label demonstration data wherever it appears.
+- **Do** give every sequence a reduced-motion path.
 
 ### Don't:
-- **Don't** build admin-dashboard number cards or colored status pills.
-- **Don't** add decorative shadows; the popover shadow is the only one.
-- **Don't** use red for chrome, open states, or a second data series.
-- **Don't** introduce a second typeface or icon fonts.
-- **Don't** let the table scroll sideways; hide secondary columns instead.
+- **Don't** build admin-dashboard number cards, rounded SaaS panels or a dark app bar.
+- **Don't** fill large areas with vermilion or use species tints as UI chrome.
+- **Don't** colour anything red that is not a flagged notice, its severity, the one primary action, the current page or a link underline.
+- **Don't** introduce a second typeface or icon fonts; signs are drawn SVG.
+- **Don't** round sheets; only controls (4px) and printed marks (2px) have corners.
+- **Don't** word anything as an accusation; a flag is a starting point for questions.
+- **Don't** let the table scroll sideways; hide secondary columns, then switch to cards.
+- **Don't** place the illustrative map where it could be read as the place of a notice: it is a backdrop and says so in the legend.
+
+## Provenance
+
+The stand-map illustrations carry no data and show no real place. `js/standmap.js` (hero, inline SVG) and `assets/stand-band.svg` (the strip behind sheet titles) were generated by `tools/make_standmap.py`, a seeded script (seed 20261212 for the hero, 20261219 for the strip; rerunning it reproduces both files byte for byte); parcel tints, hatching and numbering follow the sister project's legend. The design language itself comes from that project's `DESIGN.md`; this file records how it was merged with the needs of an inspector's worklist.
