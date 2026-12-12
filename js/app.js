@@ -793,7 +793,9 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (route().name !== 'semnalate' || !S.result || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.closest('input, select, textarea') || (e.target !== document.body && !e.target.closest('.work'))) return;
+  // Clicking a row or the pane leaves focus on <main tabindex="-1">, not on body: j/k must still work
+  // there. Only typing in a field (or the day picker) keeps the keys for itself.
+  if (e.target.closest?.('input, select, textarea, [contenteditable], .days-pop')) return;
   const k = e.key.toLowerCase();
   if (k !== 'j' && k !== 'k') return;
   const rows = [...document.querySelectorAll('#rows [data-rand]')];
@@ -802,9 +804,9 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(cur);
   const n = k === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
   const row = rows[n];
-  select(Number(row.dataset.rand), { focus: e.target !== document.body });
+  // Keyboard users tabbing through the list keep focus on the row they move to.
+  select(Number(row.dataset.rand), { focus: !!e.target.closest?.('#rows') });
   row.scrollIntoView({ block: 'nearest' });
-  if (e.target !== document.body) row.querySelector('.row-btn')?.focus();
   e.preventDefault();
 });
 
