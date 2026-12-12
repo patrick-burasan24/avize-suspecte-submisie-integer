@@ -183,8 +183,8 @@ const syncDaysCount = () => { const c = $('#days-count'); if (c) { const n = doc
 function daysPopHTML() {
   return `<div class="days-pop" id="days-pop" role="dialog" aria-label="${esc(C.days.label)}">
     <h2>${esc(C.days.hint)}</h2><p>${esc(C.days.note)}</p>
-    <form id="days-form"><div class="days-bulk" role="group" aria-label="Selectare rapidă"><button type="button" class="btn btn-line btn-small" id="days-all">${esc(C.days.selectAll)}</button><button type="button" class="btn btn-line btn-small" id="days-none">${esc(C.days.selectNone)}</button></div><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayAbbr.format(asDate(d)))}</label>`).join('')}</div>
-    <div class="days-foot"><span id="days-count" aria-live="polite">${daysCountText(S.days.length)}</span><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
+    <form id="days-form"><div class="days-bulk" role="group" aria-label="Selectare rapidă"><button type="button" class="btn btn-line btn-small" id="days-all">${esc(C.days.selectAll)}</button><button type="button" class="btn btn-line btn-small" id="days-none">${esc(C.days.selectNone)}</button></div><div class="days-foot"><span id="days-count" aria-live="polite">${daysCountText(S.days.length)}</span><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayAbbr.format(asDate(d)))}</label>`).join('')}</div>
+    </form></div>`;
 }
 
 const main = () => $('#main');
