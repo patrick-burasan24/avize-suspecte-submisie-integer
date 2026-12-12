@@ -72,6 +72,7 @@ const S = {
   avize: null, loadedKey: '', stats: null, result: null,
   byVehDay: new Map(), byOpDay: new Map(), flagByRand: new Map(),
   settings: { ...defaultSettings(), ...store.get('praguri', {}) },
+  depth: store.get('fisa', 'simplu') === 'avansat' ? 'avansat' : 'simplu',
   filter: 'toate', mode: store.get('afisare', {}).mode || 'scor', view: store.get('afisare', {}).view || 'tabel', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
   selected: null, thrOpen: false, daysOpen: false, fresh: false, lastRoute: '',
   status: { ...STATUS_RO }, cmp: null,
@@ -678,24 +679,52 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane" aria-label="Închide fișa avizului">Închide</button><button class="btn btn-line btn-small step-btn" data-step="-1" aria-label="Avizul anterior" ${pos <= 0 ? 'disabled' : ''}>${ARROW_L}<span>Anterior</span></button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small step-btn" data-step="1" aria-label="Avizul următor" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}><span>Următor</span>${Art.ARROW}</button></div>
-    <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
-    <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
-    <div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
-    <section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status"></p></section>
+  const adv = S.depth === 'avansat';
+  const others = f.findings.filter((x) => x !== top);
+  const opList = (a.op && S.byOpDay.get(`${a.op}|${a.zi}`)) || [];
+  const rankInDay = [...dayList].sort((x, y) => x.min - y.min).indexOf(a) + 1;
+  const dl = (rows) => `<dl class="ev">${rows.filter(Boolean).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>`;
+  const nav = `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane" aria-label="Închide fișa avizului">Închide</button><button class="btn btn-line btn-small step-btn" data-step="-1" aria-label="Avizul anterior" ${pos <= 0 ? 'disabled' : ''}>${ARROW_L}<span>Anterior</span></button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small step-btn" data-step="1" aria-label="Avizul următor" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}><span>Următor</span>${Art.ARROW}</button></div>`;
+  const depth = `<div class="seg pane-depth" role="group" aria-label="Cât de detaliată e fișa">${[['simplu', 'Simplu'], ['avansat', 'Avansat']].map(([k, l]) => `<button type="button" data-depth="${k}" aria-pressed="${S.depth === k}">${l}</button>`).join('')}</div>`;
+  const head = `<div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span>${depth}</div>
+    <h2>${esc(top?.title)}</h2>`;
+  const disclaimer = '<p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>';
+  const actions = `<div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>`;
+  const work = `<section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status"></p></section>`;
+
+  // Simplu: doar ce trebuie ca să decizi dacă verifici avizul — de ce e semnalat, cine, când, cât, și starea.
+  if (!adv) return `${nav}${head}
+    <p class="pane-why">${esc(top?.text)}</p>
+    <dl class="pane-facts"><div><dt>${esc(fields.ora)}</dt><dd>${timeOf(a)}</dd></div><div><dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd></div><div><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}</dd></div><div><dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd></div></dl>
+    ${others.length ? `<p class="pane-also"><span>Alte semnale</span>${others.map((x) => `<span class="pane-sig">${signOf(x.type)}${esc(typeLabel(x.type))}</span>`).join('')}</p>` : ''}
+    ${work}${actions}
+    <button type="button" class="link-btn pane-more" data-depth="avansat">Toate dovezile și datele avizului ${Art.ARROW}</button>
+    ${disclaimer}`;
+
+  // Avansat: tot ce știm despre aviz — dovezile fiecărei verificări, ziua vehiculului, calculul scorului, toate câmpurile și contextul zilei.
+  return `${nav}${head}${disclaimer}${actions}${work}
     <div class="dayline anim"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
       ${interactiveDayAxis(dayList, a, zoom)}
       <div class="legend-row"><span><i class="lk-flag"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i class="lk-tick"></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="lk-night"></i>noapte</span>${zoom ? `<span><i class="lk-lupa"></i>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
-    <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><div class="finding-head">${signOf(x.type)}<p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p></div>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
-    <details class="detail-fold"><summary>Cum s-a calculat prioritatea</summary><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint parts-note">${esc(f.scoreText)}</p></details>
-    <details class="detail-fold"><summary>Toate datele avizului</summary><dl class="ev">
-      <dt>${esc(fields.zi)}</dt><dd>${esc(dayLabel(a.zi))}</dd><dt>${esc(fields.ora)}</dt><dd>${esc(a.ts?.slice(11) || timeOf(a))}</dd>
-      <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
-      <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
-      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></details>
+    <section><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><div class="finding-head">${signOf(x.type)}<p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p></div>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</section>
+    <section><h3>Cum s-a calculat prioritatea</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint parts-note">${esc(f.scoreText)}</p></section>
+    <section><h3>Toate datele avizului</h3>${dl([
+      ['Cod aviz', esc(a.id || '—')], a.prefix != null && ['Prefix cod', esc(a.prefix)],
+      [fields.zi, esc(dayLabel(a.zi))], [fields.ora, esc(a.ts?.slice(11) || timeOf(a))], a.ts && ['Data emiterii (brut)', esc(a.ts)],
+      [fields.vehicul, esc(a.veh || '—')], [fields.operator, `${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}`],
+      [fields.provenienta, `${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}`], [fields.mijloc, esc(mijlocLabel(a.mijloc))],
+      a.categorie != null && ['Categorie', esc(a.categorie)], [fields.volum, `${num(a.vol, 2)} m³`], [fields.status, esc(statusLabel(a.status))],
+      ['Rând în export', esc(a.rand)],
+    ])}</section>
+    <section><h3>Contextul zilei</h3>${dl([
+      [a.veh ? 'Avizele vehiculului în ziua asta' : 'Avizele operatorului în ziua asta', `${dayList.length} (${flagged.length} semnalate)`],
+      rankInDay > 0 && ['Al câtelea aviz al zilei', `${rankInDay} din ${dayList.length}`],
+      a.veh && a.op && ['Avizele operatorului în ziua asta', `${opList.length} (${opList.filter((x) => S.flagByRand.has(x.rand)).length} semnalate)`],
+      ['Verificări care l-au prins', `${f.findings.length}: ${esc(f.findings.map((x) => typeLabel(x.type)).join(', '))}`],
+      pos >= 0 && ['Locul în lista filtrată', `${pos + 1} din ${order.length}`],
+    ])}</section>
     <p class="hint kbd-hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
-
 function interactiveDayAxis(dayList, selected, zoom) {
   // The graph links to time buckets; the exact notices below remain independently selectable,
   // including notices issued at the same second.
@@ -948,6 +977,7 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.filter) { S.filter = t.dataset.filter; S.shown = 100; S.selected = null; renderFlagged(); return; }
   if (t.dataset.filterLink) { S.filter = t.dataset.filterLink; S.selected = null; return; }
   if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode !== 'scor') S.sort = { key: 'score', dir: -1 }; S.shown = 100; store.set('afisare', { mode: S.mode, view: S.view }); renderFlagged(); $(`[data-mode="${S.mode}"]`)?.focus(); return; }
+  if (t.dataset.depth) { S.depth = t.dataset.depth; store.set('fisa', S.depth); const pane = $('#pane'); pane.innerHTML = paneHTML(); pane.scrollTop = 0; pane.querySelector(`.pane-depth [data-depth="${S.depth}"]`)?.focus({ preventScroll: true }); return; }
   if (t.dataset.view) { S.view = t.dataset.view; store.set('afisare', { mode: S.mode, view: S.view }); renderFlagged(); $(`[data-view="${S.view}"]`)?.focus(); return; }
   if (t.dataset.sort) {
     const k = t.dataset.sort;

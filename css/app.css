@@ -942,12 +942,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .case-work[data-status="working"] { background: var(--ws-working-bg); border-color: var(--ws-working); }
 .case-work[data-status="done"] { background: var(--ws-done-bg); border-color: var(--ws-done); }
 .case-work[data-status="rejected"] { background: var(--ws-rejected-bg); border-color: var(--ws-rejected); }
-.detail-fold { border-top: 1px solid var(--rule); padding-top: .8rem; }
-.detail-fold summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; list-style: none; cursor: pointer; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; font-variation-settings: "wdth" 110; }
-.detail-fold[open] summary { margin-bottom: .5rem; }
-.detail-fold summary::-webkit-details-marker { display: none; }
-.detail-fold summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s var(--ease); }
-.detail-fold[open] summary::after { transform: translateY(2px) rotate(-135deg); }
 .filters-toggle { display: none; }
 .filters-toggle .chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
 .filters-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
@@ -1131,3 +1125,31 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .tour-nav .btn { min-height: 40px; padding-inline: .9rem; }
 @media (pointer: coarse) { .tour-nav .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } .tour-card.in { animation: none; } }
+
+/* ---------- Fișa avizului: Simplu / Avansat ----------
+   Simplu răspunde la „merită verificat?”: motivul, patru fapte, starea. Avansat pune tot ce se știe, pe secțiuni deschise. */
+.pane-top .pane-depth { margin-left: auto; padding: 2px; }
+.pane-depth button { min-height: 34px; padding: 0 .8rem; font-size: .82rem; }
+@media (pointer: coarse) { .pane-depth button { min-height: 40px; } }
+.pane-why { margin: -.3rem 0 0; font-size: 1rem; line-height: 1.55; max-width: 62ch; }
+.pane-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
+.pane-facts div { padding: .65rem .85rem; min-width: 0; }
+.pane-facts div + div { border-left: 1px solid var(--rule); }
+.pane-facts dt { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; font-variation-settings: "wdth" 110; color: var(--ink-2); }
+.pane-facts dd { margin: .2rem 0 0; font-size: 1.05rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pane-also { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; margin: 0; font-size: .85rem; }
+.pane-also > span:first-child { margin-right: .2rem; font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-2); }
+.pane-sig { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .55rem .2rem .3rem; border: 1px solid var(--rule); border-radius: var(--tick); font-weight: 700; }
+.pane-sig .sym { width: 22px; height: 22px; }
+.pane-more { align-self: flex-start; gap: .4rem; }
+.pane-more .i { transition: transform .3s var(--ease); }
+.pane-more:hover .i { transform: translateX(4px); }
+.pane > section + section { border-top: 1px solid var(--rule); padding-top: 1rem; }
+/* aceeași coloană de etichete în toate tabelele din Avansat, ca valorile să cadă pe o singură verticală */
+.pane > section > .ev { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
+@media (max-width: 720px) {
+  .pane-facts { grid-template-columns: 1fr 1fr; }
+  .pane-facts div:nth-child(3) { border-left: 0; }
+  .pane-facts div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .pane-top .pane-depth { margin-left: 0; width: 100%; grid-auto-columns: 1fr; }
+}
