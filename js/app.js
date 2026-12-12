@@ -292,9 +292,11 @@ function renderIntro() {
         <figure class="inset inset-example" aria-label="${esc(X.label)}">
           <span class="badge badge-warn">${esc(X.tag)}</span>
           <h3 class="inset-title">${esc(X.title)}</h3>
-          <div class="demo-row"><span class="score l3">94</span><span class="code">AV-0000000</span><p>${esc(fill(C.motive.vehiculRapid, { n: 10, minute: 9 }))}</p></div>
-          <div class="dayline anim wait"><div class="dayline-head"><b>${esc(C.flagged.detail.timeline)}</b><span>VEH-000000</span></div><div id="example-axis"></div>
+          <div class="spec-notice"><span class="score l3">90</span><div><p class="spec-id"><b>AV-0000000</b><span>${esc(X.status)}</span></p><p class="spec-why">${esc(fill(C.motive.vehiculRapid, { n: 10, minute: 9 }))}</p></div></div>
+          <dl class="spec-facts">${X.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+          <div class="spec-day anim wait"><p class="spec-label"><b>${esc(X.dayTitle)}</b> · ${esc(X.dayHint)}</p><div id="example-axis"></div>
             <div class="legend-row"><span><i class="lk-flag"></i>${esc(C.flagged.detail.timelineFlagged)}</span><span><i class="lk-tick"></i>${esc(C.flagged.detail.timelineNormal)}</span><span><i class="lk-night"></i>${esc(X.night)}</span><span><i class="lk-lupa"></i>${esc(L.lupa)}</span></div></div>
+          <figcaption class="spec-read">${esc(X.read)}</figcaption>
         </figure>
       </div>
     </section>
@@ -333,7 +335,11 @@ function renderIntro() {
     </section>
   </article>`;
   const slot = $('#example-axis');
-  if (slot) slot.innerHTML = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134, Math.max(260, Math.min(560, slot.clientWidth)));
+  if (slot) {
+    const draw = () => { const w = Math.round(Math.min(560, slot.clientWidth)); if (w && w !== +slot.dataset.w) { slot.dataset.w = w; slot.innerHTML = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, null, w, X.dayTitle); } };
+    draw();
+    new ResizeObserver(draw).observe(slot);
+  }
   arm();
 }
 

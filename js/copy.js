@@ -77,6 +77,11 @@ export const COPY = {
       title: 'Așa arată un aviz semnalat',
       label: 'Exemplu de aviz semnalat',
       night: 'noapte',
+      status: 'De verificat',
+      facts: [['Vehicul', 'VEH-000000'], ['Interval', '02:06–02:15'], ['Avize în serie', '10']],
+      dayTitle: 'Ziua vehiculului',
+      dayHint: 'fiecare liniuță e un aviz',
+      read: 'Sus e toată ziua vehiculului. Lupa de jos mărește cele câteva minute de după ora 2 noaptea: zece avize, la un minut unul de altul. Un transport nu se încheie atât de repede, așa că avizul merită verificat.',
     },
 
     legenda: {
