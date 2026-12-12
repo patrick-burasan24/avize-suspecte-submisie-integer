@@ -1,5 +1,5 @@
 // Work records are scoped to the data source and the actual row, not just aviz_id.
-export const WORK_STATES = { todo: 'De verificat', working: 'În lucru', done: 'Verificat' };
+export const WORK_STATES = { todo: 'De verificat', working: 'În lucru', done: 'Verificat', rejected: 'Respins' };
 export const recordKey = (a, demo) => JSON.stringify([demo ? 'demo' : 'api', a.zi, a.rand, a.id, a.ts, a.veh, a.op]);
 export const workRecord = (records, a, demo) => records[recordKey(a, demo)] || { status: 'todo', note: '' };
 

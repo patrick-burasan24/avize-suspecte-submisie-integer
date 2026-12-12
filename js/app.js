@@ -34,6 +34,10 @@ const TYPE_COPY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', 
 const typeKeys = () => Object.keys(D.TYPES).filter((k) => S.settings[`${k}On`] !== false || (S.result?.byType[k] || []).length);
 const typeLabel = (k) => C.tipuri[TYPE_COPY[k]]?.short ?? D.TYPES[k]?.short ?? D.TYPES[k]?.label ?? k;
 const mijlocLabel = (m) => C.mijloc[m] ?? m ?? C.mijloc.necunoscut;
+// Verification state of an aviz: each state has its own colour (row bar, card edge, label).
+const stateOf = (a) => (WORK_STATES[workRecord(S.records, a, S.demo).status] ? workRecord(S.records, a, S.demo).status : 'todo');
+const stateTag = (a) => { const st = stateOf(a); return `<span class="work-state ws-${st}">${WORK_STATES[st]}</span>`; };
+const STATE_CLASSES = Object.keys(WORK_STATES).map((k) => `ws-row-${k}`);
 
 // ---------- state ----------
 const store = {
@@ -481,9 +485,9 @@ function stripFor(f) {
 function rowHTML(f) {
   const a = f.aviz;
   const sel = S.selected === a.rand;
-  return `<tr data-rand="${a.rand}" class="${sel ? 'is-sel' : ''}">
+  return `<tr data-rand="${a.rand}" class="ws-row-${stateOf(a)}${sel ? ' is-sel' : ''}">
     <td class="c-score"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span></td>
-    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button><span class="work-state">${WORK_STATES[workRecord(S.records, a, S.demo).status] || WORK_STATES.todo}</span></td>
+    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button>${stateTag(a)}</td>
     <td class="why">${whyText(f)}</td>
     <td class="c-strip">${stripFor(f)}</td>
     <td>${esc(a.veh || '—')}</td>
@@ -506,9 +510,9 @@ function headHTML() {
 
 function cardHTML(f) {
   const a = f.aviz, sel = S.selected === a.rand;
-  return `<article class="fcard${sel ? ' is-sel' : ''}" data-rand="${a.rand}">
+  return `<article class="fcard ws-row-${stateOf(a)}${sel ? ' is-sel' : ''}" data-rand="${a.rand}">
     <div class="fcard-top"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span><button type="button" class="row-btn code" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button><span class="fcard-time">${S.days.length > 1 ? `${esc(dayShort.format(asDate(a.zi)))} ` : ''}${timeOf(a)}</span></div>
-    <p class="why">${whyText(f)}</p><span class="work-state">${WORK_STATES[workRecord(S.records, a, S.demo).status] || WORK_STATES.todo}</span>
+    <p class="why">${whyText(f)}</p>${stateTag(a)}
     <div class="fcard-strip">${stripFor(f)}</div>
     <dl class="fcard-meta"><div><dt>${esc(C.flagged.columns.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd></div><div><dt>${esc(C.flagged.columns.operator)}</dt><dd>${esc(a.op || '—')}</dd></div><div><dt>Volum</dt><dd>${num(a.vol, 1)} m³</dd></div><div><dt>${esc(C.flagged.columns.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd></div></dl></article>`;
 }
@@ -617,7 +621,7 @@ function paneHTML() {
     <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b style="color:var(--ink)">${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
     <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
     <div class="acts case-actions">${a.veh ? `<a class="btn btn-dark" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
-    <section class="case-work"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status">Salvat doar în acest browser. Nu se sincronizează cu alți utilizatori.</p></section>
+    <section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status">Salvat doar în acest browser. Nu se sincronizează cu alți utilizatori.</p></section>
     <div class="dayline"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
       ${interactiveDayAxis(dayList, a, zoom)}
       <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span></div></div>
@@ -893,7 +897,13 @@ function saveRecord(field, value) {
   S.records[key] = { ...workRecord(S.records, f.aviz, S.demo), [field]: value };
   const ok = store.set('verificari', S.records);
   $('#save-state').textContent = ok ? 'Salvat doar în acest browser.' : 'Salvarea nu este disponibilă. Exportă rezultatele înainte de a închide pagina.';
-  document.querySelectorAll('#rows [data-rand="' + f.aviz.rand + '"] .work-state').forEach(el=>el.textContent = WORK_STATES[S.records[key].status]);
+  for (const row of document.querySelectorAll('#rows [data-rand="' + f.aviz.rand + '"]')) {
+    row.classList.remove(...STATE_CLASSES);
+    row.classList.add(`ws-row-${stateOf(f.aviz)}`);
+    const tag = row.querySelector('.work-state');
+    if (tag) tag.outerHTML = stateTag(f.aviz);
+  }
+  $('.case-work')?.setAttribute('data-status', stateOf(f.aviz));
   if (field === 'status' && S.workStatus !== 'all') {
     const wasOpen = $('#pane').classList.contains('open');
     renderFlagged();
