@@ -403,6 +403,8 @@ kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .chart { padding: 1.15rem 1.3rem 1.3rem; }
 .chart.wide { grid-column: 1 / -1; }
+/* graficele stau pe hârtia paginii, nu pe foaie albă; culorile barelor rămân aceleași */
+.charts .chart { background: var(--paper); }
 .chart h2 { font-size: 1.2rem; margin: 0 0 .2rem; letter-spacing: -.02em; }
 .chart > p { margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-2); max-width: 70ch; }
 .chart > svg { display: block; width: 100%; height: auto; }
