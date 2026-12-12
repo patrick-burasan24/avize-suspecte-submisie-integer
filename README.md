@@ -1,6 +1,17 @@
-# Submisia echipei Integăr
+# ZebraHack 4.0 Project
+
+**Team:** Integăr
+
+This repository contains our project for ZebraHack 4.0, the 2026 Web Technologies hackathon at the Faculty of Automatic Control and Computer Science, POLITEHNICA Bucharest.
 
 **SilvaRoScan**: aplicație pentru tema A de la ZebraHack 4.0. Verifică automat avizele de transport de lemn din SUMAL, le pune primele pe cele care merită verificate și explică de ce, pentru fiecare aviz.
+
+## Fișiere
+
+- `index.html` este pagina principală, în rădăcina repo-ului.
+- `styles/main.css` conține stilurile.
+- `scripts/main.js` pornește aplicația; celelalte module din `scripts/` fac detecția, graficele, datele demonstrative și ghidul.
+- `assets/` conține logo-urile, fonturile și ilustrația hărții.
 
 ## Cum o pornești
 
@@ -29,11 +40,11 @@ Pe GitHub Pages, spațiul de stocare al browserului e comun tuturor paginilor de
 Fiecare ecran e o foaie dintr-o hartă de amenajament silvic, în limbajul vizual al proiectului-soră „Raza de acțiune a agentului economic”: hârtie și tuș, linii duble, albastru de topograf pentru avizele obișnuite și roșu de marcaj doar pentru cele semnalate. Sistemul complet e în `DESIGN.md`.
 
 - Fontul Archivo, cu axa de lățime, se încarcă de la Google Fonts. Dacă nu răspunde, aplicația folosește fața locală din `assets/fonts/`, fără axa de lățime; restul aplicației nu depinde de nimic extern.
-- Ilustrațiile hărții (`js/standmap.js`, `assets/stand-band.svg`) sunt generate cu `tools/make_standmap.py` (sămânță fixă, deci același rezultat de fiecare dată): `python3 tools/make_standmap.py .` din rădăcina proiectului. Nu arată un loc real și nu poartă date.
+- Ilustrațiile hărții (`scripts/standmap.js`, `assets/stand-band.svg`) sunt generate cu `tools/make_standmap.py` (sămânță fixă, deci același rezultat de fiecare dată): `python3 tools/make_standmap.py .` din rădăcina proiectului. Nu arată un loc real și nu poartă date.
 
 ## Cum se detectează
 
-Codul e în `js/detect.js`. Pragurile se calculează din datele zilelor alese și se pot muta din aplicație.
+Codul e în `scripts/detect.js`. Pragurile se calculează din datele zilelor alese și se pot muta din aplicație.
 
 - **Volum peste capacitate:** pentru fiecare mijloc de transport, pragul e cea mai mare dintre două valori: percentila 99 a volumelor obișnuite și marginea Q3 + 1,5 × IQR.
 - **Cod de aviz repetat:** același `aviz_id` pe mai multe rânduri, inclusiv în zile diferite.
@@ -59,4 +70,4 @@ node --test tests/*.test.mjs
 - Starea „De verificat / În lucru / Verificat” și notițele se salvează în localStorage, numai în browserul curent. Datele demonstrative au înregistrări separate de cele reale; codurile duplicate nu împart aceeași notiță. Aceste informații nu se sincronizează între dispozitive.
 - Exportul CSV include toate rezultatele filtrelor, nu doar primele rânduri afișate, împreună cu motivele, starea, notițele și sursa datelor.
 - Pragurile au și câmpuri numerice, indicator de personalizare, comparație înainte/după și anularea ultimei modificări.
-- Animația introductivă pornește doar la cerere, din subsolul paginii.
+- Animația introductivă rulează o singură dată, la deschiderea site-ului într-un tab nou; la reîncărcarea paginii nu mai apare.

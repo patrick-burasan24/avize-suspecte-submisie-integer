@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Generates js/standmap.js and assets/stand-band.svg (seeded). Usage: python3 tools/make_standmap.py ."""
 import math
 import random
 import sys
@@ -187,11 +186,8 @@ band_svg = (
 )
 
 out_dir = sys.argv[1]
-header = (
-    "// Generat de tools/make_standmap.py; nu edita manual.\n"
-)
-with open(f"{out_dir}/js/standmap.js", "w", encoding="utf-8") as f:
-    f.write(header + "export const STAND_MAP = `" + hero_svg + "`;\n")
+with open(f"{out_dir}/scripts/standmap.js", "w", encoding="utf-8") as f:
+    f.write("export const STAND_MAP = `" + hero_svg + "`;\n")
 with open(f"{out_dir}/assets/stand-band.svg", "w", encoding="utf-8") as f:
     f.write(band_svg + "\n")
 print(f"hero: parcels={len(hero['parcels'])} contours={len(hero['contours'])} bytes={len(hero_svg)}")

@@ -175,7 +175,7 @@ function renderShell(r) {
   $('#toolbar').hidden = !tools.length;
 
   $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" class="link-btn" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
-  $('#footer').innerHTML = `<div class="footer-inner"><p>${esc(C.footer.team)}</p><p>${esc(C.footer.source)}</p><button type="button" class="link-btn" data-act="presentation">Vezi prezentarea animată</button>${api.getKey() ? `<button type="button" class="link-btn" id="forget-key">${esc(C.key.forget)}</button>` : ''}</div>`;
+  $('#footer').innerHTML = `<div class="footer-inner"><p>${esc(C.footer.team)}</p><p>${esc(C.footer.source)}</p>${api.getKey() ? `<button type="button" class="link-btn" id="forget-key">${esc(C.key.forget)}</button>` : ''}</div>`;
 }
 
 const daysCountText = (n) => (n ? pickT(n, '1 zi aleasă', `${n} zile alese`, `${n} de zile alese`) : 'Nicio zi aleasă');
@@ -958,7 +958,6 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.moreGroup) { const k = t.dataset.moreGroup; S.groupShown[k] = (S.groupShown[k] || 20) + 50; const y = scrollY; renderFlagged(); scrollTo(0, y); return; }
   const act = t.dataset.act;
   if (!act) return;
-  if (act === 'presentation') { playSplash(true); return; }
   if (act === 'close-thr') { toggleThr(false); return; }
   if (act === 'toggle-filters') { S.filtersOpen = !S.filtersOpen; $('#filter-sheet').classList.toggle('is-open', S.filtersOpen); t.setAttribute('aria-expanded', String(S.filtersOpen)); return; }
   if (act === 'clear-filters') { S.query = ''; S.hour = null; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; renderFlagged(); $('#notice-search')?.focus(); return; }

@@ -31,7 +31,6 @@ const toNum = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
-// Read from the string, not Date, so the browser's timezone never shifts local time.
 export function parseMin(ts) {
   if (typeof ts !== 'string') return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?)?/.exec(ts);
@@ -417,7 +416,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
       continue;
     }
     const iqr = st.q3 - st.q1;
-    // Quantile only of volumes under Q3 + 3·IQR, so a few absurd values cannot drag it up.
     const cap = st.q3 + 3 * iqr;
     let n = 0;
     while (n < st.values.length && st.values[n] <= cap) n++;
@@ -667,7 +665,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // score = min(100, strongest + ½ × the rest); level 3 from 70, 2 from 45.
   const flags = [];
   for (const [aviz, m] of found) {
     const findings = [...m.values()].sort((x, y) => y.points - x.points);

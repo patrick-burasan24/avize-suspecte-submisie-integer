@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fromExport, fromObjects, computeStats, detect, DEFAULTS, TYPES, fmtVol, fmtTime, plural, parseMin } from '../js/detect.js';
-import { generateDemoDay, makeDemoDay, DEMO_DAYS, DEMO_COLUMNS } from '../js/demo.js';
+import { fromExport, fromObjects, computeStats, detect, DEFAULTS, TYPES, fmtVol, fmtTime, plural, parseMin } from '../scripts/detect.js';
+import { generateDemoDay, makeDemoDay, DEMO_DAYS, DEMO_COLUMNS } from '../scripts/demo.js';
 
 const minOf = (ts) => (Date.UTC(+ts.slice(0, 4), +ts.slice(5, 7) - 1, +ts.slice(8, 10), +ts.slice(11, 13), +ts.slice(14, 16), +ts.slice(17, 19)) - Date.UTC(2026, 0, 1)) / 60000;
 

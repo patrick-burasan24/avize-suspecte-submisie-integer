@@ -87,7 +87,6 @@
   --shadow-lift: 0 2px 3px rgba(0, 0, 0, .35), 0 18px 34px -16px rgba(0, 0, 0, .8);
   color-scheme: dark;
 }
-/* hărțile păstrează paleta deschisă, doar estompată */
 :root[data-theme="dark"] :is(.hero-map, .head-map) {
   --paper: #eef1ea; --sheet: #f8f9f5; --ink: #17231c; --contour: #9a6b3f; --water: #2f6f9f;
   filter: brightness(.52) saturate(.7);
@@ -1114,7 +1113,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @media (max-width: 720px) {
   .toolbar-in { gap: .4rem; }
   .toolbar-in .btn-small { padding-inline: .75rem; }
-  /* pe telefon panoul de zile estompează restul paginii, ca nimic de dedesubt să nu se vadă pe lângă el */
   .days-pop { box-shadow: var(--shadow-lift), 0 0 0 100vmax rgba(8, 12, 10, .45); }
 }
 

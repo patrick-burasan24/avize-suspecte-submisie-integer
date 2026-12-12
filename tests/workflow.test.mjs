@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recordKey, workRecord, filterFlags, csvCell, exportFlags } from '../js/workflow.js';
-import { dayAxis, hourBars } from '../js/viz.js';
+import { recordKey, workRecord, filterFlags, csvCell, exportFlags } from '../scripts/workflow.js';
+import { dayAxis, hourBars } from '../scripts/viz.js';
 
 const first = { aviz: { id: 'AV-1', rand: 7, veh: 'VEH-12', op: 'OP-4', zi: '2026-05-06', ts: '2026-05-06T00:01', ora: 0, vol: 12 }, findings: [{ title: 'Cod repetat', groupId: 'code:1' }], score: 70 };
 const second = { ...first, aviz: { ...first.aviz, rand: 8, veh: 'VEH-2', ora: 2 } };

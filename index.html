@@ -6,14 +6,13 @@
   <title>SilvaRoScan</title>
   <meta name="description" content="SilvaRoScan găsește automat avizele de transport de lemn care merită verificate și explică de ce. Date SUMAL pseudonimizate, ZebraHack 4.0.">
   <meta name="theme-color" content="#eef1ea">
-  <!-- tema se pune înainte de stiluri, ca pagina să nu clipească -->
   <script>try { var t = JSON.parse(localStorage.getItem('avize-suspecte.tema')); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
   <link rel="icon" href="assets/logo-mark.png?v=2" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/logo-mark.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="./styles/main.css">
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -40,6 +39,6 @@
   <div id="demo-bar"></div>
   <main id="main" tabindex="-1"></main>
   <footer class="site-footer" id="footer"></footer>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="./scripts/main.js"></script>
 </body>
 </html>

@@ -54,7 +54,6 @@ export function startTour(allSteps, { onEnd } = {}) {
     onEnd?.();
     if (before?.isConnected) before.focus({ preventScroll: true });
   };
-  // Capture phase: while the tour is open, arrows and Escape belong to it.
   function onKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); i < steps.length - 1 ? show(i + 1) : end(); return; }
