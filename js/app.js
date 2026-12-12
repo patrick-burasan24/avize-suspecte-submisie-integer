@@ -247,7 +247,7 @@ async function render() {
     if (r.name === 'ansamblu') return renderOverview();
     if (r.name === 'vehicul' || r.name === 'operator') { if (!r.id) { location.hash = '#/semnalate'; return; } return await renderEntity(r, token); }
     renderFlagged();
-    if (S.result && !store.get('ghid', false)) setTimeout(() => route().name === 'semnalate' && !$('#pane.open') && !S.thrOpen && openTour(), 600);
+    if (S.result && !store.get('ghid', false)) setTimeout(function auto() { if ($('.splash')) return setTimeout(auto, 300); if (route().name === 'semnalate' && !$('#pane.open') && !S.thrOpen) openTour(); }, 600);
     return;
   } catch (e) {
     if (token !== seq) return;
@@ -1118,3 +1118,4 @@ window.addEventListener('hashchange', async () => {
 });
 enter();
 render();
+playSplash();

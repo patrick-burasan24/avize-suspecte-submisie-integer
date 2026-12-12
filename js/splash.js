@@ -3,9 +3,9 @@ const KEY = 'avize-suspecte.intrare';
 export function playSplash(force = false) {
   try {
     if (!force && new URLSearchParams(location.search).get('splash') === '0') return;
-    if (!force && sessionStorage.getItem(KEY)) return;
+    if (!force && localStorage.getItem(KEY)) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    sessionStorage.setItem(KEY, '1');
+    localStorage.setItem(KEY, '1');
   } catch { return; }
 
   const css = getComputedStyle(document.documentElement);
