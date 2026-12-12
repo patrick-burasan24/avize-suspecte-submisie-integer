@@ -1,763 +1,622 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T09:52:28+00:00",
+  "generatedAt": "2026-12-12T11:58:17.000Z",
   "title": "Design System: Avize suspecte",
   "extensions": {
     "colorMeta": {
-      "shell": {
-        "role": "neutral",
-        "displayName": "Walnut Shell",
-        "canonical": "#2a1e16",
+      "mark": {
+        "role": "primary",
+        "displayName": "Red Pencil Vermilion",
+        "canonical": "oklch(55.2% 0.171 35)",
         "tonalRamp": [
-          "#2d2520",
-          "#513c2f",
-          "#75543d",
-          "#9d7052",
-          "#b99379",
-          "#ceb3a1",
-          "#e1d4cb",
-          "#f4f2f0"
+          "oklch(15% 0.056 35)",
+          "oklch(26.4% 0.111 35)",
+          "oklch(37.9% 0.151 35)",
+          "oklch(49.3% 0.17 35)",
+          "oklch(60.7% 0.165 35)",
+          "oklch(72.1% 0.136 35)",
+          "oklch(83.6% 0.088 35)",
+          "oklch(95% 0.028 35)"
         ]
       },
-      "shell-2": {
-        "role": "neutral",
-        "displayName": "Raised Shell",
-        "canonical": "#403024",
+      "mark-hi": {
+        "role": "primary",
+        "displayName": "Pressed Vermilion",
+        "canonical": "oklch(49.4% 0.153 34.8)",
         "tonalRamp": [
-          "#2c2520",
-          "#4f3e31",
-          "#725640",
-          "#997356",
-          "#b6957c",
-          "#ccb5a4",
-          "#e0d5cc",
-          "#f4f2f0"
+          "oklch(15% 0.05 34.8)",
+          "oklch(26.4% 0.099 34.8)",
+          "oklch(37.9% 0.135 34.8)",
+          "oklch(49.3% 0.152 34.8)",
+          "oklch(60.7% 0.147 34.8)",
+          "oklch(72.1% 0.121 34.8)",
+          "oklch(83.6% 0.079 34.8)",
+          "oklch(95% 0.025 34.8)"
         ]
       },
-      "shell-hover": {
-        "role": "neutral",
-        "displayName": "Shell Hover",
-        "canonical": "#36281e",
+      "mark-tint": {
+        "role": "primary",
+        "displayName": "Vermilion Wash",
+        "canonical": "rgba(193, 64, 31, .08)",
         "tonalRamp": [
-          "#2c2520",
-          "#4f3d30",
-          "#735540",
-          "#9a7256",
-          "#b6947c",
-          "#ccb4a3",
-          "#e0d5cc",
-          "#f4f2f0"
+          "oklch(15% 0.056 35)",
+          "oklch(26.4% 0.111 35)",
+          "oklch(37.9% 0.151 35)",
+          "oklch(49.3% 0.17 35)",
+          "oklch(60.7% 0.165 35)",
+          "oklch(72.1% 0.136 35)",
+          "oklch(83.6% 0.088 35)",
+          "oklch(95% 0.028 35)"
         ]
       },
-      "shell-line": {
-        "role": "neutral",
-        "displayName": "Shell Line",
-        "canonical": "#5a4535",
+      "route": {
+        "role": "secondary",
+        "displayName": "Surveyor Blue-Violet",
+        "canonical": "oklch(40.8% 0.13 272.7)",
         "tonalRamp": [
-          "#2c2621",
-          "#4e3e32",
-          "#705642",
-          "#977459",
-          "#b3957f",
-          "#cab5a5",
-          "#dfd5cd",
-          "#f4f2f0"
+          "oklch(15% 0.042 272.7)",
+          "oklch(26.4% 0.085 272.7)",
+          "oklch(37.9% 0.115 272.7)",
+          "oklch(49.3% 0.13 272.7)",
+          "oklch(60.7% 0.126 272.7)",
+          "oklch(72.1% 0.104 272.7)",
+          "oklch(83.6% 0.067 272.7)",
+          "oklch(95% 0.021 272.7)"
         ]
       },
-      "shell-ink": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Shell Ink",
-        "canonical": "#f2e8dc",
+        "displayName": "Map Paper",
+        "canonical": "oklch(95.4% 0.01 125.7)",
         "tonalRamp": [
-          "#30271d",
-          "#594227",
-          "#825d30",
-          "#af7d41",
-          "#c89d6a",
-          "#d8bb97",
-          "#e6d8c6",
-          "#f5f3ef"
+          "oklch(15% 0.003 125.7)",
+          "oklch(26.4% 0.006 125.7)",
+          "oklch(37.9% 0.009 125.7)",
+          "oklch(49.3% 0.01 125.7)",
+          "oklch(60.7% 0.009 125.7)",
+          "oklch(72.1% 0.008 125.7)",
+          "oklch(83.6% 0.005 125.7)",
+          "oklch(95% 0.002 125.7)"
         ]
       },
-      "shell-mute": {
+      "sheet": {
         "role": "neutral",
-        "displayName": "Shell Mute",
-        "canonical": "#c4ae98",
+        "displayName": "Sheet",
+        "canonical": "oklch(98% 0.005 117.9)",
         "tonalRamp": [
-          "#2c2621",
-          "#4e4031",
-          "#715941",
-          "#987857",
-          "#b5997d",
-          "#cbb8a4",
-          "#e0d6cd",
-          "#f4f2f0"
+          "oklch(15% 0.002 117.9)",
+          "oklch(26.4% 0.003 117.9)",
+          "oklch(37.9% 0.005 117.9)",
+          "oklch(49.3% 0.005 117.9)",
+          "oklch(60.7% 0.005 117.9)",
+          "oklch(72.1% 0.004 117.9)",
+          "oklch(83.6% 0.003 117.9)",
+          "oklch(95% 0.001 117.9)"
         ]
       },
-      "shell-strong": {
+      "field-white": {
         "role": "neutral",
-        "displayName": "Shell Strong",
-        "canonical": "#ffffff",
+        "displayName": "Field White",
+        "canonical": "oklch(100% 0 89.9)",
         "tonalRamp": [
-          "#262626",
-          "#404040",
-          "#595959",
-          "#787878",
-          "#999999",
-          "#b8b8b8",
-          "#d6d6d6",
-          "#f2f2f2"
-        ]
-      },
-      "ground": {
-        "role": "neutral",
-        "displayName": "Sand Ground",
-        "canonical": "#ebe0cf",
-        "tonalRamp": [
-          "#2f281e",
-          "#564529",
-          "#7e6135",
-          "#a98247",
-          "#c3a26f",
-          "#d5be9a",
-          "#e4d9c8",
-          "#f5f3ef"
-        ]
-      },
-      "surface": {
-        "role": "neutral",
-        "displayName": "Warm Surface",
-        "canonical": "#fffaf2",
-        "tonalRamp": [
-          "#3b2b11",
-          "#764c0a",
-          "#b26e00",
-          "#f09400",
-          "#ffb133",
-          "#ffc870",
-          "#f9deb4",
-          "#f9f4eb"
-        ]
-      },
-      "surface-2": {
-        "role": "neutral",
-        "displayName": "Surface Hover",
-        "canonical": "#f6eee2",
-        "tonalRamp": [
-          "#31281b",
-          "#5c4523",
-          "#88632a",
-          "#b78439",
-          "#cfa463",
-          "#ddbf92",
-          "#e8dac4",
-          "#f6f3ef"
-        ]
-      },
-      "line": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#d9c9b2",
-        "tonalRamp": [
-          "#2d281f",
-          "#52432d",
-          "#785f3b",
-          "#a07f4f",
-          "#bc9f76",
-          "#d0bc9f",
-          "#e2d8ca",
-          "#f5f3f0"
-        ]
-      },
-      "line-soft": {
-        "role": "neutral",
-        "displayName": "Soft Hairline",
-        "canonical": "#ece2d2",
-        "tonalRamp": [
-          "#2f281e",
-          "#56452a",
-          "#7e6235",
-          "#a98347",
-          "#c2a370",
-          "#d5be9b",
-          "#e4d9c8",
-          "#f5f3ef"
-        ]
-      },
-      "line-mid": {
-        "role": "neutral",
-        "displayName": "Mid Line",
-        "canonical": "#c4b098",
-        "tonalRamp": [
-          "#2c2721",
-          "#4e4131",
-          "#715b41",
-          "#987b57",
-          "#b59c7d",
-          "#cbb9a4",
-          "#e0d7cd",
-          "#f4f2f0"
-        ]
-      },
-      "line-strong": {
-        "role": "neutral",
-        "displayName": "Strong Line",
-        "canonical": "#93806a",
-        "tonalRamp": [
-          "#2a2623",
-          "#494037",
-          "#685a4b",
-          "#8b7964",
-          "#aa9a88",
-          "#c3b8ac",
-          "#dcd7d1",
-          "#f3f2f1"
+          "oklch(15% 0 89.9)",
+          "oklch(26.4% 0 89.9)",
+          "oklch(37.9% 0 89.9)",
+          "oklch(49.3% 0 89.9)",
+          "oklch(60.7% 0 89.9)",
+          "oklch(72.1% 0 89.9)",
+          "oklch(83.6% 0 89.9)",
+          "oklch(95% 0 89.9)"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#231910",
+        "canonical": "oklch(24.2% 0.022 158.7)",
         "tonalRamp": [
-          "#2e261e",
-          "#543f2c",
-          "#7a5738",
-          "#a4754b",
-          "#bf9773",
-          "#d2b69d",
-          "#e3d6c9",
-          "#f5f2f0"
+          "oklch(15% 0.007 158.7)",
+          "oklch(26.4% 0.014 158.7)",
+          "oklch(37.9% 0.019 158.7)",
+          "oklch(49.3% 0.021 158.7)",
+          "oklch(60.7% 0.021 158.7)",
+          "oklch(72.1% 0.017 158.7)",
+          "oklch(83.6% 0.011 158.7)",
+          "oklch(95% 0.004 158.7)"
         ]
       },
       "ink-2": {
         "role": "neutral",
-        "displayName": "Ink Secondary",
-        "canonical": "#44372b",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(44.3% 0.022 155.2)",
         "tonalRamp": [
-          "#2b2622",
-          "#4c3f34",
-          "#6d5845",
-          "#93775d",
-          "#b09882",
-          "#c8b7a8",
-          "#ded6ce",
-          "#f4f2f1"
+          "oklch(15% 0.007 155.2)",
+          "oklch(26.4% 0.014 155.2)",
+          "oklch(37.9% 0.019 155.2)",
+          "oklch(49.3% 0.022 155.2)",
+          "oklch(60.7% 0.021 155.2)",
+          "oklch(72.1% 0.017 155.2)",
+          "oklch(83.6% 0.011 155.2)",
+          "oklch(95% 0.004 155.2)"
         ]
       },
-      "mute": {
+      "rule": {
         "role": "neutral",
-        "displayName": "Mute",
-        "canonical": "#6b5a49",
+        "displayName": "Rule",
+        "canonical": "oklch(78.8% 0.016 151.7)",
         "tonalRamp": [
-          "#2a2622",
-          "#4a4036",
-          "#6a5948",
-          "#8e7861",
-          "#ac9986",
-          "#c5b8aa",
-          "#ddd6d0",
-          "#f4f2f1"
+          "oklch(15% 0.005 151.7)",
+          "oklch(26.4% 0.01 151.7)",
+          "oklch(37.9% 0.014 151.7)",
+          "oklch(49.3% 0.016 151.7)",
+          "oklch(60.7% 0.015 151.7)",
+          "oklch(72.1% 0.013 151.7)",
+          "oklch(83.6% 0.008 151.7)",
+          "oklch(95% 0.003 151.7)"
         ]
       },
-      "night": {
+      "rule-soft": {
         "role": "neutral",
-        "displayName": "Night",
-        "canonical": "#e3d6c1",
+        "displayName": "Soft Rule",
+        "canonical": "oklch(88.7% 0.012 145.5)",
         "tonalRamp": [
-          "#2e281e",
-          "#54452b",
-          "#7b6138",
-          "#a5834b",
-          "#c0a272",
-          "#d3be9d",
-          "#e3d9c9",
-          "#f5f3f0"
+          "oklch(15% 0.004 145.5)",
+          "oklch(26.4% 0.008 145.5)",
+          "oklch(37.9% 0.011 145.5)",
+          "oklch(49.3% 0.012 145.5)",
+          "oklch(60.7% 0.012 145.5)",
+          "oklch(72.1% 0.01 145.5)",
+          "oklch(83.6% 0.006 145.5)",
+          "oklch(95% 0.002 145.5)"
         ]
       },
-      "tick-base": {
-        "role": "neutral",
-        "displayName": "Tick Base",
-        "canonical": "#ac9b85",
+      "molid": {
+        "role": "tertiary",
+        "displayName": "Molid",
+        "canonical": "oklch(64.6% 0.054 173.6)",
         "tonalRamp": [
-          "#2a2722",
-          "#4a4135",
-          "#6a5b48",
-          "#8f7b61",
-          "#ac9b86",
-          "#c5b9aa",
-          "#ddd7d0",
-          "#f4f2f1"
+          "oklch(15% 0.018 173.6)",
+          "oklch(26.4% 0.035 173.6)",
+          "oklch(37.9% 0.048 173.6)",
+          "oklch(49.3% 0.054 173.6)",
+          "oklch(60.7% 0.052 173.6)",
+          "oklch(72.1% 0.043 173.6)",
+          "oklch(83.6% 0.028 173.6)",
+          "oklch(95% 0.009 173.6)"
         ]
       },
-      "primary": {
-        "role": "primary",
-        "displayName": "Bark Brown",
-        "canonical": "#5a3a22",
+      "brad": {
+        "role": "tertiary",
+        "displayName": "Brad",
+        "canonical": "oklch(71.7% 0.048 170)",
         "tonalRamp": [
-          "#30251d",
-          "#583c27",
-          "#825331",
-          "#ae7042",
-          "#c7926b",
-          "#d8b397",
-          "#e6d4c7",
-          "#f5f2ef"
+          "oklch(15% 0.016 170)",
+          "oklch(26.4% 0.032 170)",
+          "oklch(37.9% 0.043 170)",
+          "oklch(49.3% 0.048 170)",
+          "oklch(60.7% 0.047 170)",
+          "oklch(72.1% 0.039 170)",
+          "oklch(83.6% 0.025 170)",
+          "oklch(95% 0.008 170)"
         ]
       },
-      "primary-hover": {
-        "role": "primary",
-        "displayName": "Bark Brown Deep",
-        "canonical": "#482e1a",
+      "fag": {
+        "role": "tertiary",
+        "displayName": "Fag",
+        "canonical": "oklch(76.9% 0.103 131.6)",
         "tonalRamp": [
-          "#30251c",
-          "#593c26",
-          "#83542f",
-          "#b07140",
-          "#c99369",
-          "#d9b396",
-          "#e6d4c6",
-          "#f6f2ef"
+          "oklch(15% 0.034 131.6)",
+          "oklch(26.4% 0.067 131.6)",
+          "oklch(37.9% 0.092 131.6)",
+          "oklch(49.3% 0.103 131.6)",
+          "oklch(60.7% 0.1 131.6)",
+          "oklch(72.1% 0.082 131.6)",
+          "oklch(83.6% 0.053 131.6)",
+          "oklch(95% 0.017 131.6)"
         ]
       },
-      "on-primary": {
-        "role": "primary",
-        "displayName": "On Primary",
-        "canonical": "#ffffff",
+      "stejar": {
+        "role": "tertiary",
+        "displayName": "Stejar Ochre",
+        "canonical": "oklch(80.4% 0.108 91.8)",
         "tonalRamp": [
-          "#262626",
-          "#404040",
-          "#595959",
-          "#787878",
-          "#999999",
-          "#b8b8b8",
-          "#d6d6d6",
-          "#f2f2f2"
+          "oklch(15% 0.035 91.8)",
+          "oklch(26.4% 0.07 91.8)",
+          "oklch(37.9% 0.095 91.8)",
+          "oklch(49.3% 0.107 91.8)",
+          "oklch(60.7% 0.104 91.8)",
+          "oklch(72.1% 0.086 91.8)",
+          "oklch(83.6% 0.056 91.8)",
+          "oklch(95% 0.018 91.8)"
         ]
       },
-      "red": {
-        "role": "secondary",
-        "displayName": "Tachograph Red",
-        "canonical": "#c42d1f",
+      "pin": {
+        "role": "tertiary",
+        "displayName": "Pin",
+        "canonical": "oklch(70.3% 0.094 128.4)",
         "tonalRamp": [
-          "#361a17",
-          "#671f18",
-          "#9a2318",
-          "#cf3021",
-          "#e35b4f",
-          "#eb8d84",
-          "#efc1bd",
-          "#f7eeed"
+          "oklch(15% 0.03 128.4)",
+          "oklch(26.4% 0.061 128.4)",
+          "oklch(37.9% 0.083 128.4)",
+          "oklch(49.3% 0.093 128.4)",
+          "oklch(60.7% 0.09 128.4)",
+          "oklch(72.1% 0.075 128.4)",
+          "oklch(83.6% 0.048 128.4)",
+          "oklch(95% 0.015 128.4)"
         ]
       },
-      "red-ink": {
-        "role": "secondary",
-        "displayName": "Red Ink",
-        "canonical": "#a01e12",
+      "carpen": {
+        "role": "tertiary",
+        "displayName": "Carpen",
+        "canonical": "oklch(82.9% 0.078 127.2)",
         "tonalRamp": [
-          "#371815",
-          "#6b1c15",
-          "#a01e12",
-          "#d72818",
-          "#ea5548",
-          "#f1887f",
-          "#f2bfbb",
-          "#f8eeed"
+          "oklch(15% 0.025 127.2)",
+          "oklch(26.4% 0.051 127.2)",
+          "oklch(37.9% 0.069 127.2)",
+          "oklch(49.3% 0.078 127.2)",
+          "oklch(60.7% 0.075 127.2)",
+          "oklch(72.1% 0.062 127.2)",
+          "oklch(83.6% 0.041 127.2)",
+          "oklch(95% 0.013 127.2)"
         ]
       },
-      "red-2": {
-        "role": "secondary",
-        "displayName": "Severity Mid",
-        "canonical": "#e38a7e",
+      "other-species": {
+        "role": "tertiary",
+        "displayName": "Other Species",
+        "canonical": "oklch(84.9% 0.016 136.1)",
         "tonalRamp": [
-          "#341c19",
-          "#63251d",
-          "#932d20",
-          "#c53d2b",
-          "#db6757",
-          "#e6958a",
-          "#edc5c0",
-          "#f7efee"
+          "oklch(15% 0.005 136.1)",
+          "oklch(26.4% 0.01 136.1)",
+          "oklch(37.9% 0.014 136.1)",
+          "oklch(49.3% 0.016 136.1)",
+          "oklch(60.7% 0.015 136.1)",
+          "oklch(72.1% 0.012 136.1)",
+          "oklch(83.6% 0.008 136.1)",
+          "oklch(95% 0.003 136.1)"
         ]
       },
-      "red-3": {
-        "role": "secondary",
-        "displayName": "Severity Low",
-        "canonical": "#f2cac2",
+      "contour": {
+        "role": "tertiary",
+        "displayName": "Contour Brown",
+        "canonical": "oklch(56.7% 0.085 62.8)",
         "tonalRamp": [
-          "#341d19",
-          "#63281d",
-          "#93331f",
-          "#c6442a",
-          "#db6d57",
-          "#e69989",
-          "#edc7c0",
-          "#f7efee"
+          "oklch(15% 0.028 62.8)",
+          "oklch(26.4% 0.055 62.8)",
+          "oklch(37.9% 0.075 62.8)",
+          "oklch(49.3% 0.084 62.8)",
+          "oklch(60.7% 0.082 62.8)",
+          "oklch(72.1% 0.068 62.8)",
+          "oklch(83.6% 0.044 62.8)",
+          "oklch(95% 0.014 62.8)"
         ]
       },
-      "red-tint": {
-        "role": "secondary",
-        "displayName": "Red Tint",
-        "canonical": "#f9ebe4",
+      "water": {
+        "role": "tertiary",
+        "displayName": "Stream Blue",
+        "canonical": "oklch(52.3% 0.1 244.2)",
         "tonalRamp": [
-          "#342219",
-          "#62341d",
-          "#924620",
-          "#c45e2c",
-          "#da8358",
-          "#e5a88a",
-          "#eccfc0",
-          "#f7f1ee"
+          "oklch(15% 0.032 244.2)",
+          "oklch(26.4% 0.065 244.2)",
+          "oklch(37.9% 0.089 244.2)",
+          "oklch(49.3% 0.099 244.2)",
+          "oklch(60.7% 0.096 244.2)",
+          "oklch(72.1% 0.08 244.2)",
+          "oklch(83.6% 0.052 244.2)",
+          "oklch(95% 0.016 244.2)"
         ]
       },
-      "on-red": {
-        "role": "secondary",
-        "displayName": "On Red",
-        "canonical": "#ffffff",
-        "tonalRamp": [
-          "#262626",
-          "#404040",
-          "#595959",
-          "#787878",
-          "#999999",
-          "#b8b8b8",
-          "#d6d6d6",
-          "#f2f2f2"
-        ]
-      },
-      "on-red-soft": {
-        "role": "secondary",
-        "displayName": "On Red Tint",
-        "canonical": "#2a0b0d",
-        "tonalRamp": [
-          "#331a1c",
-          "#5f2024",
-          "#8d252c",
-          "#be323b",
-          "#d55d65",
-          "#e18e93",
-          "#eac2c5",
-          "#f6eeef"
-        ]
-      },
-      "focus": {
-        "role": "neutral",
-        "displayName": "Focus Blue",
-        "canonical": "#1e6fd9",
-        "tonalRamp": [
-          "#162436",
-          "#173a69",
-          "#16509d",
-          "#1d6cd3",
-          "#4c8fe6",
-          "#82b0ee",
-          "#bcd3f0",
-          "#edf2f8"
-        ]
-      },
-      "demo-bg": {
-        "role": "neutral",
-        "displayName": "Demo Notice",
-        "canonical": "#f5e3bf",
-        "tonalRamp": [
-          "#362b17",
-          "#674d18",
-          "#9a6f18",
-          "#cf9520",
-          "#e3b24f",
-          "#ecc983",
-          "#f0dfbd",
-          "#f7f4ed"
-        ]
-      },
-      "demo-ink": {
-        "role": "neutral",
+      "warn-ink": {
+        "role": "tertiary",
         "displayName": "Demo Notice Ink",
-        "canonical": "#523a08",
+        "canonical": "oklch(40.7% 0.083 85)",
         "tonalRamp": [
-          "#382c15",
-          "#6c4f13",
-          "#a37310",
-          "#da9a15",
-          "#edb645",
-          "#f2cc7d",
-          "#f3e0ba",
-          "#f8f4ec"
+          "oklch(15% 0.027 85)",
+          "oklch(26.4% 0.054 85)",
+          "oklch(37.9% 0.073 85)",
+          "oklch(49.3% 0.082 85)",
+          "oklch(60.7% 0.080 85)",
+          "oklch(72.1% 0.067 85)",
+          "oklch(83.6% 0.042 85)",
+          "oklch(95% 0.013 85)"
         ]
       },
-      "demo-line": {
-        "role": "neutral",
-        "displayName": "Demo Notice Line",
-        "canonical": "#e2c994",
+      "warn-bg": {
+        "role": "tertiary",
+        "displayName": "Demo Notice Ground",
+        "canonical": "oklch(94.4% 0.070 95)",
         "tonalRamp": [
-          "#322b1a",
-          "#5f4b21",
-          "#8c6c26",
-          "#bd9133",
-          "#d3ae5e",
-          "#e1c68f",
-          "#eaddc2",
-          "#f6f4ee"
+          "oklch(15% 0.023 95)",
+          "oklch(26.4% 0.045 95)",
+          "oklch(37.9% 0.061 95)",
+          "oklch(49.3% 0.069 95)",
+          "oklch(60.7% 0.067 95)",
+          "oklch(72.1% 0.056 95)",
+          "oklch(83.6% 0.036 95)",
+          "oklch(95% 0.011 95)"
+        ]
+      },
+      "warn-line": {
+        "role": "tertiary",
+        "displayName": "Demo Notice Edge",
+        "canonical": "oklch(73.3% 0.128 89)",
+        "tonalRamp": [
+          "oklch(15% 0.042 89)",
+          "oklch(26.4% 0.083 89)",
+          "oklch(37.9% 0.113 89)",
+          "oklch(49.3% 0.127 89)",
+          "oklch(60.7% 0.124 89)",
+          "oklch(72.1% 0.103 89)",
+          "oklch(83.6% 0.065 89)",
+          "oklch(95% 0.021 89)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Display",
-        "purpose": "Introducere hero headline; splash title variant."
+        "displayName": "Cartouche Title",
+        "purpose": "The introduction's hero h1 only; wide (wdth 116)."
       },
       "headline": {
-        "displayName": "Headline",
-        "purpose": "Page titles."
+        "displayName": "Sheet Headline",
+        "purpose": "Section h2s on the introduction page; wdth 112, held to 18–26ch."
+      },
+      "sheet-title": {
+        "displayName": "Screen Title",
+        "purpose": "The h1 of every working screen, inside its cartouche on the map strip; wdth 114."
       },
       "title": {
-        "displayName": "Title",
-        "purpose": "Pane reason, state and intro section headings."
-      },
-      "lead": {
-        "displayName": "Lead",
-        "purpose": "Ansamblu summary sentence."
-      },
-      "brand": {
-        "displayName": "Brand",
-        "purpose": "Top-bar wordmark."
-      },
-      "body-lg": {
-        "displayName": "Body Large",
-        "purpose": "Intro hero paragraph."
-      },
-      "stat": {
-        "displayName": "Stat",
-        "purpose": "Vehicle/operator summary values."
-      },
-      "section": {
-        "displayName": "Section",
-        "purpose": "Panel and thresholds headings."
+        "displayName": "Entry Title",
+        "purpose": "h3 in legend entries, itinerary, insets, panel titles and the detail pane's reason."
       },
       "body": {
-        "displayName": "Body",
-        "purpose": "Running text and inputs."
-      },
-      "body-sm": {
-        "displayName": "Body Small",
-        "purpose": "Nav, buttons, pane prose, comparison table."
+        "displayName": "Reading Text",
+        "purpose": "Paragraphs at 58–68ch; leads and intros in faded ink."
       },
       "data": {
-        "displayName": "Data",
-        "purpose": "Table cells, chips, evidence lists."
+        "displayName": "Table Figures",
+        "purpose": "Table cells, chips and evidence lists; tabular numerals, codes in 700."
       },
       "label": {
-        "displayName": "Label",
-        "purpose": "Column headers, legends, tags in mute."
+        "displayName": "Tracked Label",
+        "purpose": "Uppercase table headers, evidence terms, legend titles, fieldset titles and badges; wdth 110."
       },
-      "chart": {
-        "displayName": "Chart",
-        "purpose": "SVG axis and scale text; kbd."
-      },
-      "chart-fine": {
-        "displayName": "Chart Fine",
-        "purpose": "Times above dots in the Mărit row."
+      "chart-lettering": {
+        "displayName": "Chart Lettering",
+        "purpose": "Axis text in the hand-drawn SVG charts; condensed (wdth 88)."
       }
     },
     "shadows": [
       {
-        "name": "popover",
-        "value": "0 12px 32px rgb(42 30 22 / .22)",
-        "purpose": "Day-picker popover only (var(--shadow))."
+        "name": "sheet",
+        "value": "0 1px 1px rgba(23, 35, 28, .06), 0 10px 24px -14px rgba(23, 35, 28, .28)",
+        "purpose": "Sheets that float or frame data: the hero legend, the example inset, the day-axis figure."
       },
       {
-        "name": "toggle-open",
-        "value": "inset 0 0 0 2px var(--shell-2)",
-        "purpose": "Open state of the Praguri button."
+        "name": "lift",
+        "value": "0 2px 3px rgba(23, 35, 28, .08), 0 18px 34px -16px rgba(23, 35, 28, .36)",
+        "purpose": "The day picker, the mobile nav sheet, inset hover."
+      },
+      {
+        "name": "halo",
+        "value": "0 0 0 3px #f8f9f5, 0 0 0 4.5px <ink | mark-hi>",
+        "purpose": "Button hover and field focus: a sheet-coloured gap, then a ring."
       }
     ],
     "motion": [
       {
-        "name": "ease-out-expo",
+        "name": "ease",
         "value": "cubic-bezier(.16, 1, .3, 1)",
-        "purpose": "Overlay sheet, progress, splash fade and title (--ease)."
+        "purpose": "Arrivals: screen rise, cartouche and legend lift, overlay sheet slide, progress bar."
       },
       {
-        "name": "state-fast",
-        "value": "150ms",
-        "purpose": "Hover colour, background and border transitions (120ms on table rows)."
+        "name": "ease-draw",
+        "value": "cubic-bezier(.45, 0, .2, 1)",
+        "purpose": "Stroke drawing of contours and the stream on the introduction page (pathLength=1)."
       },
       {
-        "name": "sheet",
-        "value": "250ms",
-        "purpose": "Detail pane overlay slide-up at 1180px and below."
+        "name": "survey-draw",
+        "value": "parcels 12ms steps, contours 70ms, stream .2s, cartouche .25s, legend .5s, day strip ticks from .95s, flagged ticks 2.35s, pencil circles 2.9s",
+        "purpose": "First-visit sequence on the introduction page; skipped on return and under reduced motion."
       },
       {
-        "name": "splash",
-        "value": "3.5s total: ticks fall 0.1–1.55s, scan 1.35–2.55s, title 0.4s, fade-out 0.5s",
-        "purpose": "Entry animation, once per session, skippable."
+        "name": "stamp",
+        "value": "opacity 0 and scaleY(0) from the baseline, .3s, stagger 14ms per tick",
+        "purpose": "Ticks on day axes, hour bars and the situation signs."
       },
       {
-        "name": "chart-redraw",
-        "value": "250ms debounce, width change >= 40px",
-        "purpose": "Redraw Ansamblu and Comparație charts on resize."
-      },
-      {
-        "name": "reduced-motion",
-        "value": "transitions 0.01ms, animations off, splash skipped",
-        "purpose": "prefers-reduced-motion: reduce."
+        "name": "lupa-open",
+        "value": "leader lines draw .45s at .55s, zoom band opens .4s at .8s, zoom ticks from 1s",
+        "purpose": "The day axis: plays on every selection and when an axis scrolls into view."
       }
     ],
-    "focus": {
-      "value": "2px solid var(--focus) (#1e6fd9), offset 2px, radius 3px",
-      "purpose": "All focus-visible states."
-    },
     "breakpoints": [
       {
         "name": "wide",
         "value": "1499px",
-        "purpose": "Hide Operator and transport-mode columns."
+        "purpose": "Hide the Operator and transport-mode columns; narrow the row strip to 132px."
       },
       {
-        "name": "sheet",
+        "name": "pane-overlay",
         "value": "1180px",
-        "purpose": "Detail pane becomes overlay sheet."
+        "purpose": "The detail pane becomes a full-height overlay; the thresholds sheet moves above the list."
       },
       {
-        "name": "tablet",
-        "value": "980px",
-        "purpose": "Top bar wraps, single-column charts."
+        "name": "hero-legend",
+        "value": "1000px",
+        "purpose": "The hero legend moves to the second column."
+      },
+      {
+        "name": "nav-collapse",
+        "value": "900px",
+        "purpose": "Hamburger navigation; the hero map becomes a band; sections and charts stack."
+      },
+      {
+        "name": "table-cards",
+        "value": "860px",
+        "purpose": "Table rows become stacked cards."
+      },
+      {
+        "name": "map-strip",
+        "value": "720px",
+        "purpose": "The strip behind sheet titles becomes a 58px band; filter chips scroll sideways."
+      },
+      {
+        "name": "phone-toolbar",
+        "value": "560px",
+        "purpose": "The toolbar label hides visually."
       },
       {
         "name": "phone",
-        "value": "720px",
-        "purpose": "Rows become stacked cards, nav wraps, 12px gutters, fixed day picker."
+        "value": "480px",
+        "purpose": "Tighter chart panels and comparison table; full-width buttons."
       }
     ]
   },
   "components": [
     {
-      "name": "Dark Button",
+      "name": "Vermilion Button",
       "kind": "button",
-      "refersTo": "button-dark",
-      "description": "Primary action in bark brown.",
-      "html": "<button class=\"ds-btn ds-btn-dark\">Vezi avizele semnalate</button>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:var(--radius);border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-btn-dark{background:var(--primary);color:var(--on-primary)} .ds-btn-dark:hover{background:var(--primary-hover)}"
+      "refersTo": "button-mark",
+      "description": "The single primary action that opens the list of flagged notices.",
+      "html": "<button class=\"ds-btn ds-btn-mark\">Vezi avizele de verificat <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: .55em; min-height: 48px; padding: .65rem 1.3rem; border: 1.5px solid var(--ink, #17231c); border-radius: 4px; background: var(--ink, #17231c); color: #fff; font: 700 1rem Archivo, 'Archivo Local', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; transition: background-color .18s, border-color .18s, color .18s, box-shadow .25s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover { box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--ink, #17231c); } .ds-btn:active { box-shadow: none; } .ds-btn:focus-visible { outline: 2.5px solid var(--ink, #17231c); outline-offset: 3px; } .ds-btn svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover svg { transform: translateX(4px); } .ds-btn-mark { background: var(--mark, #c1401f); border-color: var(--mark, #c1401f); } .ds-btn-mark:hover { background: var(--mark-hi, #a6361a); border-color: var(--mark-hi, #a6361a); box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--mark-hi, #a6361a); } .ds-btn-line { background: transparent; color: var(--ink, #17231c); } .ds-btn-line:hover { background: var(--ink, #17231c); color: #fff; }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action inside the working screens (compare, history, key form).",
+      "html": "<button class=\"ds-btn\">Compară zilele <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: .55em; min-height: 48px; padding: .65rem 1.3rem; border: 1.5px solid var(--ink, #17231c); border-radius: 4px; background: var(--ink, #17231c); color: #fff; font: 700 1rem Archivo, 'Archivo Local', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; transition: background-color .18s, border-color .18s, color .18s, box-shadow .25s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover { box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--ink, #17231c); } .ds-btn:active { box-shadow: none; } .ds-btn:focus-visible { outline: 2.5px solid var(--ink, #17231c); outline-offset: 3px; } .ds-btn svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover svg { transform: translateX(4px); } .ds-btn-mark { background: var(--mark, #c1401f); border-color: var(--mark, #c1401f); } .ds-btn-mark:hover { background: var(--mark-hi, #a6361a); border-color: var(--mark-hi, #a6361a); box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--mark-hi, #a6361a); } .ds-btn-line { background: transparent; color: var(--ink, #17231c); } .ds-btn-line:hover { background: var(--ink, #17231c); color: #fff; }"
     },
     {
       "name": "Line Button",
       "kind": "button",
       "refersTo": "button-line",
-      "description": "Secondary action: surface with bark outline.",
-      "html": "<button class=\"ds-btn ds-btn-line\">Istoric operator OP-00455</button>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:var(--radius);border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-btn-line{background:var(--surface);border-color:var(--primary);color:var(--ink)} .ds-btn-line:hover{background:var(--ground)}"
+      "description": "Secondary and toggle action; fills with ink on hover and when pressed.",
+      "html": "<button class=\"ds-btn ds-btn-line\">Pragurile</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: .55em; min-height: 48px; padding: .65rem 1.3rem; border: 1.5px solid var(--ink, #17231c); border-radius: 4px; background: var(--ink, #17231c); color: #fff; font: 700 1rem Archivo, 'Archivo Local', system-ui, sans-serif; letter-spacing: .01em; cursor: pointer; transition: background-color .18s, border-color .18s, color .18s, box-shadow .25s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover { box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--ink, #17231c); } .ds-btn:active { box-shadow: none; } .ds-btn:focus-visible { outline: 2.5px solid var(--ink, #17231c); outline-offset: 3px; } .ds-btn svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.16, 1, .3, 1); } .ds-btn:hover svg { transform: translateX(4px); } .ds-btn-mark { background: var(--mark, #c1401f); border-color: var(--mark, #c1401f); } .ds-btn-mark:hover { background: var(--mark-hi, #a6361a); border-color: var(--mark-hi, #a6361a); box-shadow: 0 0 0 3px var(--sheet, #f8f9f5), 0 0 0 4.5px var(--mark-hi, #a6361a); } .ds-btn-line { background: transparent; color: var(--ink, #17231c); } .ds-btn-line:hover { background: var(--ink, #17231c); color: #fff; }"
     },
     {
-      "name": "Top-bar Buttons",
-      "kind": "button",
-      "refersTo": "button-light",
-      "description": "Light (Praguri) and ghost (day picker) buttons on the walnut bar.",
-      "html": "<div class=\"ds-bar\"><button class=\"ds-btn ds-btn-ghost\">6 mai 2026 <svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><path d=\"M1 3l4 4 4-4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/></svg></button><button class=\"ds-btn ds-btn-light\">Pragurile</button></div>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:var(--radius);border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s,color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-bar{display:flex;gap:8px;padding:12px;background:var(--shell)} .ds-btn-light{background:var(--shell-ink);color:var(--shell)} .ds-btn-light:hover{background:var(--shell-strong)} .ds-btn-ghost{background:transparent;border-color:var(--shell-line);color:var(--shell-ink);font-weight:500} .ds-btn-ghost:hover{border-color:var(--shell-mute)}"
-    },
-    {
-      "name": "Navigation",
-      "kind": "nav",
-      "refersTo": "",
-      "description": "Section links on the walnut bar.",
-      "html": "<nav class=\"ds-nav\"><a href=\"#\">Introducere</a><a href=\"#\">Ansamblu</a><a href=\"#\" aria-current=\"page\">Avize semnalate</a><a href=\"#\">Comparație</a></nav>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-nav{display:flex;gap:2px;padding:10px 12px;background:var(--shell)} .ds-nav a{padding:8px 12px;border-radius:var(--radius);color:var(--shell-mute);text-decoration:none;font-size:14px;transition:background .15s,color .15s} .ds-nav a:hover{color:var(--shell-strong);background:var(--shell-hover)} .ds-nav a[aria-current=page]{background:var(--shell-2);color:var(--shell-strong)} .ds-nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px} .ds-nav a:active{background:var(--shell-2)}"
-    },
-    {
-      "name": "Filter Chips",
+      "name": "Filter Chip",
       "kind": "chip",
       "refersTo": "chip",
-      "description": "Type filters with counts; pressed is bark brown.",
-      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Toate<b>158</b></button><button class=\"ds-chip\" aria-pressed=\"false\">Serie noaptea<b>69</b></button></div>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-chips{display:flex;gap:8px;padding:12px;background:var(--ground)} .ds-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:32px;font:13px Archivo,system-ui,sans-serif;color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s} .ds-chip b{margin-left:6px;font-weight:700} .ds-chip:hover{border-color:var(--line-strong)} .ds-chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)} .ds-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-chip:active{background:var(--surface-2)}"
+      "description": "Situation-type filter: conventional sign, label and a bold count; pressed fills with ink.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-chip\" aria-pressed=\"false\"><svg class=\"ds-sign\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"36\" height=\"36\" fill=\"#f8f9f5\" stroke=\"#17231c\" stroke-width=\"1.4\"/><path d=\"M6 31h28\" class=\"ln\"/><path d=\"M9 27V15M31 27V17\" stroke=\"#34408f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M16 27V10M20 27V10M24 27V10\" stroke=\"#c1401f\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>Vehicul în câteva minute <b>45</b></button><button class=\"ds-chip\" aria-pressed=\"true\">Toate <b>167</b></button></div>",
+      "css": ".ds-row { display: flex; gap: .5rem; flex-wrap: wrap; } .ds-chip { display: inline-flex; align-items: center; gap: .55rem; min-height: 40px; padding: .3rem .85rem; background: #fff; border: 1px solid var(--rule, #b3bdb5); border-radius: 2px; font: 600 .86rem Archivo, 'Archivo Local', system-ui, sans-serif; color: var(--ink, #17231c); cursor: pointer; transition: border-color .15s, background-color .15s, color .15s; } .ds-chip .ds-sign { width: 24px; height: 24px; margin-left: -.3rem; } .ds-chip b { font-weight: 800; font-variant-numeric: tabular-nums; } .ds-chip:hover { border-color: var(--ink, #17231c); } .ds-chip:focus-visible { outline: 2.5px solid var(--ink, #17231c); outline-offset: 3px; } .ds-chip[aria-pressed=\"true\"] { background: var(--ink, #17231c); border-color: var(--ink, #17231c); color: #fff; } .ds-sign { width: 40px; height: 40px; } .ds-sign .f { fill: #fff; stroke: #17231c; stroke-width: 2; stroke-linejoin: round; } .ds-sign .ln { fill: none; stroke: #17231c; stroke-width: 2; stroke-linecap: round; } .ds-sign .cap { fill: none; stroke: #17231c; stroke-width: 1.6; stroke-dasharray: 3 2.5; }"
     },
     {
-      "name": "Score Badges",
+      "name": "Score Badge",
       "kind": "custom",
       "refersTo": "score-high",
-      "description": "Three severity tiers with tabular digits.",
-      "html": "<div class=\"ds-scores\"><span class=\"ds-score l3\">95</span><span class=\"ds-score l2\">72</span><span class=\"ds-score l1\">48</span></div>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-scores{display:flex;gap:8px;padding:12px;background:var(--surface)} .ds-score{display:inline-block;min-width:34px;text-align:center;font:700 13px/1.5 Archivo,system-ui,sans-serif;border-radius:4px;padding:2px 0} .l3{background:var(--red);color:var(--on-red)} .l2{background:var(--red-2);color:var(--on-red-soft)} .l1{background:var(--red-3);color:var(--on-red-soft)}"
+      "description": "Risk score in three tiers: vermilion fill (70+), vermilion outline on a wash (45–69), rule outline on white (0–44). The digits always carry the meaning.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-score ds-s3\">90</span><span class=\"ds-score ds-s2\">52</span><span class=\"ds-score ds-s1\">31</span></div>",
+      "css": ".ds-row { display: flex; gap: .6rem; align-items: center; } .ds-score { display: inline-block; min-width: 38px; padding: .4rem .25rem; text-align: center; border: 1.2px solid transparent; border-radius: 2px; font: 800 .8125rem Archivo, 'Archivo Local', system-ui, sans-serif; font-variant-numeric: tabular-nums; line-height: 1; } .ds-s3 { background: var(--mark, #c1401f); border-color: var(--mark, #c1401f); color: #fff; } .ds-s2 { background: rgba(193, 64, 31, .14); border-color: var(--mark, #c1401f); color: var(--mark-hi, #a6361a); } .ds-s1 { background: #fff; border-color: var(--rule, #b3bdb5); color: var(--ink-2, #4a574e); }"
     },
     {
-      "name": "Day Strip Row",
+      "name": "Flagged Row",
       "kind": "custom",
-      "refersTo": "row-selected",
-      "description": "Signature: a table row with the vehicle's 24 h strip; selected row in red tint.",
-      "html": "<table class=\"ds-list\"><tr class=\"sel\"><td><span class=\"ds-score\">95</span></td><td class=\"code\">AV-3137773</td><td>Același vehicul pe 8 avize în 11 minute</td><td><svg width=\"180\" height=\"18\" viewBox=\"0 0 180 18\"><rect x=\"0\" y=\"0\" width=\"37.5\" height=\"18\" style=\"fill:var(--night)\"/><rect x=\"157.5\" y=\"0\" width=\"22.5\" height=\"18\" style=\"fill:var(--night)\"/><line x1=\"0\" x2=\"180\" y1=\"17.5\" y2=\"17.5\" style=\"stroke:var(--tick-base)\"/><line x1=\"74\" x2=\"74\" y1=\"2\" y2=\"16\" style=\"stroke:var(--ink);stroke-width:1.4\"/><line x1=\"88\" x2=\"88\" y1=\"2\" y2=\"16\" style=\"stroke:var(--ink);stroke-width:1.4\"/><line x1=\"118\" x2=\"118\" y1=\"2\" y2=\"16\" style=\"stroke:var(--red);stroke-width:1.8\"/><line x1=\"119.5\" x2=\"119.5\" y1=\"2\" y2=\"16\" style=\"stroke:var(--red);stroke-width:1.8\"/></svg></td><td>15:44</td></tr><tr><td><span class=\"ds-score\">90</span></td><td class=\"code\">AV-3125750</td><td>Același vehicul pe 9 avize în 11 minute</td><td><svg width=\"180\" height=\"18\" viewBox=\"0 0 180 18\"><rect x=\"0\" y=\"0\" width=\"37.5\" height=\"18\" style=\"fill:var(--night)\"/><rect x=\"157.5\" y=\"0\" width=\"22.5\" height=\"18\" style=\"fill:var(--night)\"/><line x1=\"0\" x2=\"180\" y1=\"17.5\" y2=\"17.5\" style=\"stroke:var(--tick-base)\"/><line x1=\"74\" x2=\"74\" y1=\"2\" y2=\"16\" style=\"stroke:var(--ink);stroke-width:1.4\"/><line x1=\"88\" x2=\"88\" y1=\"2\" y2=\"16\" style=\"stroke:var(--ink);stroke-width:1.4\"/><line x1=\"118\" x2=\"118\" y1=\"2\" y2=\"16\" style=\"stroke:var(--red);stroke-width:1.8\"/><line x1=\"119.5\" x2=\"119.5\" y1=\"2\" y2=\"16\" style=\"stroke:var(--red);stroke-width:1.8\"/></svg></td><td>07:30</td></tr></table>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-list{border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:13px} .ds-list td{padding:9px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap} .ds-list tr{cursor:pointer;transition:background .12s} .ds-list tr:hover{background:var(--surface-2)} .ds-list tr.sel{background:var(--red-tint)} .ds-list .code{font-weight:700} .ds-list tr.sel .code{color:var(--red-ink)} .ds-score{display:inline-block;min-width:34px;text-align:center;font-weight:700;border-radius:4px;padding:2px 0;background:var(--red);color:var(--on-red)}"
+      "refersTo": "table-row-selected",
+      "description": "A notice in the work list: a white strip outlined in soft rule; the selected one carries a 2px vermilion frame and a wash.",
+      "html": "<div class=\"ds-rows\"><div class=\"ds-rowx\"><span class=\"ds-score\">90</span><b class=\"ds-code\">AV-3126494</b><span class=\"ds-why\">Același vehicul pe 7 avize în 13 minute</span><span class=\"ds-time\">08:28</span></div><div class=\"ds-rowx is-sel\"><span class=\"ds-score\">90</span><b class=\"ds-code\">AV-3126534</b><span class=\"ds-why\">Același vehicul pe 7 avize în 13 minute</span><span class=\"ds-time\">08:30</span></div></div>",
+      "css": ".ds-rows { display: grid; gap: 4px; font: 400 .8125rem Archivo, 'Archivo Local', system-ui, sans-serif; color: var(--ink, #17231c); } .ds-rowx { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: .9rem; padding: .62rem .8rem; background: #fff; border: 1px solid var(--rule-soft, #d5dcd5); border-radius: 2px; cursor: pointer; font-variant-numeric: tabular-nums; } .ds-rowx:hover { border-color: var(--ink, #17231c); } .ds-rowx.is-sel { background: #fbefeb; border-color: transparent; outline: 2px solid var(--mark, #c1401f); outline-offset: -2px; } .ds-rowx.is-sel .ds-code { color: var(--mark-hi, #a6361a); } .ds-code { font-weight: 700; } .ds-score { display: inline-block; min-width: 38px; padding: .4rem .25rem; text-align: center; border-radius: 2px; background: var(--mark, #c1401f); color: #fff; font-weight: 800; line-height: 1; }"
     },
     {
-      "name": "Day Axis",
+      "name": "Day Strip",
       "kind": "custom",
-      "refersTo": "",
-      "description": "Signature: 00–24 band, thin red outline around the series, and the Mărit row with one dot per aviz.",
-      "html": "<div class=\"ds-dayline\"><svg viewBox=\"0 0 360 100\" width=\"360\" height=\"100\" role=\"img\" aria-label=\"Ziua vehiculului\"><rect x=\"0\" y=\"16\" width=\"90.0\" height=\"22\" style=\"fill:var(--night)\"/><rect x=\"330.0\" y=\"16\" width=\"30.0\" height=\"22\" style=\"fill:var(--night)\"/><line x1=\"0\" x2=\"360\" y1=\"38\" y2=\"38\" style=\"stroke:var(--tick-base)\"/><text x=\"0.0\" y=\"10\" font-size=\"11\" text-anchor=\"start\" style=\"fill:var(--mute)\">00</text><text x=\"90.0\" y=\"10\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--mute)\">06</text><text x=\"180.0\" y=\"10\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--mute)\">12</text><text x=\"270.0\" y=\"10\" font-size=\"11\" text-anchor=\"middle\" style=\"fill:var(--mute)\">18</text><text x=\"360.0\" y=\"10\" font-size=\"11\" text-anchor=\"end\" style=\"fill:var(--mute)\">24</text><line x1=\"112.5\" x2=\"112.5\" y1=\"21\" y2=\"36\" style=\"stroke:var(--ink);stroke-width:1.6\"/><line x1=\"168.0\" x2=\"168.0\" y1=\"21\" y2=\"36\" style=\"stroke:var(--ink);stroke-width:1.6\"/><line x1=\"252.0\" x2=\"252.0\" y1=\"21\" y2=\"36\" style=\"stroke:var(--ink);stroke-width:1.6\"/><line x1=\"31.0\" x2=\"31.0\" y1=\"18\" y2=\"36\" style=\"stroke:var(--red);stroke-width:1.8\"/><line x1=\"32.2\" x2=\"32.2\" y1=\"18\" y2=\"36\" style=\"stroke:var(--red);stroke-width:1.8\"/><line x1=\"33.5\" x2=\"33.5\" y1=\"18\" y2=\"36\" style=\"stroke:var(--red);stroke-width:3\"/><line x1=\"34.2\" x2=\"34.2\" y1=\"18\" y2=\"36\" style=\"stroke:var(--red);stroke-width:1.8\"/><rect x=\"29.0\" y=\"14\" width=\"12.0\" height=\"26\" rx=\"2\" fill=\"none\" style=\"stroke:var(--red);stroke-width:1.5\"/><text x=\"0\" y=\"62\" font-size=\"11\" font-weight=\"600\" style=\"fill:var(--ink)\">Mărit: 02:04–02:17</text><line x1=\"12\" x2=\"348\" y1=\"86\" y2=\"86\" style=\"stroke:var(--line)\"/><text x=\"12.0\" y=\"74\" font-size=\"10.5\" text-anchor=\"middle\" style=\"fill:var(--mute)\">02:04</text><circle cx=\"12.0\" cy=\"86\" r=\"4.5\" style=\"fill:var(--red)\"/><text x=\"141.2\" y=\"74\" font-size=\"10.5\" text-anchor=\"middle\" style=\"fill:var(--mute)\">02:09</text><circle cx=\"141.2\" cy=\"86\" r=\"4.5\" style=\"fill:var(--red)\"/><text x=\"270.5\" y=\"74\" font-size=\"10.5\" text-anchor=\"middle\" style=\"fill:var(--ink)\" font-weight=\"700\">02:14</text><circle cx=\"270.5\" cy=\"86\" r=\"9\" fill=\"none\" style=\"stroke:var(--red);stroke-width:1.5\"/><circle cx=\"270.5\" cy=\"86\" r=\"5.5\" style=\"fill:var(--red)\"/><text x=\"348.0\" y=\"74\" font-size=\"10.5\" text-anchor=\"middle\" style=\"fill:var(--mute)\">02:17</text><circle cx=\"348.0\" cy=\"86\" r=\"4.5\" style=\"fill:var(--red)\"/></svg></div>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-dayline{background:var(--surface);border:1px solid var(--line-soft);border-radius:6px;padding:12px 14px;max-width:390px} .ds-dayline svg{display:block;width:100%;height:auto;overflow:visible}"
+      "refersTo": null,
+      "description": "Signature mark: a vehicle's whole day on a 00–24 band; night hatched, ordinary notices in blue-violet, flagged ones in vermilion.",
+      "html": "<svg class=\"ds-strip\" width=\"180\" height=\"18\" viewBox=\"0 0 180 18\" role=\"img\" aria-label=\"Ziua unui vehicul: două avize semnalate, trei obișnuite\"><defs><pattern id=\"ds-night\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" fill=\"rgba(23,35,28,.05)\"/><path d=\"M0 0V6\" stroke=\"rgba(23,35,28,.22)\" stroke-width=\"1\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"38\" height=\"18\" fill=\"url(#ds-night)\"/><rect x=\"150\" y=\"0\" width=\"30\" height=\"18\" fill=\"url(#ds-night)\"/><line x1=\"0\" x2=\"180\" y1=\"17.5\" y2=\"17.5\" stroke=\"#b3bdb5\"/><line x1=\"60\" x2=\"60\" y1=\"2\" y2=\"16\" stroke=\"#34408f\" stroke-width=\"1.5\"/><line x1=\"97\" x2=\"97\" y1=\"2\" y2=\"16\" stroke=\"#34408f\" stroke-width=\"1.5\"/><line x1=\"128\" x2=\"128\" y1=\"2\" y2=\"16\" stroke=\"#34408f\" stroke-width=\"1.5\"/><line x1=\"76\" x2=\"76\" y1=\"2\" y2=\"16\" stroke=\"#c1401f\" stroke-width=\"2\"/><line x1=\"79\" x2=\"79\" y1=\"2\" y2=\"16\" stroke=\"#c1401f\" stroke-width=\"2\"/></svg>",
+      "css": ".ds-strip { display: block; }"
     },
     {
-      "name": "Panel",
+      "name": "Conventional Signs",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "One drawn sign per situation type: stack above the capacity line, two overlapping sheets, close ticks among far ones, a hatched night band.",
+      "html": "<div class=\"ds-row\"><svg class=\"ds-sign\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"4\" y=\"20\" width=\"32\" height=\"18\" class=\"f\"/><rect x=\"8\" y=\"28\" width=\"24\" height=\"8\" fill=\"#34408f\"/><rect x=\"8\" y=\"10\" width=\"24\" height=\"10\" fill=\"#c1401f\"/><path d=\"M1 20h38\" class=\"cap\"/></svg><svg class=\"ds-sign\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"22\" height=\"22\" class=\"f\"/><rect x=\"14\" y=\"14\" width=\"22\" height=\"22\" fill=\"#fff\" stroke=\"#c1401f\" stroke-width=\"2.4\"/><path d=\"M19 22h12M19 28h8\" class=\"ln\"/></svg><svg class=\"ds-sign\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"36\" height=\"36\" fill=\"#f8f9f5\" stroke=\"#17231c\" stroke-width=\"1.4\"/><path d=\"M6 31h28\" class=\"ln\"/><path d=\"M9 27V15M31 27V17\" stroke=\"#34408f\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><path d=\"M16 27V10M20 27V10M24 27V10\" stroke=\"#c1401f\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg><svg class=\"ds-sign\" viewBox=\"0 0 40 40\" aria-hidden=\"true\"><defs><pattern id=\"ds-p-night\" width=\"6\" height=\"6\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><rect width=\"6\" height=\"6\" fill=\"rgba(23,35,28,.05)\"/><path d=\"M0 0V6\" stroke=\"rgba(23,35,28,.22)\" stroke-width=\"1\"/></pattern></defs><rect x=\"2\" y=\"8\" width=\"36\" height=\"26\" fill=\"url(#ds-p-night)\" stroke=\"#17231c\" stroke-width=\"1.4\"/><path d=\"M12 29V13M20 29V13M28 29V13\" stroke=\"#c1401f\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg></div>",
+      "css": ".ds-row { display: flex; gap: 1rem; align-items: center; } .ds-sign { width: 40px; height: 40px; } .ds-sign .f { fill: #fff; stroke: #17231c; stroke-width: 2; stroke-linejoin: round; } .ds-sign .ln { fill: none; stroke: #17231c; stroke-width: 2; stroke-linecap: round; } .ds-sign .cap { fill: none; stroke: #17231c; stroke-width: 1.6; stroke-dasharray: 3 2.5; }"
+    },
+    {
+      "name": "Sheet Title",
       "kind": "card",
-      "refersTo": "panel",
-      "description": "Surface chart or content panel on the sand ground.",
-      "html": "<section class=\"ds-panel\"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p><div class=\"ds-hbar\"><span>Serie noaptea</span><span class=\"t\"><i style=\"width:70%\"></i></span><b>69</b></div></section>",
-      "css": ":host{--shell:#2a1e16;--shell-2:#403024;--shell-hover:#36281e;--shell-line:#5a4535;--shell-ink:#f2e8dc;--shell-mute:#c4ae98;--shell-strong:#ffffff;--ground:#ebe0cf;--surface:#fffaf2;--surface-2:#f6eee2;--line:#d9c9b2;--line-soft:#ece2d2;--line-mid:#c4b098;--line-strong:#93806a;--ink:#231910;--ink-2:#44372b;--mute:#6b5a49;--night:#e3d6c1;--tick-base:#ac9b85;--primary:#5a3a22;--primary-hover:#482e1a;--on-primary:#ffffff;--red:#c42d1f;--red-ink:#a01e12;--red-2:#e38a7e;--red-3:#f2cac2;--red-tint:#f9ebe4;--on-red:#ffffff;--on-red-soft:#2a0b0d;--focus:#1e6fd9;--demo-bg:#f5e3bf;--demo-ink:#523a08;--demo-line:#e2c994;--radius:6px;--shadow:rgb(42 30 22 / .22);font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--ground)} .ds-panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;max-width:520px} .ds-panel h2{font-size:16px;margin:0 0 2px} .ds-panel p{margin:0 0 12px;font-size:13px;color:var(--mute)} .ds-hbar{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;font-size:13px} .ds-hbar .t{height:12px;background:var(--line-soft);border-radius:4px;overflow:hidden} .ds-hbar i{display:block;height:100%;background:var(--shell);border-radius:4px} .ds-hbar b{text-align:right;font-weight:600}"
+      "refersTo": "cartouche",
+      "description": "Title block of every working screen: a 95% sheet cartouche with a double rule over a strip of the stand map.",
+      "html": "<div class=\"ds-cart\"><h1>167 de avize de verificat</h1><p>din 22.028 emise în 6 mai 2026 · cele mai grave sus</p></div>",
+      "css": ".ds-cart { max-width: 420px; padding: 1rem 1.5rem 1.05rem; background: rgba(248, 249, 245, .95); border: 1.5px solid var(--ink, #17231c); outline: 1px solid var(--ink, #17231c); outline-offset: -6px; color: var(--ink, #17231c); font-family: Archivo, 'Archivo Local', system-ui, sans-serif; } .ds-cart h1 { margin: 0 0 .3rem; font-size: 1.7rem; font-weight: 750; font-variation-settings: 'wdth' 114; letter-spacing: -.03em; line-height: 1.05; } .ds-cart p { margin: 0; font-size: .93rem; color: var(--ink-2, #4a574e); }"
+    },
+    {
+      "name": "Main Navigation",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Text links on paper; hover washes 6% ink and draws a vermilion underline to 35%; the current page carries the full underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Exemplu\"><a href=\"#\" aria-current=\"page\">Avize semnalate</a><a href=\"#\">Ansamblu</a><a href=\"#\">Comparație</a></nav>",
+      "css": ".ds-nav { display: flex; gap: .3rem; font-family: Archivo, 'Archivo Local', system-ui, sans-serif; } .ds-nav a { position: relative; padding: .55rem .85rem; min-height: 44px; display: inline-flex; align-items: center; border-radius: 4px; color: var(--ink, #17231c); font-weight: 650; text-decoration: none; transition: background-color .18s; } .ds-nav a::after { content: ''; position: absolute; left: .85rem; right: .85rem; bottom: .3rem; height: 2px; background: var(--mark, #c1401f); transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.16, 1, .3, 1); } .ds-nav a:hover { background: rgba(23, 35, 28, .06); } .ds-nav a:hover::after { transform: scaleX(.35); } .ds-nav a[aria-current=\"page\"]::after { transform: scaleX(1); } .ds-nav a:focus-visible { outline: 2.5px solid var(--ink, #17231c); outline-offset: 3px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Tachograph Trace",
-    "overview": "Every vehicle's day is read as the trace a tachograph leaves: a 24-hour band per table row, and in the detail pane and history views the full day axis with a magnified row (\"Mărit\") that spreads the suspicious minutes out one dot per notice. The product is a dense working tool for an inspector at a laptop, not an admin dashboard: no big number cards, no colored status pills, one red that always means \"look here\".\n\nThe palette is \"Scoarță\" (bark): a walnut top bar over a sand ground, work on warm off-white surfaces with hairline borders and small corners, a bark-brown primary for actions and pressed states. Night hours are shaded on every time chart, so \"at night\" is visible before it is read. One interface face, Archivo, with tabular figures everywhere. Every colour, including SVG charts, the canvas splash and the brand mark, comes from a CSS variable on `:root`.",
+    "northStar": "The Stand Map, Surveyed",
+    "overview": "Every screen is a sheet of a Romanian forest-management stand map (hartă de amenajament silvic). Parcels are tinted by species, conifers carry hatching, brown contours run under everything, and a title block (cartouche) sits on a strip of map. The inspector's work is drawn the way a surveyor would draw it: **ordinary notices are recorded in surveyor's blue-violet ink, flagged notices are marked over them in red pencil**, and the whole thing is framed in black neatlines with a second rule. Nothing here is an admin dashboard: no number cards, no rounded SaaS panels, no graphite bar.\n\nThe product is still a dense working tool. The list, the day strip and the detail pane keep the density of a working plan: thin ink rules, small tracked labels, tabular figures, generous paper between sheets. The tone is calm and factual: \"merită verificat\", never \"fraudă\".",
     "keyCharacteristics": [
-      "Walnut shell, sand ground, warm surfaces, hairline borders.",
-      "Bark brown for actions; red reserved for flagged notices and severity.",
-      "Time drawn linearly (00–24) with shaded night and a minute-scale \"Mărit\" row.",
-      "One family (Archivo), tabular numerals, weight carries hierarchy.",
-      "Flat: depth comes from tone and borders, not shadows."
+      "Cool map-paper ground (paper), lighter sheets (sheet), white only for records you can touch (field-white).",
+      "Ink neatlines and double rules instead of shadows; square sheets, 4px controls, 2px marks.",
+      "Archivo, with the width axis (`wdth`) assigning role: wide for titles, normal for reading, condensed for lettering on charts.",
+      "Vermilion for what is flagged; blue-violet for what is recorded; ink for structure.",
+      "A survey-draw motion grammar with full reduced-motion fallbacks."
     ],
     "rules": [
       {
-        "name": "The One Red Rule",
-        "body": "Red marks a flagged notice or its severity and nothing else; if an element is red, an inspector should be able to ask \"which notice?\" and get an answer.",
+        "name": "The Red Pencil Rule",
+        "body": "Vermilion marks; it never paints. It appears as ticks, rings, thin frames, small fills (the score badge, the one primary button) or an 8% wash, never as a section or panel background. If an element is red, an inspector can ask \"which notice?\" and get an answer. The only non-notice uses are the one primary action, the current nav page and link underlines.",
+        "section": "colors"
+      },
+      {
+        "name": "The Route Ink Rule",
+        "body": "Everything that was recorded and is not flagged is blue-violet. Flagged notices are drawn over them in vermilion, never beside them in a second chart.",
         "section": "colors"
       },
       {
         "name": "The Never Only Red Rule",
-        "body": "Every red signal also carries a number, a label or position (score digits, legend text, the separate flagged strip, the time above a dot), so color is never the sole carrier.",
+        "body": "Every red signal also carries a number, a label or a position: score digits, legend text, the separate flagged strip, the sign beside the reason.",
         "section": "colors"
       },
       {
-        "name": "The Variables Only Rule",
-        "body": "Charts and marks take colour through `var(--token)` (inline `style` in SVG, `getComputedStyle` in canvas); no literal hex in JS or markup.",
+        "name": "The Closed Legend Rule",
+        "body": "Species tints mean species and live only in the backdrop. The product's own data never uses them.",
         "section": "colors"
       },
       {
-        "name": "The Ansamblu Caps Rule",
-        "body": "The Ansamblu view is set in uppercase (`.caps`: +0.035em tracking, +0.01em on h1, +0.02em and 1.45 line height on the lead); units such as m³ sit in `.unit` and stay lowercase. Caps are scoped to that view only.",
+        "name": "The Width Is Role Rule",
+        "body": "Wide for titles, normal for reading, condensed for lettering on charts. Never add a second typeface to get contrast.",
         "section": "typography"
       },
       {
-        "name": "The Hairline Rule",
-        "body": "Cards, panes and tables separate by a 1px hairline on tone, never by a drop shadow.",
+        "name": "The Tabular Figures Rule",
+        "body": "Every number a reader compares (scores, times, volumes, counts, dates in lists and tables) is set with tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Double Rule",
+        "body": "A framed thing gets a second line, not a shadow.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep red (#c42d1f, #a01e12 and the severity tints) for flagged notices and severity only; actions use bark brown (#5a3a22).",
-      "Do draw every time-of-day view on a linear 00–24 axis with night shaded in #e3d6c1.",
-      "Do pair each red mark with a number, legend, time or label.",
-      "Do take every colour from a `:root` variable, in CSS, SVG and canvas alike.",
-      "Do use Archivo with tabular figures for all numbers.",
-      "Do separate surfaces with 1px hairlines (#d9c9b2 / #ece2d2) on the sand ground.",
-      "Do draw charts at the container width and redraw on resize.",
-      "Do keep the flagged count in its own strip rather than stacked on totals."
+      "**Do** set every surface on paper or sheet, framed in ink, with a second rule rather than a shadow.",
+      "**Do** draw ordinary notices in blue-violet and flagged notices in vermilion, on the same axis, with night hatched.",
+      "**Do** pair each red mark with a number, a legend entry or a sign.",
+      "**Do** use Archivo's width axis for hierarchy and tabular figures for every compared number.",
+      "**Do** keep taps at 44px or more on touch screens and label demonstration data wherever it appears.",
+      "**Do** give every sequence a reduced-motion path."
     ],
     "donts": [
-      "Don't build admin-dashboard number cards or colored status pills.",
-      "Don't add decorative shadows; the popover shadow is the only drop shadow.",
-      "Don't use red for chrome, buttons, open states, or a second data series.",
-      "Don't introduce a second typeface or icon fonts.",
-      "Don't let the main flagged list scroll sideways; hide secondary columns instead.",
-      "Don't spread uppercase beyond the Ansamblu view, or uppercase units.",
-      "Don't play the entry animation more than once per session or under reduced motion."
+      "**Don't** build admin-dashboard number cards, rounded SaaS panels or a dark app bar.",
+      "**Don't** fill large areas with vermilion or use species tints as UI chrome.",
+      "**Don't** colour anything red that is not a flagged notice, its severity, the one primary action, the current page or a link underline.",
+      "**Don't** introduce a second typeface or icon fonts; signs are drawn SVG.",
+      "**Don't** round sheets; only controls (4px) and printed marks (2px) have corners.",
+      "**Don't** word anything as an accusation; a flag is a starting point for questions.",
+      "**Don't** let the table scroll sideways; hide secondary columns, then switch to cards.",
+      "**Don't** place the illustrative map where it could be read as the place of a notice: it is a backdrop and says so in the legend."
     ]
   }
 }

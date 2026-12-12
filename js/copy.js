@@ -24,6 +24,8 @@ export const COPY = {
     label: 'Navigare principală',
     skip: 'Sari la conținut',
     menu: 'Meniu',
+    menuOpen: 'Deschide meniul',
+    menuClose: 'Închide meniul',
     introducere: 'Introducere',
     ansamblu: 'Ansamblu',
     semnalate: 'Avize semnalate',
@@ -79,6 +81,28 @@ export const COPY = {
       ctaPrimary: 'Vezi avizele de verificat',
       ctaSecondary: 'Vezi ansamblul zilelor',
       facts: '567.679 de avize · 26 de zile, mai–octombrie 2026 · date din SUMAL',
+      stripLabel: 'Ilustrație: o zi de avize pe o axă de 24 de ore. Aproape toate sunt obișnuite, câteva sunt încercuite cu roșu.',
+      stripNote: 'Ilustrație: o zi de avize, pe ore. Fiecare liniuță înseamnă câteva sute; în roșu, cele care merită verificate.',
+    },
+
+    // Exemplul din pagina de început: un aviz inventat, marcat ca ilustrativ.
+    exemplu: {
+      tag: 'Exemplu ilustrativ',
+      title: 'Așa arată un aviz semnalat',
+      label: 'Exemplu de aviz semnalat',
+      night: 'noapte',
+    },
+
+    // Legenda foii de hartă: doar semnele care apar în aplicație.
+    legenda: {
+      title: 'Legendă',
+      label: 'Legenda semnelor din aplicație',
+      normal: 'Aviz fără semnalare',
+      flagged: 'Aviz semnalat',
+      night: 'Ore de noapte',
+      lupa: 'Lupă pe minute',
+      score: 'Scor de risc',
+      note: 'Fundalul e o hartă de amenajament ilustrativă. Nu arată un loc real.',
     },
 
     galerie: {
@@ -156,6 +180,8 @@ export const COPY = {
 
     sursa: {
       title: 'De unde vin datele',
+      // Cele patru paragrafe de mai jos se împart pe două foi: primele două, apoi ultimele două.
+      insetTitles: ['SUMAL și API-ul ZebraHack', 'Coduri și ore'],
       paragraphs: [
         'Avizele vin din SUMAL, sistemul în care se înregistrează transporturile de lemn, prin API-ul de date ZebraHack 4.0.',
         'Sunt 567.679 de avize din 26 de zile de miercuri, între mai și octombrie 2026, cam 22.000 pe zi.',

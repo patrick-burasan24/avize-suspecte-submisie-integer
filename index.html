@@ -5,27 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Avize suspecte</title>
   <meta name="description" content="Găsește automat avizele de transport de lemn care merită verificate și află de ce. Date SUMAL pseudonimizate, ZebraHack 4.0.">
-  <meta name="theme-color" content="#2a1e16">
+  <meta name="theme-color" content="#eef1ea">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Archivo cu axa de lățime (wdth), ca pe site-ul de referință. Dacă Google Fonts nu răspunde, rămâne fața locală din assets/fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <a class="sr-only" href="#main">Sari la conținut</a>
-  <header class="top">
-    <a class="brand" href="#/">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="9" width="20" height="4" rx="1" style="fill:var(--shell-line)"/><rect x="3" y="4" width="2" height="14" style="fill:var(--shell-ink)"/><rect x="8" y="6" width="2" height="10" style="fill:var(--shell-ink)"/><rect x="12" y="2" width="2.4" height="18" style="fill:var(--red)"/><rect x="17" y="7" width="2" height="8" style="fill:var(--shell-ink)"/></svg>
-      <span>Avize suspecte</span>
+  <!-- Modele (hașuri) folosite de grafice: noaptea și barele. Rămâne în pagină, nu ascuns cu display:none, ca să poată fi referit. -->
+  <svg class="sprite" aria-hidden="true" focusable="false"><defs>
+    <pattern id="p-night" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(23,35,28,.05)"/><path d="M0 0V6" stroke="rgba(23,35,28,.22)" stroke-width="1"/></pattern>
+    <pattern id="p-route" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="5" height="5" fill="rgba(52,64,143,.28)"/><path d="M0 0V5" stroke="#34408f" stroke-width="1.5"/></pattern>
+    <pattern id="p-mark" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="5" height="5" fill="rgba(193,64,31,.3)"/><path d="M0 0V5" stroke="#c1401f" stroke-width="1.5"/></pattern>
+  </defs></svg>
+  <a class="skip-link" href="#main">Sari la conținut</a>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="#/" aria-label="Avize suspecte, pagina de început">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="16" class="lg-ring"/><path d="M18 2v4M18 30v4M2 18h4M30 18h4" class="lg-tick"/><path d="M9 25h18" class="lg-base"/><path d="M12 23v-7M15.5 23v-10M20.5 23v-9M24 23v-6" class="lg-n"/><path d="M18 25V9" class="lg-hot"/></svg>
+      </span>
+      <span class="brand-text">
+        <small><span translate="no">ZebraHack</span> 4.0 · echipa Integar</small>
+        <strong>Avize suspecte</strong>
+      </span>
     </a>
-    <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav" aria-label="Deschide meniul">
-      <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
-    </button>
-    <nav class="nav" aria-label="Secțiuni" id="nav"></nav>
-    <div class="top-tools" id="tools"></div>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Deschide meniul"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="nav" aria-label="Secțiuni"></nav>
   </header>
+  <div class="toolbar" id="toolbar" hidden><div class="toolbar-in" id="tools"></div></div>
   <div id="demo-bar"></div>
   <main id="main" tabindex="-1"></main>
-  <footer id="footer"></footer>
+  <footer class="site-footer" id="footer"></footer>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Entry animation: a day of avize falls onto a 24 h axis, a scan line sweeps across,
 // and the few suspicious clusters light up red. Once per session, skippable,
-// never shown with reduced motion. Colours come from the palette variables.
+// never shown with reduced motion. Colours come from the palette variables (paper, ink, route red).
 
 const KEY = 'avize-suspecte.intrare';
 
@@ -14,7 +14,7 @@ export function playSplash(force = false) {
 
   const css = getComputedStyle(document.documentElement);
   const col = (n) => css.getPropertyValue(n).trim();
-  const C = { bg: col('--shell'), ink: col('--shell-ink'), mute: col('--shell-mute'), night: col('--shell-2'), red: col('--red') };
+  const C = { bg: col('--paper'), ink: col('--ink'), mute: col('--ink-2'), night: col('--rule-soft'), red: col('--mark') };
 
   const el = document.createElement('div');
   el.className = 'splash';
