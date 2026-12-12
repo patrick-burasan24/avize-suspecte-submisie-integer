@@ -52,6 +52,15 @@ const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('avize-suspecte.' + k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
+// Theme: the inline script in index.html picks it before first paint; here the switch keeps it.
+function setTheme(t, animate) {
+  const root = document.documentElement;
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 300); }
+  root.dataset.theme = t;
+  $('#theme-switch')?.setAttribute('aria-checked', String(t === 'dark'));
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#111813' : '#eef1ea');
+}
+setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const defaultSettings = () => Object.fromEntries(Object.entries(D.DEFAULTS).map(([k, v]) => [k, v.value]));
 
 const S = {
@@ -872,6 +881,7 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
+  if (t.id === 'theme-switch') { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('tema', next); setTheme(next, true); return; }
   if (t.id === 'thr-btn') { S.thrOpen = !S.thrOpen; await render(); (S.thrOpen ? $('#thr input') : $('#thr-btn'))?.focus(); return; }
   if (t.id === 'demo-off') { S.demo = false; store.set('demo', false); resetData(); location.hash = '#/semnalate'; render(); return; }
   if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
