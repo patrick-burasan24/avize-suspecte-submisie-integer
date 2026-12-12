@@ -1,6 +1,6 @@
 # Submisia echipei Integar
 
-**Avize suspecte**: aplicație pentru tema A de la ZebraHack 4.0. Verifică automat avizele de transport de lemn din SUMAL, le pune primele pe cele care merită verificate și explică de ce, pentru fiecare aviz.
+**SilvaRoScan**: aplicație pentru tema A de la ZebraHack 4.0. Verifică automat avizele de transport de lemn din SUMAL, le pune primele pe cele care merită verificate și explică de ce, pentru fiecare aviz.
 
 ## Cum o pornești
 

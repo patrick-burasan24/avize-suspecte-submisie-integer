@@ -1,5 +1,5 @@
 /* =========================================================
-   Avize suspecte · „Harta de amenajament silvic”
+   SilvaRoScan · „Harta de amenajament silvic”
    Hârtie de hartă rece, tuș, hașuri, curbe de nivel, tuș de topograf
    pentru avizele obișnuite, roșu de marcaj pentru cele semnalate.
    Tipografie: Archivo în mai multe lățimi (axa wdth, din Google Fonts),
@@ -145,15 +145,13 @@ button { cursor: pointer; }
 }
 .brand { display: flex; align-items: center; min-height: 44px; gap: .75rem; color: var(--ink); text-decoration: none; min-width: 0; }
 .brand-logo { display: flex; flex: none; transition: transform .6s var(--ease); }
-.brand:hover .brand-logo { transform: rotate(-20deg); }
-.lg-ring { fill: none; stroke: var(--ink); stroke-width: 1.5; }
-.lg-tick { fill: none; stroke: var(--ink); stroke-width: 1.2; }
-.lg-base { fill: none; stroke: var(--ink); stroke-width: 1.2; }
-.lg-n { fill: none; stroke: var(--route); stroke-width: 2.2; stroke-linecap: butt; }
-.lg-hot { fill: none; stroke: var(--mark); stroke-width: 2.8; }
+.brand:hover .brand-logo { transform: translateY(-2px); }
+.brand-logo img { display: block; width: 44px; height: 44px; }
+.brand-scan { color: #28684d; }
+.splash-logo { display: block; margin: 18px auto 8px; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .brand-text small { font-size: .76rem; font-weight: 600; color: var(--ink-2); font-variation-settings: "wdth" 88; }
-.brand-text strong { font-size: 1.1rem; font-weight: 750; font-variation-settings: "wdth" 108; letter-spacing: -.01em; white-space: nowrap; }
+.brand-text strong { font-size: 1.4rem; font-weight: 750; font-variation-settings: "wdth" 108; letter-spacing: -.01em; white-space: nowrap; }
 .main-nav { display: flex; gap: .3rem; margin-left: auto; }
 .main-nav a {
   position: relative; color: var(--ink); text-decoration: none; padding: .55rem .85rem; font-weight: 650; border-radius: var(--radius); white-space: nowrap;
@@ -740,7 +738,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .anim.wait:not(.go) *, .anim.wait:not(.go) *::after { animation-play-state: paused !important; }
 
   /* sigla: tușul roșu crește la încărcare */
-  .lg-hot { transform-box: fill-box; transform-origin: 50% 100%; animation: stamp .6s var(--ease) both .2s; }
 
   /* prima pagină: parcelele se trasează rând cu rând, apoi banda zilei */
   .hero .p, .hero .hz { animation: fade .6s ease-out both; animation-delay: calc(var(--k, 0) * 12ms); }
