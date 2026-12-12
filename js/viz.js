@@ -84,7 +84,8 @@ export function hourBars(counts, flaggedCounts, nightHours, W = 640, interactive
   const bw = plotW / 24;
   const y = (v) => top + plotH - (v / max) * plotH;
   const fy0 = top + plotH + b + 14, fh = fH - 14;
-  let g = nightSpans(nightHours).map(([a, c]) => `<rect class="night" x="${f1(left + a * bw)}" y="${top}" width="${f1((c - a) * bw)}" height="${plotH}"/><rect class="night" x="${f1(left + a * bw)}" y="${fy0}" width="${f1((c - a) * bw)}" height="${fh}"/>`).join('');
+  // whole plot hatched, by request; nightHours only feeds the aria label
+  let g = [[0, 24]].map(([a, c]) => `<rect class="night" x="${f1(left + a * bw)}" y="${top}" width="${f1((c - a) * bw)}" height="${plotH}"/><rect class="night" x="${f1(left + a * bw)}" y="${fy0}" width="${f1((c - a) * bw)}" height="${fh}"/>`).join('');
   for (const v of [0, max / 2, max].map(Math.round)) g += `<line class="ax-grid-soft" x1="${left}" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="ax" x="${left - 6}" y="${f1(y(v) + 4)}" text-anchor="end">${v.toLocaleString('ro-RO')}</text>`;
   g += `<text class="ax" x="${left}" y="${fy0 - 4}">Semnalate pe oră (cel mult ${fmax.toLocaleString('ro-RO')})</text><line class="ax-grid" x1="${left}" x2="${W}" y1="${fy0 + fh}" y2="${fy0 + fh}"/>`;
   counts.forEach((v, h) => {
