@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#eef1ea">
   <!-- tema se pune înainte de stiluri, ca pagina să nu clipească în cealaltă culoare -->
   <script>try { var t = JSON.parse(localStorage.getItem('avize-suspecte.tema')); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
-  <link rel="icon" href="assets/favicon.svg?v=silvascan" type="image/svg+xml">
+  <link rel="icon" href="assets/logo-mark.png?v=2" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="assets/logo-mark.png?v=2">
   <!-- Archivo cu axa de lățime (wdth), ca pe site-ul de referință. Dacă Google Fonts nu răspunde, rămâne fața locală din assets/fonts. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,12 +26,10 @@
   <a class="skip-link" href="#main">Sari la conținut</a>
   <header class="site-header" id="site-header">
     <a class="brand" href="#/" aria-label="SilvaRoScan, pagina de început">
+      <!-- sigla cu text, în varianta potrivită temei: deschisă pe hârtie, inversă pe fundalul închis -->
       <span class="brand-logo" aria-hidden="true">
-        <img src="assets/silvascan-logo.svg" width="44" height="44" alt="">
-      </span>
-      <span class="brand-text">
-        <small><span translate="no">ZebraHack</span> 4.0 · echipa Integar</small>
-        <strong translate="no">SilvaRo<span class="brand-scan">Scan</span></strong>
+        <img class="logo-light" src="assets/logo.png" width="1352" height="256" alt="">
+        <img class="logo-dark" src="assets/logo-reverse.png" width="1352" height="256" alt="">
       </span>
     </a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="Deschide meniul"><span></span><span></span><span></span></button>

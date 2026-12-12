@@ -49,7 +49,6 @@
   --mark-tint: rgba(193, 64, 31, .08);
   --on-ink: #ffffff;         /* text pe fundal de tuș */
   --sel: var(--sel);            /* rândul ales */
-  --brand-green: #28684d;
   --warn-ink: #5e4500; --warn-bg: #fbedb8; --warn-line: #c9a43a;   /* singurul semn în afara paletei: date demonstrative */
 
   /* stările de verificare: niciodată roșu (roșul e gravitate); fiecare stare are culoarea ei */
@@ -90,7 +89,6 @@
   --rule-soft: #323d35;
   --on-ink: #1b231e;
   --sel: #3a2a23;
-  --brand-green: #7cc4a0;
   --contour: #b98a5e;
   --water: #63a6d6;
   --route: #929bdc;
@@ -192,12 +190,10 @@ button { cursor: pointer; }
 .brand { display: flex; align-items: center; min-height: 44px; gap: .75rem; color: var(--ink); text-decoration: none; min-width: 0; }
 .brand-logo { display: flex; flex: none; transition: transform .6s var(--ease); }
 .brand:hover .brand-logo { transform: translateY(-2px); }
-.brand-logo img { display: block; width: 44px; height: 44px; }
-.brand-scan { color: var(--brand-green); }
+.brand-logo img { display: block; width: auto; height: 42px; }
+.brand-logo .logo-dark, :root[data-theme="dark"] .brand-logo .logo-light { display: none; }
+:root[data-theme="dark"] .brand-logo .logo-dark { display: block; }
 .splash-logo { display: block; margin: 18px auto 8px; }
-.brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
-.brand-text small { font-size: .76rem; font-weight: 600; color: var(--ink-2); font-variation-settings: "wdth" 88; }
-.brand-text strong { font-size: 1.4rem; font-weight: 750; font-variation-settings: "wdth" 108; letter-spacing: -.01em; white-space: nowrap; }
 .main-nav { display: flex; gap: .3rem; margin-left: auto; }
 .main-nav a {
   position: relative; color: var(--ink); text-decoration: none; padding: .55rem .85rem; font-weight: 650; border-radius: var(--radius); white-space: nowrap;
@@ -679,7 +675,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .theme-switch { margin: 0 .5rem 0 auto; }
   :root { --header-h: 62px; }
   .menu-toggle { display: block; flex-shrink: 0; }
-  .brand-text small { display: none; }
   .site-header { gap: .75rem; }
   .main-nav {
     position: absolute; top: calc(var(--header-h) + 3px); left: 0; right: 0; flex-direction: column; gap: 0; margin-left: 0;
