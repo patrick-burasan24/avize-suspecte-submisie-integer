@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <title>SilvaScan — pădure în cadrul de scanare</title>
+  <title>SilvaRoScan — pădure în cadrul de scanare</title>
   <rect width="64" height="64" rx="17" fill="#153F32"/>
   <path d="M19 11h-4a4 4 0 0 0-4 4v4m34-8h4a4 4 0 0 1 4 4v4M11 45v4a4 4 0 0 0 4 4h4m26 0h4a4 4 0 0 0 4-4v-4" stroke="#A9DEC3" stroke-width="2.5" stroke-linecap="round"/>
   <path d="m20 25-8 13h5l-6 8h18l-6-8h5z" fill="#6CA68B"/>

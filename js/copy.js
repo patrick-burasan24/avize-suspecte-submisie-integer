@@ -1,4 +1,4 @@
-// All user-facing Romanian text for "SilvaScan".
+// All user-facing Romanian text for "SilvaRoScan".
 // Placeholders in {acolade} are filled in by the code. Keys ending in "Html" may contain
 // <strong>, <em> and <a> only; every other value is plain text.
 //
@@ -9,13 +9,13 @@
 
 export const COPY = {
   app: {
-    name: 'SilvaScan',
+    name: 'SilvaRoScan',
     tagline: 'Ce avize de transport de lemn merită verificate primele și de ce.',
   },
 
   meta: {
-    pageTitle: 'SilvaScan · ZebraHack 4.0',
-    pageTitleTemplate: '{pagina} · SilvaScan',
+    pageTitle: 'SilvaRoScan · ZebraHack 4.0',
+    pageTitleTemplate: '{pagina} · SilvaRoScan',
     description:
       'Aplicația verifică avizele de transport de lemn din SUMAL și le pune primele pe cele care merită verificate, cu motivul scris lângă fiecare.',
   },

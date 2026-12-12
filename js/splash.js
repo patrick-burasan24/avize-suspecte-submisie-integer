@@ -19,7 +19,7 @@ export function playSplash(force = false) {
   const el = document.createElement('div');
   el.className = 'splash';
   el.innerHTML = `<canvas aria-hidden="true"></canvas>
-    <div class="splash-text"><p class="splash-count" aria-hidden="true">0 avize</p><img class="splash-logo" src="assets/silvascan-logo.svg" width="72" height="72" alt=""><h1 translate="no">SilvaScan</h1></div>
+    <div class="splash-text"><p class="splash-count" aria-hidden="true">0 avize</p><img class="splash-logo" src="assets/silvascan-logo.svg" width="72" height="72" alt=""><h1 translate="no">SilvaRoScan</h1></div>
     <button type="button" class="splash-skip">Sari peste</button>`;
   document.body.append(el);
   const canvas = el.querySelector('canvas'), ctx = canvas.getContext('2d');
