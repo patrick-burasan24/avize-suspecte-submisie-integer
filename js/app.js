@@ -257,24 +257,6 @@ async function render() {
 let introPlayed = false;
 function renderIntro() {
   const I = C.intro, L = I.legenda, X = I.exemplu;
-  const G = I.galerie;
-  const arrow = (dir) => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="${dir < 0 ? 'M11 4L6 9l5 5' : 'M7 4l5 5-5 5'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const gallery = `<section class="sheet-section gallery" aria-roledescription="carousel" aria-labelledby="s-galerie">
-      <div class="container">
-        <header class="sec-head wide"><h2 id="s-galerie">${esc(G.title)}</h2><p class="sec-intro">${esc(G.note)}</p></header>
-        <div class="car-track" id="car-track" tabindex="0" aria-label="Capturi, derulează sau folosește săgețile">
-          ${G.slides.map((g, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} din ${G.slides.length}: ${esc(g.title)}">
-            <div class="car-img"><img src="assets/carousel/${g.img}.jpg" srcset="assets/carousel/${g.img}-720.jpg 720w, assets/carousel/${g.img}.jpg 1280w" sizes="(max-width: 1240px) 100vw, 1180px" width="1280" height="702" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" alt="${esc(g.alt)}"></div>
-            <figcaption><span class="car-n">${i + 1} / ${G.slides.length}</span><strong>${esc(g.title)}</strong><span>${esc(g.text)}</span><a class="text-link" href="${g.href}">${esc(g.link)}</a></figcaption>
-          </figure>`).join('')}
-        </div>
-        <div class="car-ctrl">
-          <button type="button" class="car-btn" data-car="-1" aria-label="Imaginea anterioară" aria-controls="car-track">${arrow(-1)}</button>
-          <div class="car-dots">${G.slides.map((g, i) => `<button type="button" data-car-go="${i}" aria-label="Imaginea ${i + 1}: ${esc(g.title)}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
-          <button type="button" class="car-btn" data-car="1" aria-label="Imaginea următoare" aria-controls="car-track">${arrow(1)}</button>
-        </div>
-      </div>
-    </section>`;
   // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
   const level = (n) => `<li><i class="sc sc${n}">${D.LEVELS[n].min}${n === 3 ? '+' : ''}</i>${esc(D.LEVELS[n].label)}</li>`;
@@ -305,8 +287,6 @@ function renderIntro() {
         </aside>
       </div>
     </section>
-
-    ${gallery}
 
     <section class="sheet-section" aria-labelledby="s-problema">
       <div class="container two-col">
@@ -357,33 +337,6 @@ function renderIntro() {
   const slot = $('#example-axis');
   if (slot) slot.innerHTML = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134, Math.max(260, Math.min(560, slot.clientWidth)));
   arm();
-  initCarousel();
-}
-
-// One slide per view; native scroll-snap does the swiping, buttons and dots only scroll the track.
-function initCarousel() {
-  const track = $('#car-track');
-  if (!track) return;
-  const slides = [...track.children], dots = [...document.querySelectorAll('[data-car-go]')];
-  const prev = $('[data-car="-1"]'), next = $('[data-car="1"]');
-  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-  const current = () => Math.round(track.scrollLeft / track.clientWidth);
-  const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * track.clientWidth, behavior: smooth });
-  const sync = () => {
-    const i = current();
-    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
-    prev.disabled = i === 0;
-    next.disabled = i === slides.length - 1;
-  };
-  let raf = 0;
-  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
-  prev.addEventListener('click', () => go(current() - 1));
-  next.addEventListener('click', () => go(current() + 1));
-  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
-  track.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(current() + (e.key === 'ArrowRight' ? 1 : -1)); }
-  });
-  sync();
 }
 
 // ---------- method ----------
