@@ -307,7 +307,7 @@ export const COPY = {
     note: 'Un aviz semnalat merită verificat. Semnalarea nu e o dovadă.',
     detail: {
       empty: 'Alege un aviz din listă ca să vezi de ce e semnalat.',
-      scoreLabel: 'Scor de risc',
+      scoreLabel: 'Prioritate de verificare',
       scoreHint: 'Cu cât scorul e mai mare, cu atât avizul e mai sus în listă.',
       composition: 'Din ce se compune scorul',
       evidence: 'Dovezi',

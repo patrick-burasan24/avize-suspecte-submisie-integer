@@ -4,10 +4,10 @@
 
 const KEY = 'avize-suspecte.intrare';
 
-export function playSplash() {
+export function playSplash(force = false) {
   try {
-    if (new URLSearchParams(location.search).get('splash') === '0') return;
-    if (sessionStorage.getItem(KEY)) return;
+    if (!force && new URLSearchParams(location.search).get('splash') === '0') return;
+    if (!force && sessionStorage.getItem(KEY)) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     sessionStorage.setItem(KEY, '1');
   } catch { return; }

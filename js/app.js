@@ -4,6 +4,7 @@ import { makeDemoDay, DEMO_DAYS } from './demo.js';
 import * as api from './api.js';
 import * as V from './viz.js';
 import { playSplash } from './splash.js';
+import { WORK_STATES, recordKey, workRecord, filterFlags, exportFlags } from './workflow.js';
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -37,7 +38,7 @@ const mijlocLabel = (m) => C.mijloc[m] ?? m ?? C.mijloc.necunoscut;
 // ---------- state ----------
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('avize-suspecte.' + k)) ?? d; } catch { return d; } },
-  set: (k, v) => localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)),
+  set: (k, v) => { try { localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
 const defaultSettings = () => Object.fromEntries(Object.entries(D.DEFAULTS).map(([k, v]) => [k, v.value]));
 
@@ -51,6 +52,8 @@ const S = {
   filter: 'toate', mode: store.get('afisare', {}).mode || 'scor', view: store.get('afisare', {}).view || 'tabel', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
   selected: null, thrOpen: false, daysOpen: false,
   status: { ...STATUS_RO }, cmp: null,
+  query: '', hour: null, workStatus: 'all', series: null,
+  records: store.get('verificari', {}), thresholdUndo: null, thresholdEditing: false, thresholdMessage: '', listY: 0,
 };
 let seq = 0;
 const hasAccess = () => S.demo || !!api.getKey();
@@ -159,11 +162,11 @@ function renderShell(r) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
     tools.push(`<div class="days"><button class="btn btn-ghost" id="days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
-  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-light" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-light" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
 
   $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
-  $('#footer').innerHTML = `<span>${esc(C.footer.team)}</span><span>${esc(C.footer.source)}</span>${api.getKey() ? `<button type="button" class="linkish" id="forget-key">${esc(C.key.forget)}</button>` : ''}`;
+  $('#footer').innerHTML = `<span>${esc(C.footer.team)}</span><span>${esc(C.footer.source)}</span><button type="button" class="linkish" data-act="presentation">Vezi prezentarea animată</button>${api.getKey() ? `<button type="button" class="linkish" id="forget-key">${esc(C.key.forget)}</button>` : ''}`;
 }
 
 function daysPopHTML() {
@@ -398,7 +401,7 @@ function renderKey(error = '') {
 // ---------- flagged list ----------
 function visibleFlags() {
   const R = S.result;
-  let list = S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []);
+  let list = filterFlags(S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []), S, S.records, S.demo);
   const { key, dir } = S.sort;
   if (key !== 'score') {
     const val = { aviz: (f) => f.aviz.id, veh: (f) => f.aviz.veh || '', op: (f) => f.aviz.op || '', time: (f) => f.aviz.min, vol: (f) => f.aviz.vol }[key];
@@ -416,7 +419,7 @@ function groupsFor() {
   const R = S.result;
   if (S.mode === 'tipuri') {
     const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
-    return keys.map((k) => ({ key: k, title: C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k), list: R.byType[k] || [], perGroup: true })).filter((g) => g.list.length);
+    return keys.map((k) => ({ key: k, title: C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k), list: filterFlags(R.byType[k] || [], S, S.records, S.demo), perGroup: true })).filter((g) => g.list.length);
   }
   const base = visibleFlags();
   if (S.mode === 'vehicule') {
@@ -444,7 +447,7 @@ function shownGroups() {
   const groups = groupsFor();
   if (!groups) {
     const list = visibleFlags();
-    return { groups: [{ key: 'all', list, shown: list.slice(0, S.shown) }], more: list.length > S.shown, flat: true };
+    return { groups: list.length ? [{ key: 'all', list, shown: list.slice(0, S.shown) }] : [], more: list.length > S.shown, flat: true };
   }
   let budget = S.shown, more = false;
   for (const g of groups) {
@@ -480,7 +483,7 @@ function rowHTML(f) {
   const sel = S.selected === a.rand;
   return `<tr data-rand="${a.rand}" class="${sel ? 'is-sel' : ''}">
     <td class="c-score"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span></td>
-    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button></td>
+    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button><span class="work-state">${WORK_STATES[workRecord(S.records, a, S.demo).status] || WORK_STATES.todo}</span></td>
     <td class="why">${whyText(f)}</td>
     <td class="c-strip">${stripFor(f)}</td>
     <td>${esc(a.veh || '—')}</td>
@@ -491,7 +494,7 @@ function rowHTML(f) {
 }
 
 function headHTML() {
-  const col = C.flagged.columns;
+  const col = { ...C.flagged.columns, scor: 'Prioritate' };
   const th = (key, label, cls = '') => {
     if (!key || S.mode !== 'scor') return `<th class="${cls}">${esc(label)}</th>`;
     const on = S.sort.key === key;
@@ -505,7 +508,7 @@ function cardHTML(f) {
   const a = f.aviz, sel = S.selected === a.rand;
   return `<article class="fcard${sel ? ' is-sel' : ''}" data-rand="${a.rand}">
     <div class="fcard-top"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span><button type="button" class="row-btn code" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button><span class="fcard-time">${S.days.length > 1 ? `${esc(dayShort.format(asDate(a.zi)))} ` : ''}${timeOf(a)}</span></div>
-    <p class="why">${whyText(f)}</p>
+    <p class="why">${whyText(f)}</p><span class="work-state">${WORK_STATES[workRecord(S.records, a, S.demo).status] || WORK_STATES.todo}</span>
     <div class="fcard-strip">${stripFor(f)}</div>
     <dl class="fcard-meta"><div><dt>${esc(C.flagged.columns.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd></div><div><dt>${esc(C.flagged.columns.operator)}</dt><dd>${esc(a.op || '—')}</dd></div><div><dt>Volum</dt><dd>${num(a.vol, 1)} m³</dd></div><div><dt>${esc(C.flagged.columns.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd></div></dl></article>`;
 }
@@ -516,13 +519,15 @@ function groupHead(g) {
 const groupMore = (g) => (g.perGroup && g.list.length > g.shown.length ? `<button class="btn btn-line" data-more-group="${g.key}">${esc(fill(C.flagged.showMore, { n: Math.min(50, g.list.length - g.shown.length) }))}</button>` : '');
 
 function bodyHTML() {
-  const E = C.states.empty.noFlags;
+  const filtered = S.query || S.hour != null || S.filter !== 'toate' || S.workStatus !== 'all' || S.series;
+  const E = filtered ? { title: 'Niciun aviz nu corespunde filtrelor', body: 'Modifică termenul căutat sau elimină filtrele pentru zilele selectate.', button: 'Șterge filtrele' } : { title: 'Niciun aviz semnalat cu pragurile actuale', body: 'Poți ajusta pragurile sau alege alte zile. Absența semnalărilor nu confirmă lipsa neregulilor.', button: 'Alege alte zile' };
+  const emptyAct = filtered ? 'clear-filters' : 'open-days';
   const { groups, flat } = shownGroups();
-  if (S.view === 'carduri') {
-    if (!groups.length) return `<div class="empty-cards"><strong>${esc(E.title)}</strong><p>${esc(E.body)}</p><button class="btn btn-line" data-act="reset-thr">${esc(E.button)}</button></div>`;
+  if (S.view === 'carduri' || matchMedia('(max-width: 720px)').matches) {
+    if (!groups.length) return `<div class="empty-cards"><strong>${esc(E.title)}</strong><p>${esc(E.body)}</p><button class="btn btn-line" data-act="${emptyAct}">${esc(E.button)}</button></div>`;
     return groups.map((g) => `${flat ? '' : `<h3 class="card-group">${groupHead(g)}</h3>`}<div class="card-grid">${g.shown.map(cardHTML).join('')}</div>${groupMore(g)}`).join('');
   }
-  if (!groups.length) return `<tr class="empty-row"><td colspan="9"><strong>${esc(E.title)}</strong><br>${esc(E.body)}<br><button class="btn btn-line" style="margin-top:12px" data-act="reset-thr">${esc(E.button)}</button></td></tr>`;
+  if (!groups.length) return `<tr class="empty-row"><td colspan="9"><strong>${esc(E.title)}</strong><br>${esc(E.body)}<br><button class="btn btn-line" style="margin-top:12px" data-act="${emptyAct}">${esc(E.button)}</button></td></tr>`;
   return groups.map((g) => {
     const more = groupMore(g);
     return `${flat ? '' : `<tr class="group-row"><td colspan="9">${groupHead(g)}</td></tr>`}${g.shown.map(rowHTML).join('')}${more ? `<tr class="group-row"><td colspan="9">${more}</td></tr>` : ''}`;
@@ -537,7 +542,7 @@ function thrHTML() {
       return `<div class="thr-item"><label class="check"><input type="checkbox" id="thr-${k}" data-thr="${k}" ${v ? 'checked' : ''}> ${esc(d.label)}</label>${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
     }
     return `<div class="thr-item"><label for="thr-${k}">${esc(d.label)} <output id="out-${k}">${esc(num(v, decimals(d.step)))}</output></label>
-      <input type="range" id="thr-${k}" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}">${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
+      <input type="range" id="thr-${k}" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"><input class="thr-number" type="number" aria-label="${esc(d.label)} — valoare exactă" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}">${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
   };
   const groups = new Map();
   for (const e of Object.entries(D.DEFAULTS)) push(groups, e[1].detector || 'altele', e);
@@ -545,29 +550,37 @@ function thrHTML() {
   const vol = R.thresholds?.volum || {};
   const derived = Object.entries(vol).map(([m, t]) => `<li>${esc(t.sursa || `${mijlocLabel(m)}: ${num(t.prag ?? t.value, 1)} m³`)}</li>`).join('');
   return `<section class="thr" id="thr" aria-label="${esc(C.thresholds.title)}"><div class="thr-head"><h2>${esc(C.thresholds.title)}</h2><p>${esc(C.thresholds.intro)}</p><button class="btn btn-line" data-act="reset-thr">${esc(C.thresholds.reset)}</button></div>
-    <p class="hint">${esc(C.thresholds.origin)}</p><div class="thr-grid">${items}</div>
+    <p class="hint">${esc(C.thresholds.origin)}</p><div id="threshold-feedback" role="status">${thresholdFeedback()}</div><div class="thr-grid">${items}</div>
     <ul class="hint" id="thr-derived" style="margin:14px 0 0;padding-left:18px">${derived}</ul></section>`;
 }
 
+function customThresholds() { return Object.entries(defaultSettings()).some(([k,v]) => S.settings[k] !== v); }
+function thresholdFeedback() { return `<p class="hint">${esc(S.thresholdMessage || 'Modifică un prag pentru a vedea efectul asupra listei.')}</p><button class="btn btn-line" data-act="undo-thr" ${S.thresholdUndo ? '' : 'disabled'}>Anulează ultima modificare</button>`; }
+function filterBarHTML() {
+  const active = [S.query && 'Căutare: ' + S.query, S.hour != null && 'Ora ' + V.hhmm(S.hour * 60), S.filter !== 'toate' && typeLabel(S.filter), S.workStatus !== 'all' && WORK_STATES[S.workStatus], S.series && 'Avize din aceeași serie'].filter(Boolean);
+  return `<section class="search-panel" aria-label="Caută și filtrează avize"><div class="search-controls"><label class="search-field" for="notice-search">Caută în zilele selectate<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label><label for="work-filter">Stare verificare<select id="work-filter"><option value="all">Toate stările</option>${Object.entries(WORK_STATES).map(([v,t]) => `<option value="${v}" ${S.workStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn btn-line" data-act="export" ${visibleFlags().length ? '' : 'disabled'}>Exportă rezultatele CSV</button></div><div class="filter-summary"><span role="status" id="result-count">${count(visibleFlags().length, 'aviz')} în rezultate · ordinea priorității este disponibilă în „După scor”</span>${active.map(t=>`<span class="active-filter">${esc(t)}</span>`).join('')}${active.length ? '<button class="linkish" data-act="clear-filters">Șterge filtrele</button>' : ''}</div></section>`;
+}
 function renderFlagged() {
   const R = S.result;
   const n = R.flags.length;
   const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
   const chips = [['toate', C.flagged.filterAll, n], ...typeKeys().map((k) => [k, typeLabel(k), (R.byType[k] || []).length])]
     .map(([k, label, c]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${esc(label)}<b>${num(c)}</b></button>`).join('');
+  const useCards = S.view === 'carduri' || matchMedia('(max-width: 720px)').matches;
   const shownR = displayRands();
   if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
   main().innerHTML = `<div class="page-head"><h1>${esc(header)}</h1><p>${esc(fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    ${filterBarHTML()}
     <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}</div>
     <div class="viewbar">
       <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
       <div class="seg-wrap"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
     </div>
-    <div class="work"><div id="list-area" class="${S.view === 'carduri' ? 'cards-wrap' : 'table-wrap'}">${S.view === 'carduri' ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
+    <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
       <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
       <aside class="pane${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
-    <p class="hint" style="margin-top:12px">${esc(C.flagged.note)}</p>`;
+    <p class="hint" style="margin-top:12px">${esc(C.flagged.note)} Stările și notițele se păstrează doar în acest browser.</p>`;
 }
 
 function zoomFor(f, dayList) {
@@ -589,6 +602,9 @@ function paneHTML() {
   const P = C.flagged.detail;
   if (!f) return `<p class="hint">${esc(P.empty)}</p>`;
   const a = f.aviz;
+  const wr = workRecord(S.records, a, S.demo);
+  const order = [...new Set(displayRands())], pos = order.indexOf(a.rand);
+  const groupIds = f.findings.map(x => x.groupId).filter(Boolean);
   const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
   const ownerKey = a.veh ? `${a.veh}|${a.zi}` : a.op ? `${a.op}|${a.zi}` : null;
   const dayList = (a.veh ? S.byVehDay.get(ownerKey) : S.byOpDay.get(ownerKey)) || [a];
@@ -597,23 +613,32 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<button class="btn btn-line pane-back" data-act="close-pane">← ${esc(P.close)}</button>
+  return `<div class="pane-nav"><button class="btn btn-line pane-back" data-act="close-pane">Înapoi</button><button class="btn btn-line" data-step="-1" ${pos <= 0 ? 'disabled' : ''}>Anterior</button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line" data-step="1" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}>Următor</button></div>
     <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b style="color:var(--ink)">${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
-    <h2>${esc(top?.title)}</h2>
+    <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
+    <div class="acts case-actions">${a.veh ? `<a class="btn btn-dark" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
+    <section class="case-work"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status">Salvat doar în acest browser. Nu se sincronizează cu alți utilizatori.</p></section>
     <div class="dayline"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
-      ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), 360, a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
+      ${interactiveDayAxis(dayList, a, zoom)}
       <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span></div></div>
     <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
-    <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint" style="margin:8px 0 0">${esc(f.scoreText)}</p></div>
-    <div><h3>Avizul</h3><dl class="ev">
+    <details class="detail-fold"><summary>Cum s-a calculat prioritatea</summary><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint" style="margin:8px 0 0">${esc(f.scoreText)}</p></details>
+    <details class="detail-fold"><summary>Toate datele avizului</summary><dl class="ev">
       <dt>${esc(fields.zi)}</dt><dd>${esc(dayLabel(a.zi))}</dd><dt>${esc(fields.ora)}</dt><dd>${esc(a.ts?.slice(11) || timeOf(a))}</dd>
       <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
       <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
-      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></div>
-    <div class="acts">${a.veh ? `<a class="btn btn-dark" href="#/vehicul/${encodeURIComponent(a.veh)}">${esc(P.vehicleHistory)} ${esc(a.veh)}</a>` : ''}${a.op ? `<a class="btn btn-line" href="#/operator/${encodeURIComponent(a.op)}">${esc(P.operatorHistory)} ${esc(a.op)}</a>` : ''}</div>
+      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></details>
     <p class="hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
 
+function interactiveDayAxis(dayList, selected, zoom) {
+  // The graph links to time buckets; the exact notices below remain independently selectable,
+  // including notices issued at the same second.
+  const marked = dayList.filter(x => S.flagByRand.has(x.rand));
+  const axis = V.dayAxis(dayList.filter(x => !S.flagByRand.has(x.rand)).map(tod), marked.map(tod), nightHours(), zoom, tod(selected), 360, 'Cronologia avizelor', true);
+  const relevant = zoom ? marked.filter(x => tod(x) >= zoom.from && tod(x) <= zoom.to) : marked;
+  return axis + `<p class="hint">Atinge un punct pentru avizele de la acea oră. Selectează un aviz semnalat:</p><div class="timeline-notices">${relevant.map(x=>`<button class="timeline-pick" data-pick="${x.rand}" aria-pressed="${x.rand === selected.rand}"><b>${timeOf(x)}</b> ${esc(x.id)}</button>`).join('')}</div><div id="time-inspect" aria-live="polite"></div>`;
+}
 function select(rand, { open = false, scroll = false, focus = false } = {}) {
   S.selected = rand;
   for (const tr of document.querySelectorAll('#rows [data-rand]')) {
@@ -647,20 +672,27 @@ function closePane() {
 }
 
 function setThreshold(k, v) {
+  if (!S.thresholdUndo || !S.thresholdEditing) { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = true; }
   S.settings[k] = v;
   store.set('praguri', S.settings);
   const out = $(`#out-${k}`);
+  document.querySelectorAll(`[data-thr="${k}"]`).forEach(el => { if (el !== document.activeElement) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } });
   if (out) out.textContent = num(v, decimals(D.DEFAULTS[k].step ?? 1));
 }
 // Recompute on release (change), keeping the open panel node so focus and scroll stay put.
 function applyThresholds() {
   if (!S.avize || route().name !== 'semnalate') return;
   const y = scrollY, panel = $('#thr'), paneScroll = $('#pane')?.scrollTop ?? 0, active = document.activeElement;
+  const previous = S.result.flags.length;
   analyze();
+  S.thresholdEditing = false;
+  S.thresholdMessage = `Acum: ${num(S.result.flags.length)} avize semnalate · anterior: ${num(previous)}.`;
+  renderShell(route());
   renderFlagged();
   const fresh = $('#thr');
   if (panel && fresh) {
     panel.querySelector('#thr-derived').innerHTML = fresh.querySelector('#thr-derived').innerHTML;
+    panel.querySelector('#threshold-feedback').innerHTML = thresholdFeedback();
     fresh.replaceWith(panel);
   }
   if ($('#pane')) $('#pane').scrollTop = paneScroll;
@@ -691,7 +723,7 @@ function renderOverview() {
   main().innerHTML = `<div class="page-head"><h1>${esc(O.title)}</h1><p>${esc(O.intro)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
     <p class="lead">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} <span class="unit">m³</span></strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
     <div class="charts">
-      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), chartW(90))}</section>
+      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), chartW(90), true)}<p class="hint">Selectează o oră pentru a vedea avizele semnalate. <label>Ora <select id="hour-jump"><option value="">Alege ora</option>${hours.map((_,h)=>`<option value="${h}">${V.hhmm(h*60)} · ${fh[h]} semnalate</option>`).join('')}</select></label></p></section>
       <section class="panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
       <section class="panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows)}<p style="margin-top:14px"><a class="btn btn-dark" href="#/semnalate">${esc(O.cta)}</a></p></section>
       ${dRows.length > 1 ? `<section class="panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
@@ -783,10 +815,14 @@ async function renderEntity(r, token) {
 document.addEventListener('click', async (e) => {
   if (S.daysOpen && !e.target.closest('.days')) { S.daysOpen = false; renderShell(route()); }
   if ($('.top')?.classList.contains('menu-open') && !e.target.closest('#nav, #menu-btn')) setMenu(false);
-  const t = e.target.closest('button, a, #rows [data-rand]');
+  const t = e.target.closest('button, a, [data-hour], [data-minute], #rows [data-rand]');
   if (!t) return;
   if (t.id === 'menu-btn') { setMenu(!$('.top').classList.contains('menu-open'), { focus: true }); return; }
   if (t.closest('#nav')) setMenu(false);
+  if (t.matches('a[href^="#/vehicul/"], a[href^="#/operator/"]') && route().name === 'semnalate') S.listY = scrollY;
+  if (t.hasAttribute('data-hour')) { e.preventDefault(); S.hour = Number(t.dataset.hour); S.query = ''; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.selected = null; S.shown = 100; location.hash = '#/semnalate'; return; }
+  if (t.hasAttribute('data-minute')) { inspectTime(Number(t.dataset.minute)); return; }
+  if (t.dataset.step) { const order = [...new Set(displayRands())], idx = order.indexOf(S.selected); const next = order[idx + Number(t.dataset.step)]; if (next != null) select(next, { open: true }); return; }
   if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
@@ -807,9 +843,14 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.moreGroup) { const k = t.dataset.moreGroup; S.groupShown[k] = (S.groupShown[k] || 20) + 50; const y = scrollY; renderFlagged(); scrollTo(0, y); return; }
   const act = t.dataset.act;
   if (!act) return;
-  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; return; }
+  if (act === 'presentation') { playSplash(true); return; }
+  if (act === 'clear-filters') { S.query = ''; S.hour = null; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; renderFlagged(); $('#notice-search')?.focus(); return; }
+  if (act === 'show-series') { const f = S.flagByRand.get(S.selected); S.series = f.findings.map(x=>x.groupId).filter(Boolean); S.query = ''; S.hour = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; closePane(); renderFlagged(); return; }
+  if (act === 'undo-thr') { if (!S.thresholdUndo) return; S.settings = S.thresholdUndo; S.thresholdUndo = null; S.thresholdEditing = false; store.set('praguri', S.settings); analyze(); S.thresholdMessage = 'Ultima modificare a fost anulată.'; renderShell(route()); renderFlagged(); return; }
+  if (act === 'export') { const blob = new Blob([exportFlags(visibleFlags(), S.records, S.demo)], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'avize-' + (S.demo ? 'demo-' : '') + S.days.join('_') + '.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000); return; }
+  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; if (!S.thrOpen) $('#pane').innerHTML = paneHTML(); return; }
   if (act === 'close-pane') { closePane(); return; }
-  if (act === 'reset-thr') { if (!confirm(C.thresholds.reset + '?')) return; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderFlagged(); return; }
+  if (act === 'reset-thr') { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = false; S.thresholdMessage = 'Pragurile implicite au fost restabilite.'; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderShell(route()); renderFlagged(); return; }
   if (act === 'demo-on') { S.demo = true; store.set('demo', true); resetData(); render(); return; }
   if (act === 'open-days') { S.daysOpen = true; renderShell(route()); $('#days-pop input')?.focus(); return; }
   if (act === 'back-list') { location.hash = '#/semnalate'; return; }
@@ -846,11 +887,50 @@ function alertInline(form, msg) {
   p.textContent = msg;
 }
 
-const thrValue = (el) => (el.type === 'checkbox' ? el.checked : Number(el.value));
-document.addEventListener('input', (e) => { const k = e.target.dataset?.thr; if (k) setThreshold(k, thrValue(e.target)); });
-document.addEventListener('change', (e) => { const k = e.target.dataset?.thr; if (k) { setThreshold(k, thrValue(e.target)); applyThresholds(); } });
+function saveRecord(field, value) {
+  const f = S.flagByRand.get(S.selected); if (!f) return;
+  const key = recordKey(f.aviz, S.demo);
+  S.records[key] = { ...workRecord(S.records, f.aviz, S.demo), [field]: value };
+  const ok = store.set('verificari', S.records);
+  $('#save-state').textContent = ok ? 'Salvat doar în acest browser.' : 'Salvarea nu este disponibilă. Exportă rezultatele înainte de a închide pagina.';
+  document.querySelectorAll('#rows [data-rand="' + f.aviz.rand + '"] .work-state').forEach(el=>el.textContent = WORK_STATES[S.records[key].status]);
+  if (field === 'status' && S.workStatus !== 'all') {
+    const wasOpen = $('#pane').classList.contains('open');
+    renderFlagged();
+    if (wasOpen && S.selected != null) select(S.selected, { open: true });
+    $('#announce').textContent = 'Starea a fost actualizată. Lista respectă filtrul de verificare ales.';
+    (wasOpen && S.selected != null ? $('#case-status') : $('#work-filter'))?.focus();
+  }
+}
+function inspectTime(minute) {
+  const f = S.flagByRand.get(S.selected); if (!f) return;
+  const a = f.aviz, list = (a.veh ? S.byVehDay.get(a.veh + '|' + a.zi) : S.byOpDay.get(a.op + '|' + a.zi)) || [];
+  const atTime = list.filter(x=>Math.abs(tod(x)-minute)<0.001);
+  $('#time-inspect').innerHTML = atTime.map(x=>S.flagByRand.has(x.rand) ? '<button class="btn btn-line" data-pick="'+x.rand+'">'+esc(x.id)+' · '+timeOf(x)+'</button>' : '<p><b>'+esc(x.id)+'</b> · '+timeOf(x)+' · '+num(x.vol,1)+' m³ · fără semnalare</p>').join('');
+}
+const thrValue = el => el.type === 'checkbox' ? el.checked : Number(el.value);
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset?.thr;
+  if (k && el.validity.valid && el.value !== '') setThreshold(k, thrValue(el));
+  if (el.id === 'case-note') saveRecord('note', el.value);
+});
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset?.thr;
+  if (k) { if (!el.validity.valid || el.value === '') { el.reportValidity(); return; } setThreshold(k, thrValue(el)); applyThresholds(); }
+  if (el.id === 'work-filter') { S.workStatus = el.value; S.shown = 100; renderFlagged(); $('#work-filter')?.focus(); }
+  if (el.id === 'case-status') saveRecord('status', el.value);
+  if (el.id === 'hour-jump' && el.value !== '') { S.hour = Number(el.value); S.filter = 'toate'; S.query = ''; S.series = null; S.workStatus = 'all'; S.shown = 100; location.hash = '#/semnalate'; }
+});
+let searchTimer;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'notice-search') return;
+  clearTimeout(searchTimer);
+  const input = e.target;
+  searchTimer = setTimeout(()=> { if (!input.isConnected) return; S.query = input.value; S.shown = 100; const focused = document.activeElement === input, start = input.selectionStart; renderFlagged(); const next = $('#notice-search'); if (focused) { next.focus(); try { next.setSelectionRange(start,start); } catch {} } }, 180);
+});
 
 document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-minute]')) { e.preventDefault(); inspectTime(Number(e.target.dataset.minute)); return; }
   if (e.key === 'Escape') {
     if ($('.top')?.classList.contains('menu-open')) { setMenu(false, { focus: true }); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
@@ -880,16 +960,20 @@ function resetData() {
   S.days = store.get('zile', []);
 }
 
-playSplash();
+// The presentation is opt-in; inspectors reach the worklist immediately.
 // Charts are drawn at the screen's width: redraw them when the width changes (phone rotated, window resized).
-let lastW = innerWidth, resizeT;
+let lastW = innerWidth, wasMobile = innerWidth <= 720, resizeT;
 addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(() => {
-    if (Math.abs(innerWidth - lastW) < 40) return;
+    const isMobile = innerWidth <= 720;
+    if (Math.abs(innerWidth - lastW) < 40 && isMobile === wasMobile) return;
+    wasMobile = isMobile;
     lastW = innerWidth;
     if (['ansamblu', 'comparatie'].includes(route().name)) render();
+    if (route().name === 'semnalate' && S.result) renderFlagged();
   }, 250);
 });
-window.addEventListener('hashchange', async () => { setMenu(false); window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
+let lastRoute = route().name;
+window.addEventListener('hashchange', async () => { setMenu(false); const previous = lastRoute; lastRoute = route().name; window.scrollTo(0, 0); await render(); if (lastRoute === 'semnalate' && ['vehicul','operator'].includes(previous)) window.scrollTo(0, S.listY); $('#main')?.focus({ preventScroll: true }); });
 render();
