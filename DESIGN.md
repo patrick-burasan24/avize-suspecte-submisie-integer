@@ -52,6 +52,7 @@ typography:
     fontSize: "1.08rem"
     fontWeight: 700
     lineHeight: 1.25
+
   body:
     fontFamily: "Archivo, 'Archivo Local', 'Archivo Fallback', system-ui, sans-serif"
     fontSize: "1rem"
@@ -297,6 +298,12 @@ Inline (never modal): bordered groups with a label-type title and a rule, range 
 ### Introduction (Persuade)
 Stand-map hero with cartouche (headline, lead, the animated day-of-notices strip, buttons) and legend ("Legendă": the signs that exist in the app, plus the three score tiers); an example inset with a day axis; a ruled "key" list of the four situations with signs; a four-stop itinerary (the last stop vermilion); two insets for the data source; a dashed caveat note; a closing line with the vermilion button; an ink footer.
 
+### Investigation workflow (search, states, notes, cards)
+Added by the team on top of the list and dressed in the same sheet: the search panel is a sheet with an ink rule, fields and selects are 44px with a 1.5px ink border and 4px corners, active filters are route-blue badges with a 2px corner. **Verification states** (To check, In progress, Checked, Rejected) get one colour each and are never red, because red means severity: amber, forest green and grey, shown as a 4px bar on the row's left edge, the same edge on a card, a small pill, and as the tint of the "Verification" box in the detail pane. **Cards** are the list's second face (the "Carduri" view, and the only one under 720px): a flat field, 1px rule, the same selected outline as a row, the day strip inside. The pane has Previous / Next, notes saved in this browser only, and folds ("How the priority was calculated", "All the notice data") for what an inspector rarely needs.
+
+### Gallery and method page
+The introduction carries a screenshot gallery (`assets/carousel/`, scroll-snap, one slide per view, framed like a plan sheet with the double rule). The screenshots are taken from the app itself in demo mode and must be retaken whenever the look changes. `#/metoda` explains data, thresholds, checks and the score step by step in the same sheet language (numbered steps in vermilion, check cards, a formula box).
+
 ### States
 Sheets with a double rule: a dashed vermilion spinner and a hatched progress bar for loading; a small drawn day strip for empty states; error headings in pressed vermilion with one action. Demonstration data is always labelled by the amber notice and the "Date demonstrative" badge.
 
@@ -312,6 +319,7 @@ Text links on paper; hover washes 6% ink and draws a vermilion underline to 35%;
 - **Signs and itinerary:** the four situation signs draw themselves once in the "Patru semne" list (the stack drops over the capacity line, the sheets slide together, the ticks stamp); in "Cum citești" the stops pin in one by one and the dotted route is drawn between them.
 - **List and screens:** table rows rise in a short cascade when the screen is entered (not on every filter click); content rises 8px over .45s on route change; the logo's red tick grows on load.
 - **Mechanism:** a figure that should wait carries `anim wait` and is paused on its first frame until an IntersectionObserver gives it `go`; one that plays at once carries only `anim`. Stagger comes from `--i`, `--j`, `--k` and `--n` set in the markup.
+- **Presentation intro (on request):** the canvas animation from the footer button (a day of notices falls onto a 24 h axis, a scan line sweeps, the flagged clusters light up) uses the paper, ink and vermilion tokens read from the CSS; it is skipped under reduced motion and can be ended with a click or any key.
 - **Reduced motion:** every rule above lives under `prefers-reduced-motion: no-preference`, so nothing is drawn, stamped or lifted; the spinner slows to 2.4s and everything shows in its final state.
 
 ## Do's and Don'ts

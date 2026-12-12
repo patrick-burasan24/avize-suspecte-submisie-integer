@@ -5,6 +5,8 @@ import * as api from './api.js';
 import * as V from './viz.js';
 import * as Art from './art.js';
 import { STAND_MAP } from './standmap.js';
+import { playSplash } from './splash.js';
+import { WORK_STATES, recordKey, workRecord, filterFlags, exportFlags } from './workflow.js';
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -25,8 +27,9 @@ const timeOf = (a) => esc(a.ts && a.ts.length >= 16 ? a.ts.slice(11, 16) : V.hhm
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 const decimals = (step) => (String(step).includes('.') ? String(step).split('.')[1].length : 0);
-const STATUS_RO = { confirmat_automat: 'confirmat automat', confirmat_manual: 'confirmat manual', in_tranzit: 'în tranzit', anulat: 'anulat', editat: 'editat', expirat: 'expirat', respins: 'respins' };
-const statusLabel = (code) => S.status[code] || (code ? String(code).replace(/_/g, ' ') : '—');
+const cap = (t) => (t ? t.charAt(0).toLocaleUpperCase('ro-RO') + t.slice(1) : t);
+const STATUS_RO = { confirmat_automat: 'Confirmat automat', confirmat_manual: 'Confirmat manual', in_tranzit: 'În tranzit', anulat: 'Anulat', editat: 'Editat', expirat: 'Expirat', respins: 'Respins' };
+const statusLabel = (code) => cap(S.status[code] || (code ? String(code).replace(/_/g, ' ') : '—'));
 const TYPE_COPY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', noapte: 'noapte' };
 const typeKeys = () => Object.keys(D.TYPES).filter((k) => S.settings[`${k}On`] !== false || (S.result?.byType[k] || []).length);
 const typeLabel = (k) => C.tipuri[TYPE_COPY[k]]?.short ?? D.TYPES[k]?.short ?? D.TYPES[k]?.label ?? k;
@@ -39,11 +42,15 @@ function pageHead(title, sub) {
   return `<header class="sheet-head"><div class="head-map" aria-hidden="true"><div class="neatline neatline-band"><span class="nx" style="left:22%">412</span><span class="nx" style="left:52%">413</span><span class="nx" style="left:82%">414</span></div></div>
     <div class="head-cartouche"><h1>${esc(title)}</h1><p class="head-sub">${esc(sub)}</p>${S.demo ? '<span class="badge badge-warn">Date demonstrative</span>' : ''}</div></header>`;
 }
+// Verification state of an aviz: each state has its own colour (row bar, card edge, label).
+const stateOf = (a) => (WORK_STATES[workRecord(S.records, a, S.demo).status] ? workRecord(S.records, a, S.demo).status : 'todo');
+const stateTag = (a) => { const st = stateOf(a); return `<span class="work-state ws-${st}">${WORK_STATES[st]}</span>`; };
+const STATE_CLASSES = Object.keys(WORK_STATES).map((k) => `ws-row-${k}`);
 
 // ---------- state ----------
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('avize-suspecte.' + k)) ?? d; } catch { return d; } },
-  set: (k, v) => localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)),
+  set: (k, v) => { try { localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
 const defaultSettings = () => Object.fromEntries(Object.entries(D.DEFAULTS).map(([k, v]) => [k, v.value]));
 
@@ -54,9 +61,11 @@ const S = {
   avize: null, loadedKey: '', stats: null, result: null,
   byVehDay: new Map(), byOpDay: new Map(), flagByRand: new Map(),
   settings: { ...defaultSettings(), ...store.get('praguri', {}) },
-  filter: 'toate', mode: 'scor', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
+  filter: 'toate', mode: store.get('afisare', {}).mode || 'scor', view: store.get('afisare', {}).view || 'tabel', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
   selected: null, thrOpen: false, daysOpen: false, fresh: false, lastRoute: '',
   status: { ...STATUS_RO }, cmp: null,
+  query: '', hour: null, workStatus: 'all', series: null,
+  records: store.get('verificari', {}), thresholdUndo: null, thresholdEditing: false, thresholdMessage: '', listY: 0,
 };
 let seq = 0;
 const hasAccess = () => S.demo || !!api.getKey();
@@ -144,7 +153,7 @@ const nightHours = () => S.result?.thresholds?.noapte?.hours ?? S.stats?.nightHo
 
 // ---------- shell ----------
 function renderShell(r) {
-  const items = [['intro', '#/', C.nav.introducere], ['ansamblu', '#/ansamblu', C.nav.ansamblu], ['semnalate', '#/semnalate', C.nav.semnalate], ['comparatie', '#/comparatie', C.nav.comparatie]];
+  const items = [['intro', '#/', C.nav.introducere], ['ansamblu', '#/ansamblu', C.nav.ansamblu], ['semnalate', '#/semnalate', C.nav.semnalate], ['comparatie', '#/comparatie', C.nav.comparatie], ['metoda', '#/metoda', 'Cum funcționează']];
   const current = r.name === 'vehicul' || r.name === 'operator' ? 'semnalate' : r.name;
   $('#nav').innerHTML = items.map(([k, href, label]) => `<a href="${href}" ${k === current ? 'aria-current="page"' : ''}>${esc(label)}</a>`).join('');
   $('#nav').setAttribute('aria-label', C.nav.label);
@@ -154,12 +163,12 @@ function renderShell(r) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
     tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
-  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
   $('#toolbar').hidden = !tools.length;
 
   $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" class="link-btn" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
-  $('#footer').innerHTML = `<div class="footer-inner"><p>${esc(C.footer.team)}</p><p>${esc(C.footer.source)}</p>${api.getKey() ? `<button type="button" class="link-btn" id="forget-key">${esc(C.key.forget)}</button>` : ''}</div>`;
+  $('#footer').innerHTML = `<div class="footer-inner"><p>${esc(C.footer.team)}</p><p>${esc(C.footer.source)}</p><button type="button" class="link-btn" data-act="presentation">Vezi prezentarea animată</button>${api.getKey() ? `<button type="button" class="link-btn" id="forget-key">${esc(C.key.forget)}</button>` : ''}</div>`;
 }
 
 function daysPopHTML() {
@@ -182,11 +191,14 @@ const chartCols = () => (innerWidth > 900 ? 2 : 1);
 // Decorative draw-ins (.anim.wait) start when their figure scrolls into view; without IntersectionObserver they just play.
 const inView = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('go'); inView.unobserve(e.target); } }, { threshold: 0.3 }) : null;
 function arm() { for (const el of main().querySelectorAll('.anim.wait:not(.go)')) (inView ? inView.observe(el) : el.classList.add('go')); }
-function setMenu(open) {
-  $('#site-header').classList.toggle('nav-open', open);
-  const b = $('#menu-toggle');
+function setMenu(open, { focus = false } = {}) {
+  const head = $('#site-header'), b = $('#menu-toggle');
+  if (!head || !b) return;
+  head.classList.toggle('nav-open', open);
   b.setAttribute('aria-expanded', String(open));
   b.setAttribute('aria-label', open ? C.nav.menuClose : C.nav.menuOpen);
+  if (open && focus) $('#nav a')?.focus();
+  if (!open && focus) b.focus();
 }
 function showLoading(text, p) {
   const pct = Math.round((p || 0) * 100);
@@ -213,13 +225,14 @@ function showEmpty(t, act, art = 'blank') {
 async function render() {
   const token = ++seq;
   const r = route();
-  document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: C.nav[r.name] || C.app.name });
+  document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: r.name === 'metoda' ? 'Cum funcționează' : C.nav[r.name] || C.app.name });
   if (r.name !== 'semnalate') S.thrOpen = false;
   main().classList.toggle('is-intro', r.name === 'intro');
   S.fresh = S.lastRoute !== r.name; S.lastRoute = r.name;
   setMenu(false);
   renderShell(r);
   if (r.name === 'intro') return renderIntro();
+  if (r.name === 'metoda') return renderMethod();
   if (!hasAccess()) return renderKey();
   try {
     await loadAvailable();
@@ -244,6 +257,24 @@ async function render() {
 let introPlayed = false;
 function renderIntro() {
   const I = C.intro, L = I.legenda, X = I.exemplu;
+  const G = I.galerie;
+  const arrow = (dir) => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="${dir < 0 ? 'M11 4L6 9l5 5' : 'M7 4l5 5-5 5'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const gallery = `<section class="sheet-section gallery" aria-roledescription="carousel" aria-labelledby="s-galerie">
+      <div class="container">
+        <header class="sec-head wide"><h2 id="s-galerie">${esc(G.title)}</h2><p class="sec-intro">${esc(G.note)}</p></header>
+        <div class="car-track" id="car-track" tabindex="0" aria-label="Capturi, derulează sau folosește săgețile">
+          ${G.slides.map((g, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} din ${G.slides.length}: ${esc(g.title)}">
+            <div class="car-img"><img src="assets/carousel/${g.img}.jpg" srcset="assets/carousel/${g.img}-720.jpg 720w, assets/carousel/${g.img}.jpg 1280w" sizes="(max-width: 1240px) 100vw, 1180px" width="1280" height="702" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" alt="${esc(g.alt)}"></div>
+            <figcaption><span class="car-n">${i + 1} / ${G.slides.length}</span><strong>${esc(g.title)}</strong><span>${esc(g.text)}</span><a class="text-link" href="${g.href}">${esc(g.link)}</a></figcaption>
+          </figure>`).join('')}
+        </div>
+        <div class="car-ctrl">
+          <button type="button" class="car-btn" data-car="-1" aria-label="Imaginea anterioară" aria-controls="car-track">${arrow(-1)}</button>
+          <div class="car-dots">${G.slides.map((g, i) => `<button type="button" data-car-go="${i}" aria-label="Imaginea ${i + 1}: ${esc(g.title)}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+          <button type="button" class="car-btn" data-car="1" aria-label="Imaginea următoare" aria-controls="car-track">${arrow(1)}</button>
+        </div>
+      </div>
+    </section>`;
   // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
   const level = (n) => `<li><i class="sc sc${n}">${D.LEVELS[n].min}${n === 3 ? '+' : ''}</i>${esc(D.LEVELS[n].label)}</li>`;
@@ -274,6 +305,8 @@ function renderIntro() {
         </aside>
       </div>
     </section>
+
+    ${gallery}
 
     <section class="sheet-section" aria-labelledby="s-problema">
       <div class="container two-col">
@@ -324,6 +357,103 @@ function renderIntro() {
   const slot = $('#example-axis');
   if (slot) slot.innerHTML = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134, Math.max(260, Math.min(560, slot.clientWidth)));
   arm();
+  initCarousel();
+}
+
+// One slide per view; native scroll-snap does the swiping, buttons and dots only scroll the track.
+function initCarousel() {
+  const track = $('#car-track');
+  if (!track) return;
+  const slides = [...track.children], dots = [...document.querySelectorAll('[data-car-go]')];
+  const prev = $('[data-car="-1"]'), next = $('[data-car="1"]');
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const current = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * track.clientWidth, behavior: smooth });
+  const sync = () => {
+    const i = current();
+    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  let raf = 0;
+  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+  prev.addEventListener('click', () => go(current() - 1));
+  next.addEventListener('click', () => go(current() + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(current() + (e.key === 'ArrowRight' ? 1 : -1)); }
+  });
+  sync();
+}
+
+// ---------- method ----------
+// The full explanation: data, normal values, checks, score, display. Numbers come from detect.js defaults.
+function renderMethod() {
+  const d = (k) => S.settings[k] ?? D.DEFAULTS[k].value;
+  const R = S.result;
+  const live = R ? ['volum', 'cod', 'vehicul', 'noapte'].flatMap((k) => (k === 'volum' ? Object.values(R.thresholds.volum || {}).map((t) => t.sursa) : [R.thresholds[k]?.sursa])).filter(Boolean) : [];
+  const sec = (id, title, body) => `<section id="${id}"><h2>${title}</h2><div class="body">${body}</div></section>`;
+  const check = (name, when, pts, why) => `<div class="check-card"><h3>${name}</h3><dl><dt>Ce înseamnă</dt><dd>${why}</dd><dt>Când semnalăm</dt><dd>${when}</dd><dt>Câte puncte</dt><dd>${pts}</dd></dl></div>`;
+  main().innerHTML = `<article class="method">
+    ${pageHead('Cum funcționează', 'Pas cu pas: de unde luăm avizele, ce considerăm obișnuit, ce verificăm, cum calculăm scorul și cum îl arătăm. Tot ce scrie aici rulează în browserul tău; nu avem server.')}
+    <header class="method-head">
+      <ol class="steps"><li><b>Descărcăm</b> avizele zilelor alese din API-ul ZebraHack.</li><li><b>Curățăm</b> fiecare rând: oră, vehicul, operator, volum.</li><li><b>Măsurăm</b> ce e obișnuit în acele zile.</li><li><b>Verificăm</b> fiecare aviz cu patru reguli.</li><li><b>Punem un scor</b> de la 0 la 100.</li><li><b>Arătăm</b> lista, cele mai grave sus, cu dovezile.</li></ol>
+      <nav class="toc" aria-label="Cuprins"><a href="#/metoda" data-scroll="m-date">Datele</a><a href="#/metoda" data-scroll="m-curatare">Curățarea</a><a href="#/metoda" data-scroll="m-obisnuit">Ce e obișnuit</a><a href="#/metoda" data-scroll="m-verificari">Verificările</a><a href="#/metoda" data-scroll="m-scor">Scorul</a><a href="#/metoda" data-scroll="m-afisare">Afișarea</a><a href="#/metoda" data-scroll="m-limite">Limite</a></nav></header>
+
+    ${sec('m-date', '1. De unde vin datele', `<p>Avizele vin din <strong>SUMAL</strong>, sistemul în care se emite un aviz pentru fiecare transport de lemn, prin API-ul de date ZebraHack 4.0. Vehiculele și operatorii sunt pseudonimizați (de exemplu <code>VEH-010595</code>, <code>OP-00380</code>).</p>
+      <p>Fiecare cerere poartă cheia echipei în antetul <code>X-App-Key</code>. Cheia o introduci tu, rămâne în browser (localStorage) și pleacă doar către API.</p>
+      <table class="mtable"><thead><tr><th>Cerere</th><th>Ce aduce</th><th>Unde o folosim</th></tr></thead><tbody>
+        <tr><td data-label="Cerere"><code>/meta</code></td><td data-label="Ce aduce">Zilele pentru care există avize</td><td data-label="Unde o folosim">Alegerea zilelor</td></tr>
+        <tr><td data-label="Cerere"><code>/nomenclatoare</code></td><td data-label="Ce aduce">Numele statusurilor (confirmat, anulat…)</td><td data-label="Unde o folosim">Etichete</td></tr>
+        <tr><td data-label="Cerere"><code>/avize/export?zi=…</code></td><td data-label="Ce aduce">Toate avizele unei zile, cam 22.000 de rânduri, ca listă de coloane și rânduri</td><td data-label="Unde o folosim">Tot ce se calculează</td></tr>
+        <tr><td data-label="Cerere"><code>/vehicule/{id}/avize</code></td><td data-label="Ce aduce">Toate avizele unui vehicul, pagină cu pagină</td><td data-label="Unde o folosim">Istoricul vehiculului</td></tr>
+        <tr><td data-label="Cerere"><code>/operatori/{id}/avize</code></td><td data-label="Ce aduce">Toate avizele unui operator</td><td data-label="Unde o folosim">Istoricul operatorului</td></tr>
+      </tbody></table>
+      <p>Descărcăm cel mult trei zile în paralel. Dacă API-ul răspunde că am trimis prea multe cereri (codul 429), așteptăm cât ne cere în antetul <code>Retry-After</code> și încercăm din nou. O zi descărcată rămâne în memorie până închizi pagina, așa că nu o mai cerem a doua oară.</p>`)}
+
+    ${sec('m-curatare', '2. Cum curățăm fiecare rând', `<p>Din fiecare rând păstrăm doar ce ne trebuie:</p>
+      <ul class="mlist"><li><b>Codul avizului</b> (<code>aviz_id</code>) și numărul rândului (<code>rand</code>), care e unic chiar dacă un cod se repetă.</li>
+      <li><b>Ora emiterii</b> (<code>data_emitere</code>), în ora locală, fără fus orar. O transformăm în minute, ca să putem măsura distanța dintre două avize.</li>
+      <li><b>Vehiculul</b>, care lipsește la căruțe, tren, navă și utilaje: acolo nu putem face verificarea de vehicul.</li>
+      <li><b>Operatorul</b>, <b>proveniența</b> (de unde pleacă lemnul), <b>mijlocul de transport</b>, <b>statusul</b> și <b>volumul</b> în m³.</li></ul>
+      <p>Coloanele se recunosc după nume, chiar dacă API-ul le schimbă ordinea. Datele originale ale zilei nu se păstrează după curățare, ca să nu ocupe memoria de două ori.</p>`)}
+
+    ${sec('m-obisnuit', '3. Ce considerăm obișnuit', `<p>Nu folosim praguri fixe, scrise de mână. Le calculăm din avizele zilelor alese, așa că un aviz e comparat cu ce se întâmplă de obicei în aceleași zile:</p>
+      <ul class="mlist"><li><b>Volumul obișnuit</b> pentru fiecare mijloc de transport: cât încarcă de obicei un camion, o căruță, un tren. Folosim quartilele (Q1, Q3) și percentilele volumelor.</li>
+      <li><b>Pauza obișnuită</b> dintre două avize ale aceluiași vehicul (mediana). De obicei trec ore, pentru că un transport durează.</li>
+      <li><b>Orele de noapte</b>: orele din jurul lui 03:00 în care se emit mai puțin de un sfert din media pe oră. Dacă rezultatul nu are sens (mai puțin de 3 ore sau mai mult de 12), folosim 22:00–05:59.</li></ul>
+      ${live.length ? `<div class="live"><h3>Pe zilele încărcate acum (${esc(daysText(S.days))})</h3><ul>${live.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : `<p class="hint">Deschide lista avizelor semnalate și revino aici ca să vezi pragurile calculate pentru zilele tale.</p>`}`)}
+
+    ${sec('m-verificari', '4. Cele patru verificări', `<p>Fiecare verificare dă puncte unui aviz. Valorile de mai jos sunt cele de pornire; toate se pot muta din butonul <b>Pragurile</b>, iar lista se recalculează pe loc.</p>
+      <div class="check-grid">
+      ${check('Volum peste capacitate', `Volumul trece de prag. Pragul, pentru fiecare mijloc de transport, e cel mai mare dintre: volumul sub care sunt ${num(d('capQuantile') * 100, 1)}% dintre avizele obișnuite și Q3 + ${num(d('capIqrK'), 1)} × IQR. Volumele extreme (peste Q3 + 3 × IQR) nu intră în procent. Sub 8 avize pentru un mijloc nu punem prag.`, '45 la prag, plus 35 pentru fiecare dată în plus peste prag, cel mult 90. Un aviz de două ori peste prag primește 80.', 'Declari mai mult lemn decât încape în mijlocul de transport.')}
+      ${check('Cod de aviz repetat', 'Același cod de aviz apare pe cel puțin două rânduri, chiar și în zile diferite.', '55 pentru două rânduri, plus 10 pentru fiecare rând în plus, plus 10 dacă sunt vehicule diferite, plus 5 dacă sunt zile diferite, cel mult 90.', 'Un aviz se emite o singură dată. Un cod folosit de mai multe ori poate acoperi mai multe transporturi.')}
+      ${check('Același vehicul în câteva minute', `Cel puțin ${d('vehMin')} avize ale aceluiași vehicul, fiecare la cel mult ${d('vehWindow')} de minute de precedentul${d('vehPairGap') > 0 ? `, sau două avize la cel mult ${d('vehPairGap')} minute` : ''}.`, '45, plus 7 pentru fiecare aviz peste două, plus 10 dacă sunt în medie la cel mult 3 minute unul de altul, cel mult 90. Două avize apropiate primesc 35.', 'Un transport durează ore. Un camion nu poate încărca, livra și reveni de mai multe ori în câteva minute.')}
+      ${check('Serie de avize noaptea', `Cel puțin ${d('nightMin')} avize de noapte ale aceluiași operator sau din aceeași proveniență, fiecare la cel mult ${d('nightGap')} de minute de precedentul.`, '35 pentru trei avize, plus 7 pentru fiecare aviz în plus, plus 10 dacă sunt în medie la cel mult 5 minute, plus 10 dacă toată seria e între 00:00 și 05:00. Cel mult 85 în miezul nopții, 60 în rest.', 'Noaptea se transportă rar lemn. Mai multe avize la rând, noaptea, ies din tipar.')}
+      </div>
+      <p><b>Plus 5 puncte</b> la codul repetat, vehicul și noapte, dacă în grup e un aviz anulat, respins sau expirat.</p>
+      <p>Mai avem două verificări, oprite implicit pentru că dau mai multe semnale false: <b>același vehicul la mai mulți operatori</b> în scurt timp (40, plus 10 pentru fiecare operator peste trei, cel mult 75) și <b>același volum exact</b> repetat pe un vehicul în aceeași zi (30, plus 5 pentru fiecare repetare peste patru, cel mult 60).</p>`)}
+
+    ${sec('m-scor', '5. Cum se calculează scorul', `<p>Un aviz poate fi prins de mai multe verificări. Scorul lui pornește de la <b>cea mai puternică verificare</b> și adaugă <b>jumătate</b> din fiecare altă verificare, cel mult 100. Așa, un aviz prins de două reguli urcă, dar nu se dublează.</p>
+      <div class="formula">scor = cea mai mare verificare + ½ × fiecare altă verificare, cel mult 100</div>
+      <p><b>Exemplu.</b> Un aviz e prins de două verificări: „același vehicul în câteva minute”, cu 59 de puncte (4 avize la câte 5 minute: 45 + 7 × 2), și „serie de noapte”, cu 42 de puncte. Scorul lui e 59 + 42 / 2 = 80, adică „De verificat primul”.</p>
+      <table class="mtable"><thead><tr><th>Scor</th><th>Nivel</th><th>Cum arată</th></tr></thead><tbody>
+        <tr><td data-label="Scor">70–100</td><td data-label="Nivel">De verificat primul</td><td data-label="Cum arată"><span class="score l3">82</span> roșu plin</td></tr>
+        <tr><td data-label="Scor">45–69</td><td data-label="Nivel">Merită verificat</td><td data-label="Cum arată"><span class="score l2">58</span> roșu deschis</td></tr>
+        <tr><td data-label="Scor">0–44</td><td data-label="Nivel">De urmărit</td><td data-label="Cum arată"><span class="score l1">35</span> roz</td></tr></tbody></table>
+      <p>Culoarea nu e niciodată singurul semn: cifra scorului și motivul scris stau mereu lângă ea. Panoul fiecărui aviz arată din ce se compune scorul, verificare cu verificare.</p>`)}
+
+    ${sec('m-afisare', '6. Cum îl arătăm', `<ul class="mlist">
+      <li><b>Avize semnalate.</b> Lista e ordonată după scor; la scor egal, cel emis mai devreme e primul. Poți grupa avizele pe tipuri, pe vehicule sau pe ore și le poți vedea ca tabel sau ca carduri.</li>
+      <li><b>Banda zilei</b>, pe fiecare rând: toată ziua vehiculului, de la 00 la 24. Liniile roșii sunt avizele semnalate, cele închise sunt celelalte, iar zona gri e noaptea.</li>
+      <li><b>Panoul de detalii.</b> Axa zilei încadrează seria suspectă, iar rândul „Mărit” o întinde pe minute, cu ora fiecărui aviz. Dedesubt: dovezile, compoziția scorului și câmpurile avizului.</li>
+      <li><b>Ansamblu.</b> Câte avize, cât lemn, la ce oră și cu ce mijloace de transport, plus semnalările pe oră, pe scara lor.</li>
+      <li><b>Comparație.</b> Fiecare zi e verificată separat, cu aceleași reguli, ca să vezi unde apar diferențele.</li>
+      <li><b>Istoric.</b> Toate avizele unui vehicul sau operator, zi cu zi, cu cele semnalate marcate.</li></ul>`)}
+
+    ${sec('m-limite', '7. Ce nu face aplicația', `<p class="note">Un aviz semnalat merită verificat; nu e o dovadă de fraudă. Pragurile se calculează din zilele alese, deci cu mai multe zile sunt mai stabile. Aplicația nu trimite datele nicăieri altundeva decât în browserul tău.</p>
+      <p><a class="btn btn-dark" href="#/semnalate">Vezi avizele de verificat</a></p>`)}
+  </article>`;
 }
 
 // ---------- key ----------
@@ -340,7 +470,7 @@ function renderKey(error = '') {
 // ---------- flagged list ----------
 function visibleFlags() {
   const R = S.result;
-  let list = S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []);
+  let list = filterFlags(S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []), S, S.records, S.demo);
   const { key, dir } = S.sort;
   if (key !== 'score') {
     const val = { aviz: (f) => f.aviz.id, veh: (f) => f.aviz.veh || '', op: (f) => f.aviz.op || '', time: (f) => f.aviz.min, vol: (f) => f.aviz.vol }[key];
@@ -349,12 +479,64 @@ function visibleFlags() {
   return list;
 }
 
+// ---- grouping (S.mode) and display (S.view) ----
+// Modes: scor (no groups), tipuri, vehicule, ore. Views: tabel, carduri.
+const MODES = [['scor', 'După scor'], ['tipuri', 'Pe tipuri'], ['vehicule', 'Pe vehicule'], ['ore', 'Pe ore']];
+const VIEWS = [['tabel', 'Tabel'], ['carduri', 'Carduri']];
+
+function groupsFor() {
+  const R = S.result;
+  if (S.mode === 'tipuri') {
+    const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
+    return keys.map((k) => ({ key: k, title: C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k), list: filterFlags(R.byType[k] || [], S, S.records, S.demo), perGroup: true })).filter((g) => g.list.length);
+  }
+  const base = visibleFlags();
+  if (S.mode === 'vehicule') {
+    const m = new Map();
+    for (const f of base) push(m, f.aviz.veh ? `v|${f.aviz.veh}` : f.aviz.op ? `o|${f.aviz.op}` : 'x|', f);
+    return [...m].map(([k, list]) => {
+      const [kind, id] = k.split('|');
+      return {
+        key: k, list,
+        title: kind === 'v' ? `Vehiculul ${id}` : kind === 'o' ? `Operatorul ${id} (aviz fără vehicul)` : 'Fără vehicul și fără operator',
+        link: kind === 'v' ? `#/vehicul/${encodeURIComponent(id)}` : kind === 'o' ? `#/operator/${encodeURIComponent(id)}` : null,
+      };
+    }).sort((x, y) => y.list[0].score - x.list[0].score || y.list.length - x.list.length);
+  }
+  if (S.mode === 'ore') {
+    const m = new Map();
+    for (const f of base) push(m, f.aviz.ora ?? -1, f);
+    return [...m].sort((x, y) => x[0] - y[0]).map(([h, list]) => ({ key: `h${h}`, list, title: h < 0 ? 'Fără oră' : `Între ${V.hhmm(h * 60)} și ${V.hhmm(h * 60 + 59)}` }));
+  }
+  return null;
+}
+
+// What is on screen: groups (or one unnamed group) with their visible slice, plus whether "show more" applies.
+function shownGroups() {
+  const groups = groupsFor();
+  if (!groups) {
+    const list = visibleFlags();
+    return { groups: list.length ? [{ key: 'all', list, shown: list.slice(0, S.shown) }] : [], more: list.length > S.shown, flat: true };
+  }
+  let budget = S.shown, more = false;
+  for (const g of groups) {
+    if (g.perGroup) { g.shown = g.list.slice(0, S.groupShown[g.key] || 20); continue; }
+    g.shown = g.list.slice(0, Math.max(0, budget));
+    budget -= g.shown.length;
+    if (g.shown.length < g.list.length) more = true;
+  }
+  return { groups: groups.filter((g) => g.shown.length), more, flat: false };
+}
+
 // Rands in the order they are shown, for the current mode and filter.
 function displayRands() {
-  if (S.mode !== 'tipuri') return visibleFlags().slice(0, S.shown).map((f) => f.aviz.rand);
-  const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
-  return keys.flatMap((k) => (S.result.byType[k] || []).slice(0, S.groupShown[k] || 20).map((f) => f.aviz.rand));
+  return shownGroups().groups.flatMap((g) => g.shown.map((f) => f.aviz.rand));
 }
+
+const whyText = (f) => {
+  const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
+  return `${esc(top?.title)}${f.findings.length > 1 ? ` <span class="hint">· ${esc(f.findings.length === 2 ? C.motive.multipleOne : fill(C.motive.multiple, { n: f.findings.length - 1 }))}</span>` : ''}`;
+};
 
 function stripFor(f) {
   const a = f.aviz;
@@ -367,12 +549,11 @@ function stripFor(f) {
 
 function rowHTML(f, n = 0) {
   const a = f.aviz;
-  const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
   const sel = S.selected === a.rand;
-  return `<tr data-rand="${a.rand}" style="--n:${n}" class="${sel ? 'is-sel' : ''}">
+  return `<tr data-rand="${a.rand}" style="--n:${n}" class="ws-row-${stateOf(a)}${sel ? ' is-sel' : ''}">
     <td class="c-score"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span></td>
-    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button></td>
-    <td class="why">${esc(top?.title)}${f.findings.length > 1 ? ` <span class="hint">· ${esc(f.findings.length === 2 ? C.motive.multipleOne : fill(C.motive.multiple, { n: f.findings.length - 1 }))}</span>` : ''}</td>
+    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button>${stateTag(a)}</td>
+    <td class="why">${whyText(f)}</td>
     <td class="c-strip">${stripFor(f)}</td>
     <td>${esc(a.veh || '—')}</td>
     <td class="col-op">${esc(a.op || '—')}</td>
@@ -382,31 +563,44 @@ function rowHTML(f, n = 0) {
 }
 
 function headHTML() {
-  const col = C.flagged.columns;
+  const col = { ...C.flagged.columns, scor: 'Prioritate' };
   const th = (key, label, cls = '') => {
-    if (!key || S.mode === 'tipuri') return `<th class="${cls}">${esc(label)}</th>`;
+    if (!key || S.mode !== 'scor') return `<th class="${cls}">${esc(label)}</th>`;
     const on = S.sort.key === key;
     const aria = on ? `aria-sort="${S.sort.dir === -1 ? 'descending' : 'ascending'}"` : '';
-    return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<span class="arrow" aria-hidden="true">${S.sort.dir === -1 ? '▼' : '▲'}</span>` : ''}</button></th>`;
+    return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="${S.sort.dir === -1 ? 'M1 3h8L5 8z' : 'M1 7h8L5 2z'}" fill="currentColor"/></svg>` : ''}</button></th>`;
   };
   return `<thead><tr>${th('score', col.scor)}${th('aviz', col.aviz)}${th('', col.motiv)}${th('', col.ziuaVehiculului + ' (0–24 h)')}${th('veh', col.vehicul)}${th('op', col.operator, 'col-op')}${th('time', col.ora, 'n')}${th('vol', col.volum, 'n')}${th('', col.mijloc, 'col-mij')}</tr></thead>`;
 }
 
+function cardHTML(f) {
+  const a = f.aviz, sel = S.selected === a.rand;
+  return `<article class="fcard ws-row-${stateOf(a)}${sel ? ' is-sel' : ''}" data-rand="${a.rand}">
+    <div class="fcard-top"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span><button type="button" class="row-btn code" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button><span class="fcard-time">${S.days.length > 1 ? `${esc(dayShort.format(asDate(a.zi)))} ` : ''}${timeOf(a)}</span></div>
+    <p class="why">${whyText(f)}</p>${stateTag(a)}
+    <div class="fcard-strip">${stripFor(f)}</div>
+    <dl class="fcard-meta"><div><dt>${esc(C.flagged.columns.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd></div><div><dt>${esc(C.flagged.columns.operator)}</dt><dd>${esc(a.op || '—')}</dd></div><div><dt>Volum</dt><dd>${num(a.vol, 1)} m³</dd></div><div><dt>${esc(C.flagged.columns.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd></div></dl></article>`;
+}
+
+function groupHead(g) {
+  return `<span class="group-head">${signOf(g.key)}<strong>${esc(g.title)}</strong><span>${count(g.list.length, 'aviz')}</span>${g.link ? `<a class="group-link" href="${g.link}">Vezi istoricul</a>` : ''}</span>`;
+}
+const groupMore = (g) => (g.perGroup && g.list.length > g.shown.length ? `<button class="btn btn-line btn-small" data-more-group="${g.key}">${esc(fill(C.flagged.showMore, { n: Math.min(50, g.list.length - g.shown.length) }))}</button>` : '');
+
 function bodyHTML() {
-  const empty = `<tr class="empty-row"><td colspan="9">${Art.emptyArt('strip')}<strong>${esc(C.states.empty.noFlags.title)}</strong><br>${esc(C.states.empty.noFlags.body)}<br><button class="btn btn-line btn-small" data-act="reset-thr">${esc(C.states.empty.noFlags.button)}</button></td></tr>`;
-  if (S.mode === 'tipuri') {
-    const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
-    const html = keys.map((k) => {
-      const list = S.result.byType[k] || [];
-      if (!list.length) return '';
-      const limit = S.groupShown[k] || 20;
-      const more = list.length > limit ? `<tr class="group-row"><td colspan="9"><button class="btn btn-line btn-small" data-more-group="${k}">${esc(fill(C.flagged.showMore, { n: Math.min(50, list.length - limit) }))}</button></td></tr>` : '';
-      return `<tr class="group-row"><td colspan="9"><div class="group-head">${signOf(k)}<strong>${esc(C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k))}</strong><span>${num(list.length)}</span></div></td></tr>${list.slice(0, limit).map(rowHTML).join('')}${more}`;
-    }).join('');
-    return html || empty;
+  const filtered = S.query || S.hour != null || S.filter !== 'toate' || S.workStatus !== 'all' || S.series;
+  const E = filtered ? { title: 'Niciun aviz nu corespunde filtrelor', body: 'Modifică termenul căutat sau elimină filtrele pentru zilele selectate.', button: 'Șterge filtrele' } : { title: 'Niciun aviz semnalat cu pragurile actuale', body: 'Poți ajusta pragurile sau alege alte zile. Absența semnalărilor nu confirmă lipsa neregulilor.', button: 'Alege alte zile' };
+  const emptyAct = filtered ? 'clear-filters' : 'open-days';
+  const { groups, flat } = shownGroups();
+  if (S.view === 'carduri' || matchMedia('(max-width: 720px)').matches) {
+    if (!groups.length) return `<div class="empty-cards"><strong>${esc(E.title)}</strong><p>${esc(E.body)}</p><button class="btn btn-line btn-small" data-act="${emptyAct}">${esc(E.button)}</button></div>`;
+    return groups.map((g) => `${flat ? '' : `<h3 class="card-group">${groupHead(g)}</h3>`}<div class="card-grid">${g.shown.map(cardHTML).join('')}</div>${groupMore(g)}`).join('');
   }
-  const list = visibleFlags();
-  return list.length ? list.slice(0, S.shown).map(rowHTML).join('') : empty;
+  if (!groups.length) return `<tr class="empty-row"><td colspan="9">${Art.emptyArt(filtered ? 'ring' : 'strip')}<strong>${esc(E.title)}</strong><br>${esc(E.body)}<br><button class="btn btn-line btn-small" data-act="${emptyAct}">${esc(E.button)}</button></td></tr>`;
+  return groups.map((g) => {
+    const more = groupMore(g);
+    return `${flat ? '' : `<tr class="group-row"><td colspan="9">${groupHead(g)}</td></tr>`}${g.shown.map(rowHTML).join('')}${more ? `<tr class="group-row"><td colspan="9">${more}</td></tr>` : ''}`;
+  }).join('');
 }
 
 function thrHTML() {
@@ -417,7 +611,7 @@ function thrHTML() {
       return `<div class="thr-item"><label class="check"><input type="checkbox" id="thr-${k}" data-thr="${k}" ${v ? 'checked' : ''}> ${esc(d.label)}</label>${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
     }
     return `<div class="thr-item"><label for="thr-${k}">${esc(d.label)} <output id="out-${k}">${esc(num(v, decimals(d.step)))}</output></label>
-      <input type="range" id="thr-${k}" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}">${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
+      <input type="range" id="thr-${k}" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"><input class="thr-number" type="number" aria-label="${esc(d.label)} — valoare exactă" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}">${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
   };
   const groups = new Map();
   for (const e of Object.entries(D.DEFAULTS)) push(groups, e[1].detector || 'altele', e);
@@ -425,27 +619,38 @@ function thrHTML() {
   const vol = R.thresholds?.volum || {};
   const derived = Object.entries(vol).map(([m, t]) => `<li>${esc(t.sursa || `${mijlocLabel(m)}: ${num(t.prag ?? t.value, 1)} m³`)}</li>`).join('');
   return `<section class="thr" id="thr" aria-label="${esc(C.thresholds.title)}"><div class="thr-head"><h2>${esc(C.thresholds.title)}</h2><p>${esc(C.thresholds.intro)}</p><button class="btn btn-line btn-small" data-act="reset-thr">${esc(C.thresholds.reset)}</button></div>
-    <p class="hint thr-origin">${esc(C.thresholds.origin)}</p><div class="thr-grid">${items}</div>
+    <p class="hint thr-origin">${esc(C.thresholds.origin)}</p><div id="threshold-feedback" role="status">${thresholdFeedback()}</div><div class="thr-grid">${items}</div>
     <ul class="hint" id="thr-derived">${derived}</ul></section>`;
 }
 
+function customThresholds() { return Object.entries(defaultSettings()).some(([k,v]) => S.settings[k] !== v); }
+function thresholdFeedback() { return `<p class="hint">${esc(S.thresholdMessage || 'Modifică un prag pentru a vedea efectul asupra listei.')}</p><button class="btn btn-line btn-small" data-act="undo-thr" ${S.thresholdUndo ? '' : 'disabled'}>Anulează ultima modificare</button>`; }
+function filterBarHTML() {
+  const active = [S.query && 'Căutare: ' + S.query, S.hour != null && 'Ora ' + V.hhmm(S.hour * 60), S.filter !== 'toate' && typeLabel(S.filter), S.workStatus !== 'all' && WORK_STATES[S.workStatus], S.series && 'Avize din aceeași serie'].filter(Boolean);
+  return `<section class="search-panel" aria-label="Caută și filtrează avize"><div class="search-controls"><label class="search-field" for="notice-search">Caută în zilele selectate<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label><label for="work-filter">Stare verificare<select id="work-filter"><option value="all">Toate stările</option>${Object.entries(WORK_STATES).map(([v,t]) => `<option value="${v}" ${S.workStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn btn-line btn-small" data-act="export" ${visibleFlags().length ? '' : 'disabled'}>Exportă rezultatele CSV</button></div><div class="filter-summary"><span role="status" id="result-count">${count(visibleFlags().length, 'aviz')} în rezultate · ordinea priorității este disponibilă în „După scor”</span>${active.map(t=>`<span class="active-filter">${esc(t)}</span>`).join('')}${active.length ? '<button class="link-btn" data-act="clear-filters">Șterge filtrele</button>' : ''}</div></section>`;
+}
 function renderFlagged() {
   const R = S.result;
   const n = R.flags.length;
   const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
   const chips = [['toate', C.flagged.filterAll, n], ...typeKeys().map((k) => [k, typeLabel(k), (R.byType[k] || []).length])]
     .map(([k, label, c]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${k === 'toate' ? '' : signOf(k)}${esc(label)}<b>${num(c)}</b></button>`).join('');
+  const useCards = S.view === 'carduri' || matchMedia('(max-width: 720px)').matches;
   const shownR = displayRands();
   if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
   main().classList.toggle('rows-in', S.fresh); S.fresh = false; // the rows rise in only when the screen is entered, not on every filter click
   main().innerHTML = `${pageHead(header, fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}
-    <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}
-      <div class="seg" role="group" aria-label="${esc(C.flagged.sortLabel)}"><button type="button" data-mode="scor" aria-pressed="${S.mode === 'scor'}">${esc(C.flagged.sortScore)}</button><button type="button" data-mode="tipuri" aria-pressed="${S.mode === 'tipuri'}">${esc(C.flagged.sortType)}</button></div></div>
-    <div class="work"><div class="table-wrap panel"><table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>
-      <div class="more" ${S.mode === 'scor' && visibleFlags().length > S.shown ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
+    ${filterBarHTML()}
+    <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}</div>
+    <div class="viewbar">
+      <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="seg-wrap"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
+    </div>
+    <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
+      <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
       <aside class="pane panel${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
-    <p class="hint foot-note">${esc(C.flagged.note)}</p>`;
+    <p class="hint foot-note">${esc(C.flagged.note)} Stările și notițele se păstrează doar în acest browser.</p>`;
 }
 
 function zoomFor(f, dayList) {
@@ -473,6 +678,9 @@ function paneHTML() {
   const P = C.flagged.detail;
   if (!f) return `<p class="hint">${esc(P.empty)}</p>`;
   const a = f.aviz;
+  const wr = workRecord(S.records, a, S.demo);
+  const order = [...new Set(displayRands())], pos = order.indexOf(a.rand);
+  const groupIds = f.findings.map(x => x.groupId).filter(Boolean);
   const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
   const ownerKey = a.veh ? `${a.veh}|${a.zi}` : a.op ? `${a.op}|${a.zi}` : null;
   const dayList = (a.veh ? S.byVehDay.get(ownerKey) : S.byOpDay.get(ownerKey)) || [a];
@@ -481,26 +689,35 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<button class="btn btn-line btn-small pane-back" data-act="close-pane">← ${esc(P.close)}</button>
+  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane">Înapoi</button><button class="btn btn-line btn-small" data-step="-1" ${pos <= 0 ? 'disabled' : ''}>Anterior</button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small" data-step="1" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}>Următor</button></div>
     <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
-    <h2>${esc(top?.title)}</h2>
+    <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
+    <div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
+    <section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status">Salvat doar în acest browser. Nu se sincronizează cu alți utilizatori.</p></section>
     <div class="dayline anim"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
-      ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), paneAxisW(), a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
+      ${interactiveDayAxis(dayList, a, zoom)}
       <div class="legend-row"><span><i class="lk-flag"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i class="lk-tick"></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="lk-night"></i>noapte</span>${zoom ? `<span><i class="lk-lupa"></i>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
     <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><div class="finding-head">${signOf(x.type)}<p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p></div>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
-    <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint parts-note">${esc(f.scoreText)}</p></div>
-    <div><h3>Avizul</h3><dl class="ev">
+    <details class="detail-fold"><summary>Cum s-a calculat prioritatea</summary><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint parts-note">${esc(f.scoreText)}</p></details>
+    <details class="detail-fold"><summary>Toate datele avizului</summary><dl class="ev">
       <dt>${esc(fields.zi)}</dt><dd>${esc(dayLabel(a.zi))}</dd><dt>${esc(fields.ora)}</dt><dd>${esc(a.ts?.slice(11) || timeOf(a))}</dd>
       <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
       <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
-      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></div>
-    <div class="acts">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">${esc(P.vehicleHistory)} ${esc(a.veh)}</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">${esc(P.operatorHistory)} ${esc(a.op)}</a>` : ''}</div>
+      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></details>
     <p class="hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
 
+function interactiveDayAxis(dayList, selected, zoom) {
+  // The graph links to time buckets; the exact notices below remain independently selectable,
+  // including notices issued at the same second.
+  const marked = dayList.filter(x => S.flagByRand.has(x.rand));
+  const axis = V.dayAxis(dayList.filter(x => !S.flagByRand.has(x.rand)).map(tod), marked.map(tod), nightHours(), zoom, tod(selected), paneAxisW(), 'Cronologia avizelor', true);
+  const relevant = zoom ? marked.filter(x => tod(x) >= zoom.from && tod(x) <= zoom.to) : marked;
+  return axis + `<p class="hint">Atinge un punct pentru avizele de la acea oră. Selectează un aviz semnalat:</p><div class="timeline-notices">${relevant.map(x=>`<button class="timeline-pick" data-pick="${x.rand}" aria-pressed="${x.rand === selected.rand}"><b>${timeOf(x)}</b> ${esc(x.id)}</button>`).join('')}</div><div id="time-inspect" aria-live="polite"></div>`;
+}
 function select(rand, { open = false, scroll = false, focus = false } = {}) {
   S.selected = rand;
-  for (const tr of document.querySelectorAll('#rows tr[data-rand]')) {
+  for (const tr of document.querySelectorAll('#rows [data-rand]')) {
     const on = Number(tr.dataset.rand) === rand;
     tr.classList.toggle('is-sel', on);
     const b = tr.querySelector('.row-btn');
@@ -515,10 +732,10 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
   if (f && $('#announce')) $('#announce').textContent = `${f.aviz.id}, scor ${f.score}: ${(f.findings.find((x) => x.type === f.primary) || f.findings[0])?.title || ''}`;
   if (open && matchMedia('(max-width: 1180px)').matches) {
     pane.classList.add('open');
-    $('.table-wrap')?.setAttribute('inert', '');
+    $('#list-area')?.setAttribute('inert', '');
     pane.querySelector('.pane-back')?.focus();
   }
-  const row = document.querySelector(`#rows tr[data-rand="${rand}"]`);
+  const row = document.querySelector(`#rows [data-rand="${rand}"]`);
   if (scroll) row?.scrollIntoView({ block: 'nearest' });
   if (focus) row?.querySelector('.row-btn')?.focus();
 }
@@ -526,25 +743,32 @@ function closePane() {
   const pane = $('#pane');
   if (!pane?.classList.contains('open')) return;
   pane.classList.remove('open');
-  $('.table-wrap')?.removeAttribute('inert');
-  document.querySelector(`#rows tr[data-rand="${S.selected}"] .row-btn`)?.focus();
+  $('#list-area')?.removeAttribute('inert');
+  document.querySelector(`#rows [data-rand="${S.selected}"] .row-btn`)?.focus();
 }
 
 function setThreshold(k, v) {
+  if (!S.thresholdUndo || !S.thresholdEditing) { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = true; }
   S.settings[k] = v;
   store.set('praguri', S.settings);
   const out = $(`#out-${k}`);
+  document.querySelectorAll(`[data-thr="${k}"]`).forEach(el => { if (el !== document.activeElement) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } });
   if (out) out.textContent = num(v, decimals(D.DEFAULTS[k].step ?? 1));
 }
 // Recompute on release (change), keeping the open panel node so focus and scroll stay put.
 function applyThresholds() {
   if (!S.avize || route().name !== 'semnalate') return;
   const y = scrollY, panel = $('#thr'), paneScroll = $('#pane')?.scrollTop ?? 0, active = document.activeElement;
+  const previous = S.result.flags.length;
   analyze();
+  S.thresholdEditing = false;
+  S.thresholdMessage = `Acum: ${num(S.result.flags.length)} avize semnalate · anterior: ${num(previous)}.`;
+  renderShell(route());
   renderFlagged();
   const fresh = $('#thr');
   if (panel && fresh) {
     panel.querySelector('#thr-derived').innerHTML = fresh.querySelector('#thr-derived').innerHTML;
+    panel.querySelector('#threshold-feedback').innerHTML = thresholdFeedback();
     fresh.replaceWith(panel);
   }
   if ($('#pane')) $('#pane').scrollTop = paneScroll;
@@ -568,14 +792,14 @@ function renderOverview() {
     const d = byD.get(a.zi) || { n: 0, v: 0 }; d.n++; d.v += a.vol || 0; byD.set(a.zi, d);
   }
   const f = S.result.flags.length;
-  const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(mijlocLabel(m)), value: x.v, text: `${num(x.v)} m³ · ${num(x.n)}` }));
+  const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(cap(mijlocLabel(m))), value: x.v, text: `${num(x.v)} m³ · ${num(x.n)}` }));
   const sRows = [...byS].sort((x, y) => y[1] - x[1]).map(([s, n]) => ({ label: esc(statusLabel(s)), value: n, text: num(n) }));
   const dRows = [...byD].sort().map(([d, x]) => ({ label: esc(dayShort.format(asDate(d))), value: x.v, text: `${num(x.v)} m³` }));
   const tRows = typeKeys().map((k) => ({ label: `<span class="lbl-sign">${signOf(k)}<a href="#/semnalate" data-filter-link="${k}">${esc(typeLabel(k))}</a></span>`, value: (S.result.byType[k] || []).length, text: num((S.result.byType[k] || []).length) }));
   main().innerHTML = `${pageHead(O.title, O.intro)}
     <p class="lead-stat">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
     <div class="charts">
-      <section class="chart anim wait panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, în roșu și pe scara lor: avizele semnalate pe oră. Orele de noapte sunt hașurate.</p>${V.hourBars(hours, fh, nightHours(), chartW(1280))}</section>
+      <section class="chart anim wait panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, în roșu și pe scara lor: avizele semnalate pe oră. Orele de noapte sunt hașurate.</p>${V.hourBars(hours, fh, nightHours(), chartW(1280), true)}<p class="hint">Selectează o oră pentru a vedea avizele semnalate. <label>Ora <select id="hour-jump"><option value="">Alege ora</option>${hours.map((_,h)=>`<option value="${h}">${V.hhmm(h*60)} · ${fh[h]} semnalate</option>`).join('')}</select></label></p></section>
       <section class="chart anim wait panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
       <section class="chart anim wait panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows, { flag: true })}<a class="btn btn-small" href="#/semnalate">${esc(O.cta)}</a></section>
       ${dRows.length > 1 ? `<section class="chart anim wait panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
@@ -668,21 +892,28 @@ async function renderEntity(r, token) {
 
 // ---------- events ----------
 document.addEventListener('click', async (e) => {
-  if (e.target.closest('#menu-toggle')) { setMenu(!$('#site-header').classList.contains('nav-open')); return; }
+  if (e.target.closest('#menu-toggle')) { setMenu(!$('#site-header').classList.contains('nav-open'), { focus: true }); return; }
   if ($('#site-header').classList.contains('nav-open') && (e.target.closest('#nav a') || !e.target.closest('#site-header'))) setMenu(false);
   if (S.daysOpen && !e.target.closest('.days')) { S.daysOpen = false; renderShell(route()); }
-  const t = e.target.closest('button, a, tr[data-rand]');
+  const t = e.target.closest('button, a, [data-hour], [data-minute], #rows [data-rand]');
   if (!t) return;
+  if (t.closest('#nav')) setMenu(false);
+  if (t.matches('a[href^="#/vehicul/"], a[href^="#/operator/"]') && route().name === 'semnalate') S.listY = scrollY;
+  if (t.hasAttribute('data-hour')) { e.preventDefault(); S.hour = Number(t.dataset.hour); S.query = ''; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.selected = null; S.shown = 100; location.hash = '#/semnalate'; return; }
+  if (t.hasAttribute('data-minute')) { inspectTime(Number(t.dataset.minute)); return; }
+  if (t.dataset.step) { const order = [...new Set(displayRands())], idx = order.indexOf(S.selected); const next = order[idx + Number(t.dataset.step)]; if (next != null) select(next, { open: true }); return; }
+  if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
   if (t.id === 'thr-btn') { S.thrOpen = !S.thrOpen; await render(); (S.thrOpen ? $('#thr input') : $('#thr-btn'))?.focus(); return; }
   if (t.id === 'demo-off') { S.demo = false; store.set('demo', false); resetData(); location.hash = '#/semnalate'; render(); return; }
   if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
   if (t.dataset.pick) { select(Number(t.dataset.pick), { open: true }); return; }
-  if (t.matches('tr[data-rand]')) { select(Number(t.dataset.rand), { open: true }); return; }
+  if (t.matches('#rows [data-rand]')) { select(Number(t.dataset.rand), { open: true }); return; }
   if (t.dataset.filter) { S.filter = t.dataset.filter; S.shown = 100; S.selected = null; renderFlagged(); return; }
   if (t.dataset.filterLink) { S.filter = t.dataset.filterLink; S.selected = null; return; }
-  if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode === 'tipuri') S.sort = { key: 'score', dir: -1 }; renderFlagged(); return; }
+  if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode !== 'scor') S.sort = { key: 'score', dir: -1 }; S.shown = 100; store.set('afisare', { mode: S.mode, view: S.view }); renderFlagged(); $(`[data-mode="${S.mode}"]`)?.focus(); return; }
+  if (t.dataset.view) { S.view = t.dataset.view; store.set('afisare', { mode: S.mode, view: S.view }); renderFlagged(); $(`[data-view="${S.view}"]`)?.focus(); return; }
   if (t.dataset.sort) {
     const k = t.dataset.sort;
     S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: k === 'score' || k === 'vol' ? -1 : 1 };
@@ -691,9 +922,14 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.moreGroup) { const k = t.dataset.moreGroup; S.groupShown[k] = (S.groupShown[k] || 20) + 50; const y = scrollY; renderFlagged(); scrollTo(0, y); return; }
   const act = t.dataset.act;
   if (!act) return;
-  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = visibleFlags().length <= S.shown; return; }
+  if (act === 'presentation') { playSplash(true); return; }
+  if (act === 'clear-filters') { S.query = ''; S.hour = null; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; renderFlagged(); $('#notice-search')?.focus(); return; }
+  if (act === 'show-series') { const f = S.flagByRand.get(S.selected); S.series = f.findings.map(x=>x.groupId).filter(Boolean); S.query = ''; S.hour = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; closePane(); renderFlagged(); return; }
+  if (act === 'undo-thr') { if (!S.thresholdUndo) return; S.settings = S.thresholdUndo; S.thresholdUndo = null; S.thresholdEditing = false; store.set('praguri', S.settings); analyze(); S.thresholdMessage = 'Ultima modificare a fost anulată.'; renderShell(route()); renderFlagged(); return; }
+  if (act === 'export') { const blob = new Blob([exportFlags(visibleFlags(), S.records, S.demo)], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'avize-' + (S.demo ? 'demo-' : '') + S.days.join('_') + '.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000); return; }
+  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; if (!S.thrOpen) $('#pane').innerHTML = paneHTML(); return; }
   if (act === 'close-pane') { closePane(); return; }
-  if (act === 'reset-thr') { if (!confirm(C.thresholds.reset + '?')) return; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderFlagged(); return; }
+  if (act === 'reset-thr') { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = false; S.thresholdMessage = 'Pragurile implicite au fost restabilite.'; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderShell(route()); renderFlagged(); return; }
   if (act === 'demo-on') { S.demo = true; store.set('demo', true); resetData(); render(); return; }
   if (act === 'open-days') { S.daysOpen = true; renderShell(route()); $('#days-pop input')?.focus(); return; }
   if (act === 'back-list') { location.hash = '#/semnalate'; return; }
@@ -730,30 +966,77 @@ function alertInline(form, msg) {
   p.textContent = msg;
 }
 
-const thrValue = (el) => (el.type === 'checkbox' ? el.checked : Number(el.value));
-document.addEventListener('input', (e) => { const k = e.target.dataset?.thr; if (k) setThreshold(k, thrValue(e.target)); });
-document.addEventListener('change', (e) => { const k = e.target.dataset?.thr; if (k) { setThreshold(k, thrValue(e.target)); applyThresholds(); } });
+function saveRecord(field, value) {
+  const f = S.flagByRand.get(S.selected); if (!f) return;
+  const key = recordKey(f.aviz, S.demo);
+  S.records[key] = { ...workRecord(S.records, f.aviz, S.demo), [field]: value };
+  const ok = store.set('verificari', S.records);
+  $('#save-state').textContent = ok ? 'Salvat doar în acest browser.' : 'Salvarea nu este disponibilă. Exportă rezultatele înainte de a închide pagina.';
+  for (const row of document.querySelectorAll('#rows [data-rand="' + f.aviz.rand + '"]')) {
+    row.classList.remove(...STATE_CLASSES);
+    row.classList.add(`ws-row-${stateOf(f.aviz)}`);
+    const tag = row.querySelector('.work-state');
+    if (tag) tag.outerHTML = stateTag(f.aviz);
+  }
+  $('.case-work')?.setAttribute('data-status', stateOf(f.aviz));
+  if (field === 'status' && S.workStatus !== 'all') {
+    const wasOpen = $('#pane').classList.contains('open');
+    renderFlagged();
+    if (wasOpen && S.selected != null) select(S.selected, { open: true });
+    $('#announce').textContent = 'Starea a fost actualizată. Lista respectă filtrul de verificare ales.';
+    (wasOpen && S.selected != null ? $('#case-status') : $('#work-filter'))?.focus();
+  }
+}
+function inspectTime(minute) {
+  const f = S.flagByRand.get(S.selected); if (!f) return;
+  const a = f.aviz, list = (a.veh ? S.byVehDay.get(a.veh + '|' + a.zi) : S.byOpDay.get(a.op + '|' + a.zi)) || [];
+  const atTime = list.filter(x=>Math.abs(tod(x)-minute)<0.001);
+  $('#time-inspect').innerHTML = atTime.map(x=>S.flagByRand.has(x.rand) ? '<button class="btn btn-line btn-small" data-pick="'+x.rand+'">'+esc(x.id)+' · '+timeOf(x)+'</button>' : '<p><b>'+esc(x.id)+'</b> · '+timeOf(x)+' · '+num(x.vol,1)+' m³ · fără semnalare</p>').join('');
+}
+const thrValue = el => el.type === 'checkbox' ? el.checked : Number(el.value);
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset?.thr;
+  if (k && el.validity.valid && el.value !== '') setThreshold(k, thrValue(el));
+  if (el.id === 'case-note') saveRecord('note', el.value);
+});
+document.addEventListener('change', e => {
+  const el = e.target, k = el.dataset?.thr;
+  if (k) { if (!el.validity.valid || el.value === '') { el.reportValidity(); return; } setThreshold(k, thrValue(el)); applyThresholds(); }
+  if (el.id === 'work-filter') { S.workStatus = el.value; S.shown = 100; renderFlagged(); $('#work-filter')?.focus(); }
+  if (el.id === 'case-status') saveRecord('status', el.value);
+  if (el.id === 'hour-jump' && el.value !== '') { S.hour = Number(el.value); S.filter = 'toate'; S.query = ''; S.series = null; S.workStatus = 'all'; S.shown = 100; location.hash = '#/semnalate'; }
+});
+let searchTimer;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'notice-search') return;
+  clearTimeout(searchTimer);
+  const input = e.target;
+  searchTimer = setTimeout(()=> { if (!input.isConnected) return; S.query = input.value; S.shown = 100; const focused = document.activeElement === input, start = input.selectionStart; renderFlagged(); const next = $('#notice-search'); if (focused) { next.focus(); try { next.setSelectionRange(start,start); } catch {} } }, 180);
+});
 
 document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-minute]')) { e.preventDefault(); inspectTime(Number(e.target.dataset.minute)); return; }
   if (e.key === 'Escape') {
-    if ($('#site-header').classList.contains('nav-open')) { setMenu(false); $('#menu-toggle').focus(); return; }
+    if ($('#site-header').classList.contains('nav-open')) { setMenu(false, { focus: true }); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
     closePane();
     return;
   }
   if (route().name !== 'semnalate' || !S.result || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.target.closest('input, select, textarea') || (e.target !== document.body && !e.target.closest('.work'))) return;
+  // Clicking a row or the pane leaves focus on <main tabindex="-1">, not on body: j/k must still work
+  // there. Only typing in a field (or the day picker) keeps the keys for itself.
+  if (e.target.closest?.('input, select, textarea, [contenteditable], .days-pop')) return;
   const k = e.key.toLowerCase();
   if (k !== 'j' && k !== 'k') return;
-  const rows = [...document.querySelectorAll('#rows tr[data-rand]')];
+  const rows = [...document.querySelectorAll('#rows [data-rand]')];
   if (!rows.length) return;
-  const cur = e.target.closest?.('#rows tr[data-rand]') || $('#rows tr.is-sel');
+  const cur = e.target.closest?.('#rows [data-rand]') || $('#rows .is-sel');
   const i = rows.indexOf(cur);
   const n = k === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
   const row = rows[n];
-  select(Number(row.dataset.rand), { focus: e.target !== document.body });
+  // Keyboard users tabbing through the list keep focus on the row they move to.
+  select(Number(row.dataset.rand), { focus: !!e.target.closest?.('#rows') });
   row.scrollIntoView({ block: 'nearest' });
-  if (e.target !== document.body) row.querySelector('.row-btn')?.focus();
   e.preventDefault();
 });
 
@@ -771,6 +1054,27 @@ function enter() {
   clearTimeout(enter.t);
   enter.t = setTimeout(() => m.classList.remove('enter'), 900);
 }
-window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); enter(); await render(); $('#main')?.focus({ preventScroll: true }); });
+// Charts are drawn at the screen's width: redraw them when the width changes (phone rotated, window resized).
+let lastW = innerWidth, wasMobile = innerWidth <= 720, resizeT;
+addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    const isMobile = innerWidth <= 720;
+    if (Math.abs(innerWidth - lastW) < 40 && isMobile === wasMobile) return;
+    wasMobile = isMobile;
+    lastW = innerWidth;
+    if (['ansamblu', 'comparatie'].includes(route().name)) render();
+    if (route().name === 'semnalate' && S.result) renderFlagged();
+  }, 250);
+});
+let navFrom = route().name;
+window.addEventListener('hashchange', async () => {
+  setMenu(false);
+  const previous = navFrom; navFrom = route().name;
+  window.scrollTo(0, 0); enter();
+  await render();
+  if (navFrom === 'semnalate' && ['vehicul', 'operator'].includes(previous)) window.scrollTo(0, S.listY);
+  $('#main')?.focus({ preventScroll: true });
+});
 enter();
 render();
