@@ -439,7 +439,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .back { margin-top: 1.4rem; }
 
 /* ---------- Pagina de început: foaia de hartă ---------- */
-.hero { position: relative; isolation: isolate; min-height: clamp(640px, calc(100svh - var(--header-h)), 920px); border-bottom: 1px solid var(--ink); overflow: hidden; }
+.hero { position: relative; isolation: isolate; min-height: min(calc(100svh - var(--header-h)), 820px); border-bottom: 1px solid var(--ink); overflow: hidden; }
 .hero-map { position: absolute; inset: 0; z-index: -1; background: var(--paper); }
 .stand-map { width: 100%; height: 100%; display: block; }
 .p { stroke: var(--ink); stroke-width: 1.1; stroke-opacity: .55; }
@@ -481,19 +481,19 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 
 .hero-sheet {
   position: relative; max-width: 1200px; margin: 0 auto; min-height: inherit;
-  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem);
-  display: grid; grid-template-columns: minmax(0, 580px) 1fr minmax(0, 300px); grid-template-rows: minmax(0, 1fr); align-items: start;
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1rem, 4vw, 2.5rem);
+  display: grid; grid-template-columns: minmax(0, 620px) 1fr minmax(0, 300px); grid-template-rows: minmax(0, 1fr); align-items: start;
 }
 .cartouche {
   grid-column: 1; grid-row: 1;
   background: rgba(248, 249, 245, .95); border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -7px;
-  padding: clamp(1.4rem, 3vw, 2.2rem);
+  padding: clamp(1.1rem, 2.2vw, 1.6rem);
 }
-.cartouche h1 { font-size: clamp(2rem, 3.9vw, 3.2rem); line-height: 1.03; letter-spacing: -.035em; font-variation-settings: "wdth" 116; margin-bottom: .45em; }
+.cartouche h1 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); line-height: 1.03; letter-spacing: -.035em; font-variation-settings: "wdth" 116; margin-bottom: .35em; }
 .lead { font-size: clamp(1.02rem, 1.4vw, 1.14rem); color: var(--ink-2); max-width: 46ch; }
 .lead strong { color: var(--ink); }
-.hero .acts { margin-top: 1.4rem; gap: .75rem; }
-.hero-facts { margin: 1.15rem 0 0; font-size: .86rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hero .acts { margin-top: 1rem; gap: .75rem; }
+.hero-facts { margin: .8rem 0 0; font-size: .86rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 .legend {
   grid-column: 3; grid-row: 1; align-self: start; justify-self: end; width: 100%;
@@ -616,7 +616,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .hero { min-height: 0; display: flex; flex-direction: column; overflow: visible; }
   .neatline { inset: 8px; }
   .neatline .opt { display: none; }
-  .hero-map { position: relative; height: 34svh; min-height: 220px; max-height: 420px; overflow: hidden; z-index: 0; border-bottom: 1px solid var(--ink); }
+  .hero-map { position: relative; height: 20svh; min-height: 140px; max-height: 260px; overflow: hidden; z-index: 0; border-bottom: 1px solid var(--ink); }
   .stand-map { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-sheet { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; margin: -2.5rem 0 0; padding-top: 0; z-index: 1; }
   .cartouche { flex: 3 1 360px; }
@@ -785,7 +785,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 }
 
 /* banda zilei din prima pagină */
-.dust { display: block; width: 100%; height: auto; margin: 1.1rem 0 .15rem; overflow: visible; }
+.dust { display: block; width: 100%; height: auto; margin: .7rem 0 .15rem; overflow: visible; }
 .pencil { fill: none; stroke: var(--mark); stroke-width: 1.4; }
 .dust-note { margin: 0 0 .2rem; font-size: .8rem; color: var(--ink-2); line-height: 1.4; }
 
