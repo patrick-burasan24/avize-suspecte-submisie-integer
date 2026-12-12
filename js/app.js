@@ -6,6 +6,7 @@ import * as V from './viz.js';
 import * as Art from './art.js';
 import { STAND_MAP } from './standmap.js';
 import { playSplash } from './splash.js';
+import { startTour } from './tour.js';
 import { WORK_STATES, recordKey, workRecord, filterFlags, exportFlags } from './workflow.js';
 
 // ---------- helpers ----------
@@ -173,6 +174,7 @@ function renderShell(r) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
     tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-ghost btn-small" id="tour-btn"><span class="lbl-long">${esc(C.ghid.button)}</span><span class="lbl-short">${esc(C.ghid.short)}</span></button>`);
   if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" aria-controls="thr-drawer">${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
   $('#toolbar').hidden = !tools.length;
@@ -256,7 +258,10 @@ async function render() {
     if (!S.avize.length) return showEmpty({ ...C.states.empty.noAvize, title: fill(C.states.empty.noAvize.title, { zi: daysText(S.days) }) }, 'open-days', 'ring');
     if (r.name === 'ansamblu') return renderOverview();
     if (r.name === 'vehicul' || r.name === 'operator') { if (!r.id) { location.hash = '#/semnalate'; return; } return await renderEntity(r, token); }
-    return renderFlagged();
+    renderFlagged();
+    // Prima vizită pe pagină: ghidul pornește singur, o singură dată.
+    if (S.result && !store.get('ghid', false)) setTimeout(() => route().name === 'semnalate' && !$('#pane.open') && !S.thrOpen && openTour(), 600);
+    return;
   } catch (e) {
     if (token !== seq) return;
     if (e?.kind === 'cheie') { api.clearKey(); S.available = []; return renderKey(C.states.errors.cheie.body); }
@@ -758,6 +763,10 @@ function drawThr(open) {
   document.documentElement.classList.toggle('thr-on', open);
   (open ? $('#thr-drawer .thr-close') : $('#thr-btn'))?.focus({ preventScroll: true });
 }
+function openTour() {
+  store.set('ghid', true);
+  startTour(C.ghid.steps);
+}
 function stepNotice(d) {
   const order = [...new Set(displayRands())], next = order[order.indexOf(S.selected) + d];
   if (next != null) { select(next, { open: true }); document.querySelector(`#rows [data-rand="${next}"]`)?.scrollIntoView({ block: 'nearest' }); }
@@ -930,6 +939,7 @@ document.addEventListener('click', async (e) => {
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
   if (t.id === 'theme-switch') { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('tema', next); setTheme(next, true); return; }
   if (t.id === 'thr-btn') { toggleThr(!S.thrOpen); return; }
+  if (t.id === 'tour-btn') { if (S.thrOpen) toggleThr(false); openTour(); return; }
   if (t.id === 'demo-off') { S.demo = false; store.set('demo', false); resetData(); location.hash = '#/semnalate'; render(); return; }
   if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
   if (t.dataset.pick) { select(Number(t.dataset.pick), { open: true }); return; }

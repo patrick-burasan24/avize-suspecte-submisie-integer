@@ -347,6 +347,21 @@ export const COPY = {
     },
   },
 
+  // Ghidul paginii Avize semnalate: câte o frază pe pas, în ordinea în care lucrezi.
+  ghid: {
+    button: 'Cum se folosește',
+    short: 'Ghid',
+    steps: [
+      { target: '.sheet-head', title: 'Ce vezi aici', text: 'Avizele din zilele alese care au prins cel puțin o verificare. Cele mai grave sunt sus.' },
+      { target: '#days-btn', title: 'Zilele analizate', text: 'Alege una sau mai multe zile. Lista, filtrele și exportul se refac pentru ele.' },
+      { target: '.search-panel .search-controls', title: 'Caută și restrânge', text: 'Caută după cod de aviz, vehicul sau operator. Poți restrânge la o oră sau la o stare a verificării.' },
+      { target: '.filters-toggle', title: 'Mai multe filtre', text: 'Aici deschizi restul: ora, starea, tipul de situație, gruparea și exportul în CSV.' },
+      { target: '.search-panel .filter-row:not(.filter-active) .bar', title: 'Tipul de situație', text: 'Fiecare buton arată doar avizele prinse de o verificare: volum prea mare, cod repetat, vehicul în câteva minute sau serie de noapte.' },
+      { target: '#rows [data-rand]', title: 'Scorul și fișa avizului', text: 'Scorul de 0–100 ordonează avizele după semnale. Nu e o probabilitate și nu confirmă o neregulă. Apasă pe un aviz ca să vezi dovezile și să-i notezi starea. În fișă treci la avizul următor cu săgețile.' },
+      { target: '#thr-btn', title: 'Pragurile', text: 'Pragurile decid când un aviz e semnalat. Le poți ajusta și le poți readuce oricând la valorile inițiale.' },
+      { target: '.export-btn', title: 'Export', text: 'Descarcă lista filtrată în CSV, ca s-o pui într-un raport sau s-o împarți cu echipa.' },
+    ],
+  },
   thresholds: {
     title: 'Pragurile',
     intro: 'Mută un prag și lista avizelor semnalate se actualizează pe loc.',
