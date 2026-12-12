@@ -65,7 +65,7 @@ Fiecare semnalare vine cu motivul ei în cuvinte simple și cu pragul calculat d
 
 ## Brand Commitments
 
-- Proiect pentru ZebraHack 4.0, tema „Avize suspecte” (algoritmică), echipa Integar.
+- Proiect pentru ZebraHack 4.0, tema „Avize suspecte” (algoritmică), echipa Integăr.
 - Interfața e doar în limba română și folosește termenii din glosarul oficial.
 - Ton: clar și factual. Aplicația semnalează avize care merită verificate; nu acuză operatori sau vehicule de fraudă.
 
