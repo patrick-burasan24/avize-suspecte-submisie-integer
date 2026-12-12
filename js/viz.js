@@ -37,7 +37,7 @@ export function strip(normal, flagged, nightHours, w = 180, h = 18) {
 
 // Day axis 00–24. With a zoom, a second row spreads that series out at minute scale,
 // one dot per aviz with its time written above it.
-export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, title = 'Ziua vehiculului') {
+export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, title = 'Ziua vehiculului', interactive = false) {
   const top = 16, bandH = 22, x = (m) => (m / 1440) * W;
   const isSel = (m) => selected != null && Math.abs(m - selected) < 0.01;
   let g = nightRects(nightHours, x, top, bandH);
@@ -49,7 +49,9 @@ export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, ti
   }
   for (const m of normal) g += vline(x(m), top + 5, top + bandH - 2, INK, 1.6);
   for (const m of flagged) g += vline(x(m), top + 2, top + bandH - 2, RED, isSel(m) ? 3 : 1.8);
+  const hit = (m,cx,cy) => `<circle class="chart-hit" cx="${cx}" cy="${cy}" r="10" fill="transparent" tabindex="0" role="button" data-minute="${m}" aria-label="Vezi avizele de la ${hhmm(m)}"><title>${hhmm(m)} — selectează pentru detalii</title></circle>`;
   let height = top + bandH + 6;
+  if (interactive) for (const m of new Set([...normal, ...flagged])) g += hit(m, x(m), top + bandH / 2);
   if (zoom) {
     const { from, to } = zoom, span = Math.max(to - from, 1);
     const mid = (x(from) + x(to)) / 2, bw = Math.max(8, x(to) - x(from));
@@ -72,13 +74,14 @@ export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, ti
       else if (isSel(p.m)) g += `<circle cx="${cx}" cy="${ay}" r="9" fill="none" ${stroke(RED, ';stroke-width:1.5')}/><circle cx="${cx}" cy="${ay}" r="5.5" ${fill(RED)}/>`;
       else g += `<circle cx="${cx}" cy="${ay}" r="4.5" ${fill(RED)}/>`;
     }
+    if (interactive) for (const m of new Set(pts.map(p=>p.m))) g += hit(m, zx(m), ay);
     height = ay + 14;
   }
-  return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${title}: ${flagged.length} avize semnalate și ${normal.length} obișnuite${zoom ? `, seria mărită ${hhmm(zoom.from)}–${hhmm(zoom.to)}` : ''}">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="${interactive ? 'group' : 'img'}" aria-label="${title}: ${flagged.length} avize semnalate și ${normal.length} obișnuite${zoom ? `, seria mărită ${hhmm(zoom.from)}–${hhmm(zoom.to)}` : ''}">${g}</svg>`;
 }
 
 // 24 vertical bars (avize per hour), with a separate red strip of flagged avize per hour on its own scale.
-export function hourBars(counts, flaggedCounts, nightHours, W = 640) {
+export function hourBars(counts, flaggedCounts, nightHours, W = 640, interactive = false) {
   const fH = 44, top = 10, b = 24, left = 36, plotH = 156, plotW = W - left - 4;
   const H = top + plotH + b + fH + 8;
   const max = Math.max(...counts, 1);
@@ -96,13 +99,14 @@ export function hourBars(counts, flaggedCounts, nightHours, W = 640) {
     g += `<rect x="${x0}" y="${y(v)}" width="${bw - 2 * gap}" height="${top + plotH - y(v)}" ${fill(INK)}><title>${pad2(h)}:00 · ${fmt(v)} avize</title></rect>`;
     const f = fc[h] || 0;
     if (f) { const hh = Math.max(2, (f / fmax) * fh); g += `<rect x="${x0}" y="${fy0 + fh - hh}" width="${bw - 2 * gap}" height="${hh}" ${fill(RED)}><title>${pad2(h)}:00 · ${f} semnalate</title></rect>`; }
+    if (interactive) g += `<a href="#/semnalate" data-hour="${h}" aria-label="${pad2(h)}:00, ${f} avize semnalate"><rect class="chart-hit" x="${left + h * bw}" y="${top}" width="${bw}" height="${plotH + b + fH}" fill="transparent"><title>${pad2(h)}:00 · ${f} semnalate — deschide lista</title></rect></a>`;
     if (h % 3 === 0) g += `<text x="${x0 + (bw - 2 * gap) / 2}" y="${top + plotH + 16}" font-size="11" text-anchor="middle" ${fill(MUTE)}>${pad2(h)}</text>`;
   });
   const peak = counts.indexOf(Math.max(...counts));
   const night = nightHours.reduce((s, h) => s + (counts[h] || 0), 0);
   const fTotal = fc.reduce((s, v) => s + v, 0);
   const fPeak = fc.indexOf(Math.max(...fc, 0));
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră. Cele mai multe la ${pad2(peak)}:00 (${fmt(counts[peak])}). Noaptea: ${fmt(night)}. Semnalate: ${fmt(fTotal)}${fTotal ? `, cele mai multe la ${pad2(fPeak)}:00` : ''}.">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="${interactive ? 'group' : 'img'}" aria-label="Avize pe oră. Cele mai multe la ${pad2(peak)}:00 (${fmt(counts[peak])}). Noaptea: ${fmt(night)}. Semnalate: ${fmt(fTotal)}${fTotal ? `, cele mai multe la ${pad2(fPeak)}:00` : ''}.">${g}</svg>`;
 }
 
 // Two-day hourly comparison as two lines.

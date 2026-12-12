@@ -39,5 +39,17 @@ Scorul unui aviz pornește de la cea mai puternică verificare declanșată și 
 ## Teste
 
 ```sh
-node --test tests/
+node --test tests/*.test.mjs
 ```
+
+## Flux de verificare
+
+- Caută după cod de aviz, vehicul sau operator în avizele semnalate din zilele selectate. Căutarea se combină cu tipul semnalării, ora și starea verificării; „Șterge filtrele” revine la lista completă.
+- Din Ansamblu, selectează o oră în grafic sau în selectorul de sub el pentru a deschide avizele semnalate în acel interval.
+- În detalii, punctele cronologiei arată avizele de la momentul ales. Butoanele cu ora și codul selectează fiecare aviz semnalat separat, inclusiv atunci când codul se repetă. „Vezi avizele din serie” filtrează cazurile asociate.
+- „Anterior” și „Următor” navighează între avizele afișate. Revenirea din istoric păstrează poziția listei. Pe telefon se afișează carduri complete, cu vehicul, operator și volum.
+- Prioritatea de verificare este un scor de ordonare, nu o probabilitate de neregulă. Calculul și toate datele avizului se pot extinde în panoul de detalii.
+- Starea „De verificat / În lucru / Verificat” și notițele se salvează în localStorage, numai în browserul curent. Datele demonstrative au înregistrări separate de cele reale; codurile duplicate nu împart aceeași notiță. Aceste informații nu se sincronizează între dispozitive.
+- Exportul CSV include toate rezultatele filtrelor, nu doar primele rânduri afișate, împreună cu motivele, starea, notițele și sursa datelor.
+- Pragurile au și câmpuri numerice, indicator de personalizare, comparație înainte/după și anularea ultimei modificări.
+- Animația introductivă pornește doar la cerere, din subsolul paginii.
