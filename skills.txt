@@ -1,0 +1,173 @@
+INSTALARE SKILL-URI PENTRU AGENTUL DE COD (Claude Code, Windows + CMD)
+Verificat din README-urile oficiale la 12.12.2026. Daca o comanda nu merge,
+deschide linkul din dreptul ei, pentru ca proiectele se pot schimba.
+
+======================================================================
+0. INAINTE SA INCEPI
+======================================================================
+
+Comenzile se scriu in DOUA locuri diferite:
+
+  [CMD]          = Command Prompt, in folderul proiectului (npx..., npm...)
+  [CLAUDE CODE]  = in sesiunea Claude Code. Porneste "claude" in folderul
+                   proiectului, apoi tasteaza comenzile care incep cu "/".
+
+Cerinte:
+  - Node.js. Verifica in CMD:   node -v
+      * Taste Skill cere Node 22+ si Chrome, Edge sau Chromium
+      * Playwright CLI cere Node 20+
+  - Git (doar pentru pasul 4)
+
+Daca folositi alta unealta (Cursor, Codex etc.), comenzile "npx skills add"
+accepta flagul -a <agent> (ex: -a claude-code). Pluginurile "/plugin ..."
+sunt specifice Claude Code.
+
+======================================================================
+1. TASTE SKILL
+======================================================================
+Link: https://www.tasteskill.dev/
+Skill: design-taste-frontend (directie vizuala pentru frontend)
+
+[CMD]
+    npx skills add Leonxlnx/taste-skill
+
+Actualizare: rulezi aceeasi comanda din nou.
+
+Alternativ, in [CLAUDE CODE]:
+    /plugin marketplace add Leonxlnx/taste-skill
+    /plugin install taste-skill@taste-skill
+
+======================================================================
+2. WEB DESIGN GUIDELINES (Vercel)
+======================================================================
+Link: https://github.com/vercel-labs/agent-skills
+Ce face: verifica codul de UI fata de ghidurile de design web
+(accesibilitate, UX).
+
+[CMD]
+    npx skills add vercel-labs/agent-skills --skill web-design-guidelines -a claude-code
+
+Fara --skill instalezi toata colectia din repo.
+Flagurile --skill si -a sunt din README-ul uneltei "skills":
+https://github.com/vercel-labs/skills
+
+======================================================================
+3. IMAGE TO CODE
+======================================================================
+ATENTIE: linkul vechi (taste-skill/.../image-to-code-skill) nu mai
+functioneaza. Skill-ul s-a mutat in alt repo (numele de utilizator are
+"l" mic: Leonxlnx, nu "LeonxInx").
+
+Link: https://github.com/Leonxlnx/imagegen-skills
+
+[CMD]
+    npx skills add https://github.com/Leonxlnx/imagegen-skills --skill "image-to-code"
+
+======================================================================
+4. AWESOME DESIGN (DESIGN.md)
+======================================================================
+Link: https://github.com/VoltAgent/awesome-design-md
+NU e skill. E o colectie de fisiere DESIGN.md care descriu sistemul vizual
+al unor site-uri cunoscute (culori, tipografie, componente).
+
+[CMD]
+    git clone https://github.com/VoltAgent/awesome-design-md.git
+
+Apoi:
+  1. Cauta in folderul "design-md" fisierul site-ului dorit.
+  2. Copiaza-l in radacina proiectului.
+  3. Spune-i agentului sa-l foloseasca ("construieste o pagina in stilul
+     din DESIGN.md").
+Fisierele se pot lua si de la getdesign.md/<site>/design-md.
+
+======================================================================
+5. PLAYWRIGHT CLI (Microsoft)
+======================================================================
+Link: https://github.com/microsoft/playwright-cli
+Ce face: agentul poate deschide pagina intr-un browser si verifica
+rezultatul.
+
+[CMD]
+    npm install -g @playwright/cli@latest
+    playwright-cli --help
+    playwright-cli install --skills
+
+Ultima comanda instaleaza skill-urile pentru Claude Code. O poti sari:
+ii ceri agentului sa ruleze "playwright-cli --help" ca sa afle singur
+comenzile.
+
+======================================================================
+6. PONYTAIL
+======================================================================
+Link: https://github.com/DietrichGebert/ponytail
+Ce face: face agentul sa scrie mai putin cod.
+
+[CLAUDE CODE]  (doua prompturi separate)
+    /plugin marketplace add DietrichGebert/ponytail
+    /plugin install ponytail@ponytail
+
+Autorul cere sa instalezi DOAR din DietrichGebert/ponytail (GitHub) sau
+@dietrichgebert/ponytail (npm).
+
+======================================================================
+7. IMPECCABLE
+======================================================================
+Link: https://github.com/pbakaus/impeccable
+Ce face: comenzi de design (polish, bolder, critique, audit) si un
+detector de tipare generice "AI slop".
+
+Varianta A, in [CLAUDE CODE] (recomandata de autor):
+    /plugin marketplace add pbakaus/impeccable
+    /plugin
+  ...apoi alegi Impeccable din lista.
+
+Varianta B, in [CMD], din radacina proiectului:
+    npx impeccable install
+  - alegi instalare pe proiect sau globala
+  - instalatorul ofera un "design hook" (vezi sectiunea de securitate)
+  - reincarci unealta, apoi in agent rulezi:   /impeccable init
+    (scrie fisierul PRODUCT.md)
+
+Actualizare:   npx impeccable update
+
+======================================================================
+8. VERIFICARE SI INTRETINERE
+======================================================================
+[CMD]
+    npx skills list                  ce e instalat prin unealta "skills"
+    npx skills update                actualizeaza
+    npx skills remove <nume>         sterge
+In [CLAUDE CODE]:
+    /plugin                          pluginurile instalate
+
+======================================================================
+9. SECURITATE (citeste inainte sa instalezi)
+======================================================================
+Skill-urile sunt instructiuni scrise de altcineva pe care agentul le
+urmeaza, iar pluginurile si hook-urile pot rula comenzi pe calculatorul
+vostru.
+
+  - Instalati doar din repo-urile de mai sus. Un nume aproape identic
+    poate fi o copie periculoasa.
+  - Deschideti SKILL.md si cititi ce ii cere agentului inainte sa
+    instalati.
+  - Instalati pe PROIECT, nu global. Instalarea globala se face doar cu
+    flagul -g.
+  - La Impeccable, README-ul recomanda acceptarea hook-ului. Cititi mai
+    intai ce executa.
+  - Nu puneti niciodata chei API, parole sau chei de echipa in fisiere
+    pe care agentul le citeste sau le trimite mai departe. Folositi
+    variabile de mediu si .gitignore.
+
+======================================================================
+10. RECOMANDARE PENTRU INCEPUT
+======================================================================
+Taste, Impeccable si Awesome Design orienteaza toate designul. Pot da
+indicatii care se bat cap in cap daca le puneti pe toate odata (parere
+de echipa, nu e scris in README-uri). Start sugerat:
+
+  1. Web Design Guidelines   (verifica codul deja scris)
+  2. UN SINGUR skill de directie vizuala (Taste SAU Impeccable)
+  3. Playwright CLI          (agentul verifica pagina in browser)
+
+Ponytail, Image to Code si Awesome Design se adauga dupa, la nevoie.
