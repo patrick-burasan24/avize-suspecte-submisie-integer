@@ -931,7 +931,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'clear-filters') { S.query = ''; S.hour = null; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; renderFlagged(); $('#notice-search')?.focus(); return; }
   if (act === 'show-series') { const f = S.flagByRand.get(S.selected); S.series = f.findings.map(x=>x.groupId).filter(Boolean); S.query = ''; S.hour = null; S.filter = 'toate'; S.workStatus = 'all'; S.shown = 100; closePane(); renderFlagged(); return; }
   if (act === 'undo-thr') { if (!S.thresholdUndo) return; S.settings = S.thresholdUndo; S.thresholdUndo = null; S.thresholdEditing = false; store.set('praguri', S.settings); analyze(); S.thresholdMessage = 'Ultima modificare a fost anulată.'; renderShell(route()); renderFlagged(); return; }
-  if (act === 'export') { const blob = new Blob([exportFlags(visibleFlags(), S.records, S.demo)], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'avize-' + (S.demo ? 'demo-' : '') + S.days.join('_') + '.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000); return; }
+  if (act === 'export') { const blob = new Blob([exportFlags(visibleFlags(), S.records, S.demo)], { type: 'text/csv;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = csvName(S.days, S.demo); a.click(); setTimeout(()=>URL.revokeObjectURL(url), 1000); return; }
   if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = !shownGroups().more; $('#pane').innerHTML = paneHTML(); return; }
   if (act === 'close-pane') { closePane(); return; }
   if (act === 'reset-thr') { S.thresholdUndo = { ...S.settings }; S.thresholdEditing = false; S.thresholdMessage = 'Pragurile implicite au fost restabilite.'; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderShell(route()); renderFlagged(); return; }
@@ -1012,6 +1012,12 @@ document.addEventListener('change', e => {
   if (el.id === 'case-status') saveRecord('status', el.value);
   if (el.id === 'hour-jump' && el.value !== '') jumpHour(el.value);
 });
+// Short, stable file name: one day, or first and last day plus how many (26 joined days ran past 255 characters).
+function csvName(days, demo) {
+  const d = [...days].sort(), tag = demo ? 'demo-' : '';
+  if (!d.length) return `avize-${tag}semnalate.csv`;
+  return d.length === 1 ? `avize-${tag}${d[0]}.csv` : `avize-${tag}${d[0]}_${d[d.length - 1]}_${d.length}-zile.csv`;
+}
 function jumpHour(v) { S.hour = parseInt(v, 10); S.filter = 'toate'; S.query = ''; S.series = null; S.workStatus = 'all'; S.shown = 100; location.hash = '#/semnalate'; }
 let searchTimer;
 document.addEventListener('input', e => {
