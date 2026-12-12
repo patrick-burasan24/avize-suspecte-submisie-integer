@@ -1105,8 +1105,13 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .search-panel .combo { flex: 1 1 100%; min-width: 0; }
   .search-panel .combo-l { min-width: 4.6rem; }
   .search-panel .combo select { min-width: 0; width: 100%; }
-  .search-panel .filter-row .bar { margin: 0 -.85rem; padding: 0 .85rem 2px; }
+  /* pe telefon tipurile trec pe rândul următor, în loc să fugă din foaie spre dreapta */
+  .search-panel .filter-row .bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; overflow: visible; margin: 0; padding: 0; }
+  .search-panel .filter-row .chip { width: 100%; justify-content: flex-start; white-space: normal; text-align: left; }
+  .search-panel .filter-row .chip b { margin-left: auto; padding-left: .75rem; }
   .search-panel .filters-toggle { min-height: var(--ctl); }
+  .search-panel #result-count { flex: 1 1 0; min-width: 0; }
+  .search-panel .filters-toggle { flex: none; }
 }
 
 /* ---------- Ghidul paginii ----------
