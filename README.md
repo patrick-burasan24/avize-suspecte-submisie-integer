@@ -19,8 +19,9 @@ Pe GitHub Pages, spațiul de stocare al browserului e comun tuturor paginilor de
 | --- | --- |
 | `#/` | Introducerea: problema, cele patru verificări, cum citești un aviz semnalat, sursa datelor |
 | `#/ansamblu` | Privire de ansamblu pe zilele alese: volum, avize pe oră, mijloace de transport, statusuri |
-| `#/semnalate` | Lista avizelor semnalate, după scor sau grupate pe tipuri, cu panou de detalii și praguri modificabile |
+| `#/semnalate` | Lista avizelor semnalate, grupată după scor, pe tipuri, pe vehicule sau pe ore, ca tabel sau carduri, cu panou de detalii și praguri modificabile |
 | `#/comparatie` | Două zile puse una lângă alta |
+| `#/metoda` | Cum funcționează: datele, pragurile, verificările, formula scorului și afișarea, pas cu pas |
 | `#/vehicul/VEH-…`, `#/operator/OP-…` | Istoricul unui vehicul sau operator, zi cu zi, cu avizele semnalate marcate |
 
 ## Cum se detectează
