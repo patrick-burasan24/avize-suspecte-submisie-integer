@@ -455,7 +455,7 @@ export const COPY = {
   },
 
   footer: {
-    team: 'Făcut de echipa Integar la ZebraHack 4.0',
+    team: 'Făcut de echipa Integăr la ZebraHack 4.0',
     source: 'Date: SUMAL, prin API-ul de date ZebraHack 4.0. Vehiculele și operatorii sunt pseudonimizați.',
   },
 };
