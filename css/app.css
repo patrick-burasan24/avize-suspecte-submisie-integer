@@ -263,7 +263,7 @@ main.is-intro { max-width: none; padding: 0; }
 
 /* Titlul ecranelor de lucru: un cartuș peste o fâșie de hartă de amenajament, cu linie dublă ca pe rama unei hărți */
 .sheet-head {
-  position: relative; isolation: isolate; display: flex; align-items: center; min-height: 150px; margin: 1.6rem 4px 1.3rem;
+  position: relative; isolation: isolate; display: flex; align-items: center; min-height: 150px; margin: 1.6rem 0 1.3rem;
   border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; background: var(--paper);
 }
 .head-map { position: absolute; inset: 0; z-index: -1; background: var(--paper) url("../assets/stand-band.svg") 50% 50% / cover no-repeat; }
@@ -309,9 +309,13 @@ main.is-intro { max-width: none; padding: 0; }
 .table-wrap.panel, .pane.panel { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
 table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .list thead th {
-  position: sticky; top: calc(var(--header-h) + 4px); z-index: 2; text-align: left; white-space: nowrap; vertical-align: bottom;
+  position: sticky; top: calc(var(--header-h) + 3px); z-index: 2; text-align: left; white-space: nowrap; vertical-align: bottom;
   background: var(--sheet); padding: .85rem var(--cp) .5rem; border-bottom: 1px solid var(--ink);
 }
+/* the stuck head sits flush under the header's double rule and covers the sheet's side margins, so no row shows past it */
+.table-wrap .list thead th:first-child { box-shadow: -.75rem 0 0 var(--sheet), -.75rem -4px 0 var(--sheet), 0 -4px 0 var(--sheet); }
+.table-wrap .list thead th:last-child { box-shadow: .75rem 0 0 var(--sheet), .75rem -4px 0 var(--sheet), 0 -4px 0 var(--sheet); }
+.table-wrap .list thead th { box-shadow: 0 -4px 0 var(--sheet); }
 .list th button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .3rem; cursor: pointer; width: calc(100% + 2 * var(--cp)); margin: -.85rem calc(-1 * var(--cp)) -.5rem; padding: .85rem var(--cp) .5rem; text-align: left; font: inherit; letter-spacing: inherit; text-transform: inherit; font-variation-settings: inherit; color: inherit; }
 .list th button:hover { color: var(--ink); }
 .list th button:focus-visible { outline: 2.5px solid var(--ink); outline-offset: -3px; }
@@ -371,15 +375,21 @@ table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing
   display: grid; align-content: start; gap: .6rem; padding: 0 1.2rem 2rem; overflow: auto; overscroll-behavior: contain;
   border-width: 0 0 0 1.5px; box-shadow: var(--shadow-lift);
 }
-.thr-drawer.enter { animation: drawer-in .28s var(--ease) both; }
-@keyframes drawer-in { from { transform: translateX(24px); opacity: 0; } }
+/* Sertarul intră din dreapta, conținutul apare imediat după; la închidere iese pe același drum, mai repede */
+.thr-drawer.enter { animation: drawer-in .34s var(--ease) both; }
+.thr-drawer.enter > :not(.thr-bar) { animation: rise .32s var(--ease) both .12s; }
+.thr-drawer.leaving { animation: drawer-out .22s var(--ease-in) both; pointer-events: none; }
+@keyframes drawer-in { from { transform: translateX(100%); box-shadow: none; } }
+@keyframes drawer-out { to { transform: translateX(100%); box-shadow: none; } }
+/* the list widens on the drawer's own curve: fast out on close, eased in on open */
+@media (min-width: 1100px) { main { transition: padding-right .22s var(--ease-in); } html.thr-on main { transition: padding-right .34s var(--ease); } }
 .thr-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.2rem; padding: .7rem 1.2rem; background: var(--sheet); border-bottom: 1px solid var(--rule); }
 .thr-bar h2 { margin: 0; font-size: 1.35rem; }
 .thr-drawer .thr-head h2 { display: none; }
 .thr-drawer .thr-head { margin-top: .4rem; }
 @media (min-width: 1100px) { html.thr-on main { max-width: none; padding-right: calc(460px + var(--gutter)); } }
 @media (max-width: 1099px) { .thr-drawer { width: 100%; border-width: 0; } }
-@media (prefers-reduced-motion: reduce) { .thr-drawer.enter { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .thr-drawer.enter, .thr-drawer.enter > *, .thr-drawer.leaving { animation: none; } main { transition: none; } }
 .pane-scrim { position: fixed; inset: 0; z-index: 1099; border: 0; padding: 0; background: rgba(8, 12, 10, .5); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; cursor: pointer; }
 html.pane-open { overflow: hidden; }
 html.pane-open .pane-scrim { opacity: 1; visibility: visible; transition: opacity .2s ease; }
@@ -737,7 +747,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .chip, .seg { flex: none; }
   .hbars { grid-template-columns: 92px minmax(24px, 1fr) max-content; column-gap: .5rem; }
   .toolbar-in #thr-btn { margin-left: 0; }
-  .sheet-head { display: block; min-height: 0; margin-inline: 4px; }
+  .sheet-head { display: block; min-height: 0; margin-inline: 0; }
   .head-map { position: relative; inset: auto; height: 58px; z-index: 0; border-bottom: 1px solid var(--ink); }
   .head-cartouche { margin: -1rem .6rem .7rem; max-width: none; padding: .9rem 1.1rem 1rem; }
   .part { grid-template-columns: 1fr 90px 2.4rem; }
@@ -918,9 +928,18 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .empty-cards p { margin: .3rem 0 .9rem; color: var(--ink-2); max-width: 56ch; }
 
 /* ---------- Panoul de detalii: navigare, notițe, pliuri ---------- */
-.pane-nav { display: flex; align-items: center; justify-content: space-between; gap: .4rem; position: sticky; top: -1.25rem; z-index: 2; margin: -.25rem 0 0; padding: .6rem 0; background: var(--sheet); border-bottom: 1px solid var(--rule); }
+.pane-nav { display: flex; align-items: center; justify-content: space-between; gap: .4rem; position: sticky; top: -1.25rem; z-index: 2; margin: -.25rem -1.4rem 0; padding: .6rem 1.4rem; background: var(--sheet); border-bottom: 1px solid var(--rule); }
 .pane-nav span { font-size: .78rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pane-nav .btn { min-height: 44px; }
+.step-btn { gap: .4rem; }
+/* Săgețile mari de lângă fișă, ca într-un album: doar unde încap lângă ea */
+.sheet-arrow { position: fixed; top: 50%; z-index: 1101; display: none; place-items: center; width: 52px; height: 52px; margin-top: -26px; padding: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lift); cursor: pointer; opacity: 0; transition: opacity .2s ease, background-color .15s, color .15s; }
+.sheet-arrow .i { width: 22px; height: 22px; }
+.sheet-arrow.prev { left: calc(50% - min(390px, 50% - 1rem) - 72px); }
+.sheet-arrow.next { right: calc(50% - min(390px, 50% - 1rem) - 72px); }
+.sheet-arrow:hover:not(:disabled) { background: var(--ink); color: var(--on-ink); }
+.sheet-arrow:disabled { opacity: .35 !important; cursor: default; }
+@media (min-width: 960px) { html.pane-open .sheet-arrow { display: grid; opacity: 1; } }
 .pane > .hint { margin-top: -.4rem; }
 .case-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .list th.c-score { width: 1%; }
@@ -1050,9 +1069,11 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .fcard-meta { font-size: .85rem; }
   .pane { width: 100%; height: 100%; margin: 0; padding: 1rem 1.1rem 2rem; border-width: 0; transform: translateY(100%); }
   .pane.panel { box-shadow: none; }
-  .pane-nav { top: -1rem; gap: .25rem; }
+  .pane-nav { top: -1rem; gap: .25rem; margin-inline: -1.1rem; padding-inline: 1.1rem; }
   .pane-nav .btn { font-size: .8rem; padding: .4rem .5rem; }
   .pane-nav span { font-size: .8rem; }
+  .step-btn span { display: none; }
+  .step-btn { min-width: 52px; justify-content: center; }
   .mtable { font-size: .8rem; }
   .mtable thead { display: none; }
   .mtable, .mtable tbody, .mtable tr, .mtable td { display: block; width: 100%; }

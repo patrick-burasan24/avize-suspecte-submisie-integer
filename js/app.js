@@ -10,6 +10,7 @@ import { WORK_STATES, recordKey, workRecord, filterFlags, exportFlags } from './
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
+const ARROW_L = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fill = (s, vars = {}) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 const num = (n, d = 0) => Number(n || 0).toLocaleString('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -630,6 +631,8 @@ function renderFlagged() {
     <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
       <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
       <button type="button" class="pane-scrim" data-act="close-pane" tabindex="-1" aria-hidden="true"></button>
+      <button type="button" class="sheet-arrow prev" data-step="-1" aria-label="Avizul anterior">${ARROW_L}</button>
+      <button type="button" class="sheet-arrow next" data-step="1" aria-label="Avizul următor">${Art.ARROW}</button>
       <aside class="pane panel" id="pane" aria-label="${esc(C.flagged.detail.evidence)}">${paneHTML()}</aside>
       ${S.thrOpen ? `<aside class="thr-drawer panel${S.thrEnter ? ' enter' : ''}" id="thr-drawer" aria-labelledby="thr-title"><div class="thr-bar"><h2 id="thr-title">${esc(C.thresholds.title)}</h2><button type="button" class="btn btn-line btn-small thr-close" data-act="close-thr">Închide</button></div>${thrHTML()}</aside>` : ''}</div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
@@ -672,7 +675,7 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane" aria-label="Închide fișa avizului">Închide</button><button class="btn btn-line btn-small" data-step="-1" ${pos <= 0 ? 'disabled' : ''}>Anterior</button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small" data-step="1" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}>Următor</button></div>
+  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane" aria-label="Închide fișa avizului">Închide</button><button class="btn btn-line btn-small step-btn" data-step="-1" aria-label="Avizul anterior" ${pos <= 0 ? 'disabled' : ''}>${ARROW_L}<span>Anterior</span></button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small step-btn" data-step="1" aria-label="Avizul următor" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}><span>Următor</span>${Art.ARROW}</button></div>
     <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
     <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
     <div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
@@ -710,6 +713,9 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
   if (!pane) return;
   pane.innerHTML = paneHTML();
   pane.scrollTop = 0;
+  const order = [...new Set(displayRands())], pos = order.indexOf(rand);
+  for (const b of document.querySelectorAll('.sheet-arrow')) b.disabled = b.dataset.step < 0 ? pos <= 0 : pos < 0 || pos >= order.length - 1;
+  if (document.activeElement?.disabled || document.activeElement === document.body) pane.querySelector('.pane-back')?.focus({ preventScroll: true });
   const f = S.flagByRand.get(rand);
   if (f && $('#announce')) $('#announce').textContent = `${f.aviz.id}, scor ${f.score}: ${(f.findings.find((x) => x.type === f.primary) || f.findings[0])?.title || ''}`;
   if (open) {
@@ -730,7 +736,21 @@ function paneBackdrop(on) {
 }
 // Thresholds slide in from the right, under the header; the list stays live beside them.
 function toggleThr(open) {
-  if (route().name !== 'semnalate' || !S.result) return;
+  if (route().name !== 'semnalate' || !S.result || S.thrLeaving) return;
+  const drawer = $('#thr-drawer');
+  // Closing: let the drawer slide out first (the list widens at the same time), then rebuild without it.
+  if (!open && drawer && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    S.thrLeaving = true;
+    drawer.classList.remove('enter');
+    drawer.classList.add('leaving');
+    document.documentElement.classList.remove('thr-on');
+    S.thrOpen = false;
+    setTimeout(() => { S.thrLeaving = false; if (route().name === 'semnalate' && !S.thrOpen) drawThr(false); }, 220);
+    return;
+  }
+  drawThr(open);
+}
+function drawThr(open) {
   S.thrOpen = open; S.thrEnter = open;
   renderShell(route());
   const y = scrollY;
@@ -739,6 +759,10 @@ function toggleThr(open) {
   scrollTo(0, y);
   document.documentElement.classList.toggle('thr-on', open);
   (open ? $('#thr-drawer .thr-close') : $('#thr-btn'))?.focus({ preventScroll: true });
+}
+function stepNotice(d) {
+  const order = [...new Set(displayRands())], next = order[order.indexOf(S.selected) + d];
+  if (next != null) { select(next, { open: true }); document.querySelector(`#rows [data-rand="${next}"]`)?.scrollIntoView({ block: 'nearest' }); }
 }
 function closePane() {
   const pane = $('#pane');
@@ -902,7 +926,7 @@ document.addEventListener('click', async (e) => {
   if (t.matches('a[href^="#/vehicul/"], a[href^="#/operator/"]') && route().name === 'semnalate') S.listY = scrollY;
   if (t.hasAttribute('data-hour')) { e.preventDefault(); S.hour = Number(t.dataset.hour); S.query = ''; S.series = null; S.filter = 'toate'; S.workStatus = 'all'; S.selected = null; S.shown = 100; location.hash = '#/semnalate'; return; }
   if (t.hasAttribute('data-minute')) { inspectTime(Number(t.dataset.minute)); return; }
-  if (t.dataset.step) { const order = [...new Set(displayRands())], idx = order.indexOf(S.selected); const next = order[idx + Number(t.dataset.step)]; if (next != null) select(next, { open: true }); return; }
+  if (t.dataset.step) { stepNotice(Number(t.dataset.step)); return; }
   if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
@@ -1029,6 +1053,10 @@ document.addEventListener('input', e => {
 
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-minute]')) { e.preventDefault(); inspectTime(Number(e.target.dataset.minute)); return; }
+  // In the open sheet the arrow keys step through the notices, unless a field is using them.
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && $('#pane')?.classList.contains('open') && !e.target.closest?.('input, select, textarea')) {
+    e.preventDefault(); stepNotice(e.key === 'ArrowRight' ? 1 : -1); return;
+  }
   if (e.key === 'Escape') {
     if ($('#site-header').classList.contains('nav-open')) { setMenu(false, { focus: true }); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
