@@ -1,0 +1,676 @@
+import { COPY as C } from './copy.js';
+import * as D from './detect.js';
+import { makeDemoDay, DEMO_DAYS } from './demo.js';
+import * as api from './api.js';
+import * as V from './viz.js';
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fill = (s, vars = {}) => String(s ?? '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+const num = (n, d = 0) => Number(n || 0).toLocaleString('ro-RO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const needsDe = (n) => n >= 20 && !(n % 100 >= 1 && n % 100 <= 19);
+const plural = (n, forms) => (n === 1 ? forms[0] : needsDe(n) ? forms[2] : forms[1]);
+const count = (n, key) => `${num(n)} ${plural(n, C.plural[key])}`;
+const pickT = (n, one, many, de) => (n === 1 ? one : needsDe(n) ? de : many);
+const dayFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+const dayShort = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' });
+const asDate = (zi) => new Date(`${zi}T12:00:00`);
+const dayLabel = (zi) => dayFmt.format(asDate(zi));
+const daysText = (days) => (days.length === 1 ? dayShort.format(asDate(days[0])) + ' ' + days[0].slice(0, 4) : count(days.length, 'zi'));
+const tod = (a) => ((a.min % 1440) + 1440) % 1440;
+const timeOf = (a) => esc(a.ts && a.ts.length >= 16 ? a.ts.slice(11, 16) : V.hhmm(tod(a)));
+const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+const decimals = (step) => (String(step).includes('.') ? String(step).split('.')[1].length : 0);
+const STATUS_RO = { confirmat_automat: 'confirmat automat', confirmat_manual: 'confirmat manual', in_tranzit: 'în tranzit', anulat: 'anulat', editat: 'editat', expirat: 'expirat', respins: 'respins' };
+const statusLabel = (code) => S.status[code] || (code ? String(code).replace(/_/g, ' ') : '—');
+const TYPE_COPY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', noapte: 'noapte' };
+const typeKeys = () => Object.keys(D.TYPES).filter((k) => S.settings[`${k}On`] !== false || (S.result?.byType[k] || []).length);
+const typeLabel = (k) => C.tipuri[TYPE_COPY[k]]?.short ?? D.TYPES[k]?.short ?? D.TYPES[k]?.label ?? k;
+const mijlocLabel = (m) => C.mijloc[m] ?? m ?? C.mijloc.necunoscut;
+
+// ---------- state ----------
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem('avize-suspecte.' + k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)),
+};
+const defaultSettings = () => Object.fromEntries(Object.entries(D.DEFAULTS).map(([k, v]) => [k, v.value]));
+
+const S = {
+  demo: store.get('demo', false),
+  days: store.get('zile', []),
+  available: [],
+  avize: null, loadedKey: '', stats: null, result: null,
+  byVehDay: new Map(), byOpDay: new Map(), flagByRand: new Map(),
+  settings: { ...defaultSettings(), ...store.get('praguri', {}) },
+  filter: 'toate', mode: 'scor', sort: { key: 'score', dir: -1 }, shown: 100, groupShown: {},
+  selected: null, thrOpen: false, daysOpen: false,
+  status: { ...STATUS_RO }, cmp: null,
+};
+let seq = 0;
+const hasAccess = () => S.demo || !!api.getKey();
+
+function route() {
+  const h = location.hash.slice(1) || '/';
+  const [path] = h.split('?');
+  const parts = path.split('/').filter(Boolean);
+  let id = null;
+  try { id = parts[1] ? decodeURIComponent(parts[1]) : null; } catch { id = null; }
+  return { name: parts[0] || 'intro', id };
+}
+
+// ---------- data ----------
+async function loadAvailable() {
+  if (S.available.length) return;
+  if (S.demo) S.available = [...DEMO_DAYS];
+  else {
+    const m = await api.meta();
+    S.available = [...(m.avize?.zile || [])].sort();
+    api.nomenclatoare().then((n) => {
+      for (const s of n.status || []) S.status[s.cod] = s.eticheta;
+    }).catch(() => {});
+  }
+  S.days = S.days.filter((d) => S.available.includes(d));
+  if (!S.days.length && S.available.length) S.days = [S.available[0]];
+  store.set('zile', S.days);
+}
+
+// Parsed days are cached; the raw export JSON is not kept.
+const parsedDays = new Map();
+function getDay(zi) {
+  const k = (S.demo ? 'demo|' : 'api|') + zi;
+  if (!parsedDays.has(k)) {
+    const p = (S.demo ? nextFrame().then(() => makeDemoDay(zi)) : api.exportDay(zi)).then(D.fromExport);
+    p.catch(() => parsedDays.delete(k));
+    parsedDays.set(k, p);
+  }
+  return parsedDays.get(k);
+}
+
+async function ensureData(token) {
+  const days = [...S.days];
+  const key = days.join(',') + (S.demo ? '|demo' : '');
+  if (S.loadedKey === key && S.avize) return true;
+  const n = days.length;
+  let done = 0;
+  showLoading(fill(C.states.loading.day, { zi: dayLabel(days[0]), i: 1, n }), 0);
+  const parts = new Array(n);
+  let next = 0;
+  const worker = async () => {
+    while (next < n && token === seq) {
+      const i = next++;
+      parts[i] = await getDay(days[i]);
+      done++;
+      if (token === seq) showLoading(fill(C.states.loading.day, { zi: dayLabel(days[Math.min(done, n - 1)]), i: Math.min(done + 1, n), n }), done / (n + 1));
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, n) }, worker));
+  const avize = parts.flat();
+  if (token !== seq) return false;
+  showLoading(fill(pickT(avize.length, C.states.loading.analysing, C.states.loading.analysing, C.states.loading.analysingDe), { n: num(avize.length) }), n / (n + 1));
+  await nextFrame();
+  S.avize = avize;
+  S.stats = D.computeStats(avize);
+  S.byVehDay = new Map();
+  S.byOpDay = new Map();
+  for (const a of avize) {
+    if (a.veh) push(S.byVehDay, `${a.veh}|${a.zi}`, a);
+    if (a.op) push(S.byOpDay, `${a.op}|${a.zi}`, a);
+  }
+  S.loadedKey = key;
+  analyze();
+  return true;
+}
+
+function analyze() {
+  S.result = D.detect(S.avize, S.settings, S.stats);
+  S.flagByRand = new Map(S.result.flags.map((f) => [f.aviz.rand, f]));
+  if (S.selected != null && !S.flagByRand.has(S.selected)) S.selected = null;
+}
+function push(map, k, v) { const l = map.get(k); l ? l.push(v) : map.set(k, [v]); }
+
+const nightHours = () => S.result?.thresholds?.noapte?.hours ?? S.stats?.nightHours ?? [];
+
+// ---------- shell ----------
+function renderShell(r) {
+  const items = [['intro', '#/', C.nav.introducere], ['ansamblu', '#/ansamblu', C.nav.ansamblu], ['semnalate', '#/semnalate', C.nav.semnalate], ['comparatie', '#/comparatie', C.nav.comparatie]];
+  const current = r.name === 'vehicul' || r.name === 'operator' ? 'semnalate' : r.name;
+  $('#nav').innerHTML = items.map(([k, href, label]) => `<a href="${href}" ${k === current ? 'aria-current="page"' : ''}>${esc(label)}</a>`).join('');
+  $('#nav').setAttribute('aria-label', C.nav.label);
+
+  const tools = [];
+  if (hasAccess() && r.name !== 'intro' && S.available.length) {
+    const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
+    tools.push(`<div class="days"><button class="btn btn-ghost" id="days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
+  }
+  if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-light" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
+  $('#tools').innerHTML = tools.join('');
+
+  $('#demo-bar').innerHTML = S.demo ? `<div class="demo-bar" role="status"><span>${esc(C.demoBanner.text)}</span><button type="button" id="demo-off">${esc(C.demoBanner.action)}</button></div>` : '';
+  $('#footer').innerHTML = `<span>${esc(C.footer.team)}</span><span>${esc(C.footer.source)}</span>${api.getKey() ? `<button type="button" class="linkish" id="forget-key">${esc(C.key.forget)}</button>` : ''}`;
+}
+
+function daysPopHTML() {
+  return `<div class="days-pop" id="days-pop" role="dialog" aria-label="${esc(C.days.label)}">
+    <h2>${esc(C.days.hint)}</h2><p>${esc(C.days.note)}</p>
+    <form id="days-form"><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayShort.format(asDate(d)))}</label>`).join('')}</div>
+    <div class="days-foot"><button type="button" class="linkish" id="days-all">${esc(C.days.selectAll)}</button><button class="btn btn-dark" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
+}
+
+const main = () => $('#main');
+function showLoading(text, p) {
+  const pct = Math.round((p || 0) * 100);
+  let box = $('#loading');
+  if (!box) {
+    main().innerHTML = `<section class="state" id="loading" aria-busy="true"><h2>${esc(C.states.loading.generic)}</h2><p role="status" id="loading-text"></p><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(C.states.loading.generic)}"><i></i></div><p class="hint">${esc(C.states.loading.slow)}</p></section>`;
+    box = $('#loading');
+  }
+  $('#loading-text').textContent = text;
+  box.querySelector('.progress').setAttribute('aria-valuenow', pct);
+  box.querySelector('.progress i').style.width = pct + '%';
+}
+function showError(e) {
+  const kind = e?.kind && C.states.errors[e.kind] ? e.kind : 'necunoscut';
+  const t = C.states.errors[kind];
+  main().innerHTML = `<section class="state error" role="alert"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p><div class="acts"><button class="btn btn-dark" data-act="err-${kind}">${esc(t.button)}</button></div></section>`;
+  if (!e?.kind) console.error(e);
+}
+function showEmpty(t, act) {
+  main().innerHTML = `<section class="state"><h2>${esc(t.title)}</h2><p>${esc(t.body)}</p>${t.button ? `<div class="acts"><button class="btn btn-dark" data-act="${act}">${esc(t.button)}</button></div>` : ''}</section>`;
+}
+
+// ---------- render ----------
+async function render() {
+  const token = ++seq;
+  const r = route();
+  document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: C.nav[r.name] || C.app.name });
+  if (r.name !== 'semnalate') S.thrOpen = false;
+  renderShell(r);
+  if (r.name === 'intro') return renderIntro();
+  if (!hasAccess()) return renderKey();
+  try {
+    await loadAvailable();
+    if (token !== seq) return;
+    renderShell(r);
+    if (!S.days.length) return showEmpty(C.states.empty.noDay, 'open-days');
+    if (r.name === 'comparatie') return await renderCompare(token);
+    if (!(await ensureData(token)) || token !== seq) return;
+    if (!S.avize.length) return showEmpty({ ...C.states.empty.noAvize, title: fill(C.states.empty.noAvize.title, { zi: daysText(S.days) }) }, 'open-days');
+    if (r.name === 'ansamblu') return renderOverview();
+    if (r.name === 'vehicul' || r.name === 'operator') { if (!r.id) { location.hash = '#/semnalate'; return; } return await renderEntity(r, token); }
+    return renderFlagged();
+  } catch (e) {
+    if (token !== seq) return;
+    if (e?.kind === 'cheie') { api.clearKey(); S.available = []; return renderKey(C.states.errors.cheie.body); }
+    showError(e);
+  }
+}
+
+// ---------- intro ----------
+function renderIntro() {
+  const I = C.intro;
+  const typeIcon = (k) => {
+    const draws = {
+      volum: '<rect x="3" y="12" width="16" height="7" fill="#1e2328"/><rect x="3" y="5" width="16" height="6" fill="#d7262e"/>',
+      codRepetat: '<rect x="2" y="4" width="12" height="9" fill="none" stroke="#1e2328" stroke-width="2"/><rect x="8" y="9" width="12" height="9" fill="#fff" stroke="#d7262e" stroke-width="2"/>',
+      vehiculRapid: '<line x1="3" y1="18" x2="19" y2="18" stroke="#9aa6af"/><line x1="8" y1="4" x2="8" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="4" x2="11" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="14" y1="4" x2="14" y2="17" stroke="#d7262e" stroke-width="2"/>',
+      noapte: '<rect x="2" y="3" width="18" height="15" fill="#dde3e6"/><line x1="7" y1="6" x2="7" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="6" x2="11" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="15" y1="6" x2="15" y2="15" stroke="#d7262e" stroke-width="2"/>',
+    };
+    return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${draws[k] || ''}</svg>`;
+  };
+  // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
+  const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
+  const example = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134);
+  main().innerHTML = `<article class="intro">
+    <header class="intro-hero">
+      <div>
+        <h1>${esc(I.hero.headline)}</h1>
+        <p>${esc(I.hero.subhead)}</p>
+        <div class="acts"><a class="btn btn-dark" href="#/semnalate">${esc(I.hero.ctaPrimary)}</a><a class="btn btn-line" href="#/ansamblu">${esc(I.hero.ctaSecondary)}</a></div>
+        <p class="hint" style="margin-top:16px">${esc(I.hero.facts)}</p>
+      </div>
+      <figure class="demo-card" aria-label="Exemplu de aviz semnalat">
+        <span class="tag">Exemplu ilustrativ</span>
+        <div class="demo-row"><span class="score l3">94</span><span class="code">AV-0000000</span><p>${esc(fill(C.motive.vehiculRapid, { n: 10, minute: 9 }))}</p></div>
+        <div class="dayline"><div class="dayline-head"><b>${esc(C.flagged.detail.timeline)}</b><span>VEH-000000</span></div>${example}
+        <div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)}</span><span><i></i>${esc(C.flagged.detail.timelineNormal)}</span><span><i class="n"></i>noapte</span></div></div>
+      </figure>
+    </header>
+    <section><h2>${esc(I.problema.title)}</h2><div class="body">${I.problema.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div></section>
+    <section><h2>${esc(I.verificari.title)}</h2><div class="body"><p>${esc(I.verificari.intro)}</p>
+      <ul class="types">${I.verificari.items.map((it) => `<li>${typeIcon(it.tip)}<div><strong>${esc(it.title)}</strong>${esc(it.text)}</div></li>`).join('')}</ul>
+      <p style="margin-top:16px">${I.verificari.pragHtml}</p></div></section>
+    <section><h2>${esc(I.citire.title)}</h2><div class="body"><p>${esc(I.citire.intro)}</p><ul class="types plain">${I.citire.items.map((it) => `<li><div><strong>${esc(it.title)}</strong>${esc(it.text)}</div></li>`).join('')}</ul></div></section>
+    <section><h2>${esc(I.sursa.title)}</h2><div class="body">${I.sursa.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}
+      <p><a href="${I.sursa.glossaryUrl}" target="_blank" rel="noopener">${esc(I.sursa.glossaryLink)}</a> · <a href="${I.sursa.apiUrl.replace('/api/v1', '/api-docs')}" target="_blank" rel="noopener">${esc(I.sursa.apiLink)}</a></p></div></section>
+    <section><h2>${esc(I.limite.title)}</h2><div class="body"><p class="note">${esc(I.limite.text)}</p></div></section>
+    <section><h2>${esc(I.final.title)}</h2><div class="body"><a class="btn btn-dark" href="#/semnalate">${esc(I.final.cta)}</a></div></section>
+  </article>`;
+}
+
+// ---------- key ----------
+function renderKey(error = '') {
+  main().innerHTML = `<section class="state key"><h1>${esc(C.key.title)}</h1><p>${esc(C.key.why)} ${esc(C.key.privacy)}</p>
+    <form id="key-form" novalidate><label for="key-in">${esc(C.key.label)}</label>
+    <input id="key-in" name="cheie" type="password" autocomplete="off" spellcheck="false" placeholder="${esc(C.key.placeholder)}" ${error ? 'aria-invalid="true" aria-describedby="key-err"' : ''}>
+    <p class="field-error" id="key-err" role="alert" ${error ? '' : 'hidden'}>${esc(error)}</p>
+    <div class="row"><button class="btn btn-dark" type="submit">${esc(C.key.submit)}</button><button class="linkish" type="button" data-act="demo-on">${esc(C.key.demoLink)}</button></div>
+    <p class="hint">${esc(C.key.demoNote)}</p></form></section>`;
+  if (error) $('#key-in').focus();
+}
+
+// ---------- flagged list ----------
+function visibleFlags() {
+  const R = S.result;
+  let list = S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []);
+  const { key, dir } = S.sort;
+  if (key !== 'score') {
+    const val = { aviz: (f) => f.aviz.id, veh: (f) => f.aviz.veh || '', op: (f) => f.aviz.op || '', time: (f) => f.aviz.min, vol: (f) => f.aviz.vol }[key];
+    list = [...list].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * dir);
+  } else if (dir === 1) list = [...list].reverse();
+  return list;
+}
+
+// Rands in the order they are shown, for the current mode and filter.
+function displayRands() {
+  if (S.mode !== 'tipuri') return visibleFlags().slice(0, S.shown).map((f) => f.aviz.rand);
+  const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
+  return keys.flatMap((k) => (S.result.byType[k] || []).slice(0, S.groupShown[k] || 20).map((f) => f.aviz.rand));
+}
+
+function stripFor(f) {
+  const a = f.aviz;
+  if (!a.veh) return `<span class="hint">fără vehicul</span>`;
+  const day = S.byVehDay.get(`${a.veh}|${a.zi}`) || [a];
+  const normal = [], flagged = [];
+  for (const x of day) (S.flagByRand.has(x.rand) ? flagged : normal).push(tod(x));
+  return V.strip(normal, flagged, nightHours());
+}
+
+function rowHTML(f) {
+  const a = f.aviz;
+  const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
+  const sel = S.selected === a.rand;
+  return `<tr data-rand="${a.rand}" class="${sel ? 'is-sel' : ''}">
+    <td class="c-score"><span class="score l${f.level}">${f.score}<span class="sr-only"> din 100</span></span></td>
+    <td class="c-code code"><button type="button" class="row-btn" data-pick="${a.rand}" ${sel ? 'aria-current="true"' : ''}>${esc(a.id)}</button></td>
+    <td class="why">${esc(top?.title)}${f.findings.length > 1 ? ` <span class="hint">· ${esc(f.findings.length === 2 ? C.motive.multipleOne : fill(C.motive.multiple, { n: f.findings.length - 1 }))}</span>` : ''}</td>
+    <td class="c-strip">${stripFor(f)}</td>
+    <td>${esc(a.veh || '—')}</td>
+    <td class="col-op">${esc(a.op || '—')}</td>
+    <td class="c-time n">${S.days.length > 1 ? `<span class="hint">${esc(dayShort.format(asDate(a.zi)))}</span> ` : ''}${timeOf(a)}</td>
+    <td class="n">${num(a.vol, 1)}</td>
+    <td class="col-mij">${esc(mijlocLabel(a.mijloc))}</td></tr>`;
+}
+
+function headHTML() {
+  const col = C.flagged.columns;
+  const th = (key, label, cls = '') => {
+    if (!key || S.mode === 'tipuri') return `<th class="${cls}">${esc(label)}</th>`;
+    const on = S.sort.key === key;
+    const aria = on ? `aria-sort="${S.sort.dir === -1 ? 'descending' : 'ascending'}"` : '';
+    return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<span class="arrow" aria-hidden="true">${S.sort.dir === -1 ? '▼' : '▲'}</span>` : ''}</button></th>`;
+  };
+  return `<thead><tr>${th('score', col.scor)}${th('aviz', col.aviz)}${th('', col.motiv)}${th('', col.ziuaVehiculului + ' (0–24 h)')}${th('veh', col.vehicul)}${th('op', col.operator, 'col-op')}${th('time', col.ora, 'n')}${th('vol', col.volum, 'n')}${th('', col.mijloc, 'col-mij')}</tr></thead>`;
+}
+
+function bodyHTML() {
+  const empty = `<tr class="empty-row"><td colspan="9"><strong>${esc(C.states.empty.noFlags.title)}</strong><br>${esc(C.states.empty.noFlags.body)}<br><button class="btn btn-line" style="margin-top:12px" data-act="reset-thr">${esc(C.states.empty.noFlags.button)}</button></td></tr>`;
+  if (S.mode === 'tipuri') {
+    const keys = S.filter === 'toate' ? typeKeys() : [S.filter];
+    const html = keys.map((k) => {
+      const list = S.result.byType[k] || [];
+      if (!list.length) return '';
+      const limit = S.groupShown[k] || 20;
+      const more = list.length > limit ? `<tr class="group-row"><td colspan="9"><button class="btn btn-line" data-more-group="${k}">${esc(fill(C.flagged.showMore, { n: Math.min(50, list.length - limit) }))}</button></td></tr>` : '';
+      return `<tr class="group-row"><td colspan="9"><strong>${esc(C.tipuri[TYPE_COPY[k]]?.long || typeLabel(k))}</strong><span>${num(list.length)}</span></td></tr>${list.slice(0, limit).map(rowHTML).join('')}${more}`;
+    }).join('');
+    return html || empty;
+  }
+  const list = visibleFlags();
+  return list.length ? list.slice(0, S.shown).map(rowHTML).join('') : empty;
+}
+
+function thrHTML() {
+  const R = S.result;
+  const item = ([k, d]) => {
+    const v = S.settings[k];
+    if (typeof d.value === 'boolean') {
+      return `<div class="thr-item"><label class="check"><input type="checkbox" id="thr-${k}" data-thr="${k}" ${v ? 'checked' : ''}> ${esc(d.label)}</label>${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
+    }
+    return `<div class="thr-item"><label for="thr-${k}">${esc(d.label)} <output id="out-${k}">${esc(num(v, decimals(d.step)))}</output></label>
+      <input type="range" id="thr-${k}" data-thr="${k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}">${d.help ? `<p>${esc(d.help)}</p>` : ''}</div>`;
+  };
+  const groups = new Map();
+  for (const e of Object.entries(D.DEFAULTS)) push(groups, e[1].detector || 'altele', e);
+  const items = [...groups].map(([det, list]) => `<fieldset class="thr-group"><legend>${esc(D.TYPES[det]?.label || typeLabel(det))}</legend>${list.map(item).join('')}</fieldset>`).join('');
+  const vol = R.thresholds?.volum || {};
+  const derived = Object.entries(vol).map(([m, t]) => `<li>${esc(t.sursa || `${mijlocLabel(m)}: ${num(t.prag ?? t.value, 1)} m³`)}</li>`).join('');
+  return `<section class="thr" id="thr" aria-label="${esc(C.thresholds.title)}"><div class="thr-head"><h2>${esc(C.thresholds.title)}</h2><p>${esc(C.thresholds.intro)}</p><button class="btn btn-line" data-act="reset-thr">${esc(C.thresholds.reset)}</button></div>
+    <p class="hint">${esc(C.thresholds.origin)}</p><div class="thr-grid">${items}</div>
+    <ul class="hint" id="thr-derived" style="margin:14px 0 0;padding-left:18px">${derived}</ul></section>`;
+}
+
+function renderFlagged() {
+  const R = S.result;
+  const n = R.flags.length;
+  const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
+  const chips = [['toate', C.flagged.filterAll, n], ...typeKeys().map((k) => [k, typeLabel(k), (R.byType[k] || []).length])]
+    .map(([k, label, c]) => `<button type="button" class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${esc(label)}<b>${num(c)}</b></button>`).join('');
+  const shownR = displayRands();
+  if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
+  main().innerHTML = `<div class="page-head"><h1>${esc(header)}</h1><p>${esc(fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}
+      <div class="seg" role="group" aria-label="${esc(C.flagged.sortLabel)}"><button type="button" data-mode="scor" aria-pressed="${S.mode === 'scor'}">${esc(C.flagged.sortScore)}</button><button type="button" data-mode="tipuri" aria-pressed="${S.mode === 'tipuri'}">${esc(C.flagged.sortType)}</button></div></div>
+    <div class="work"><div class="table-wrap"><table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>
+      <div class="more" ${S.mode === 'scor' && visibleFlags().length > S.shown ? '' : 'hidden'}><button class="btn btn-line" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
+      <aside class="pane${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
+    <p class="sr-only" id="announce" aria-live="polite"></p>
+    <p class="hint" style="margin-top:12px">${esc(C.flagged.note)}</p>`;
+}
+
+function zoomFor(f, dayList) {
+  const groups = new Set(f.findings.map((x) => x.groupId).filter(Boolean));
+  const mates = dayList.filter((x) => S.flagByRand.get(x.rand)?.findings.some((y) => groups.has(y.groupId))).map(tod);
+  return zoomOver(mates);
+}
+// Minute zoom over a cluster of times, if they fit inside four hours.
+function zoomOver(mins) {
+  if (mins.length < 2) return null;
+  const lo = Math.min(...mins), hi = Math.max(...mins), span = hi - lo;
+  if (span > 240) return null;
+  const pad = Math.max(2, span * 0.15);
+  return { from: Math.max(0, lo - pad), to: Math.min(1440, hi + pad) };
+}
+
+function paneHTML() {
+  const f = S.flagByRand.get(S.selected);
+  const P = C.flagged.detail;
+  if (!f) return `<p class="hint">${esc(P.empty)}</p>`;
+  const a = f.aviz;
+  const top = f.findings.find((x) => x.type === f.primary) || f.findings[0];
+  const ownerKey = a.veh ? `${a.veh}|${a.zi}` : a.op ? `${a.op}|${a.zi}` : null;
+  const dayList = (a.veh ? S.byVehDay.get(ownerKey) : S.byOpDay.get(ownerKey)) || [a];
+  const normal = [], flagged = [];
+  for (const x of dayList) (S.flagByRand.has(x.rand) ? flagged : normal).push(tod(x));
+  const zoom = zoomFor(f, dayList);
+  const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
+  const fields = P.fields;
+  return `<button class="btn btn-line pane-back" data-act="close-pane">← ${esc(P.close)}</button>
+    <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b style="color:var(--ink)">${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
+    <h2>${esc(top?.title)}</h2>
+    <div class="dayline"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
+      ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), 360, a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
+      <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
+    <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
+    <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint" style="margin:8px 0 0">${esc(f.scoreText)}</p></div>
+    <div><h3>Avizul</h3><dl class="ev">
+      <dt>${esc(fields.zi)}</dt><dd>${esc(dayLabel(a.zi))}</dd><dt>${esc(fields.ora)}</dt><dd>${esc(a.ts?.slice(11) || timeOf(a))}</dd>
+      <dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}${a.tipOp ? ` (${esc(a.tipOp)})` : ''}</dd>
+      <dt>${esc(fields.provenienta)}</dt><dd>${esc(a.prov || '—')}${a.tipProv ? ` · ${esc(a.tipProv)}` : ''}</dd><dt>${esc(fields.mijloc)}</dt><dd>${esc(mijlocLabel(a.mijloc))}</dd>
+      <dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd><dt>${esc(fields.status)}</dt><dd>${esc(statusLabel(a.status))}</dd></dl></div>
+    <div class="acts">${a.veh ? `<a class="btn btn-dark" href="#/vehicul/${encodeURIComponent(a.veh)}">${esc(P.vehicleHistory)} ${esc(a.veh)}</a>` : ''}${a.op ? `<a class="btn btn-line" href="#/operator/${encodeURIComponent(a.op)}">${esc(P.operatorHistory)} ${esc(a.op)}</a>` : ''}</div>
+    <p class="hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
+}
+
+function select(rand, { open = false, scroll = false, focus = false } = {}) {
+  S.selected = rand;
+  for (const tr of document.querySelectorAll('#rows tr[data-rand]')) {
+    const on = Number(tr.dataset.rand) === rand;
+    tr.classList.toggle('is-sel', on);
+    const b = tr.querySelector('.row-btn');
+    on ? b?.setAttribute('aria-current', 'true') : b?.removeAttribute('aria-current');
+  }
+  const pane = $('#pane');
+  if (!pane) return;
+  if (S.thrOpen) { S.thrOpen = false; renderShell(route()); pane.classList.remove('as-thr'); pane.setAttribute('aria-label', C.flagged.detail.evidence); }
+  pane.innerHTML = paneHTML();
+  pane.scrollTop = 0;
+  const f = S.flagByRand.get(rand);
+  if (f && $('#announce')) $('#announce').textContent = `${f.aviz.id}, scor ${f.score}: ${(f.findings.find((x) => x.type === f.primary) || f.findings[0])?.title || ''}`;
+  if (open && matchMedia('(max-width: 1180px)').matches) {
+    pane.classList.add('open');
+    $('.table-wrap')?.setAttribute('inert', '');
+    pane.querySelector('.pane-back')?.focus();
+  }
+  const row = document.querySelector(`#rows tr[data-rand="${rand}"]`);
+  if (scroll) row?.scrollIntoView({ block: 'nearest' });
+  if (focus) row?.querySelector('.row-btn')?.focus();
+}
+function closePane() {
+  const pane = $('#pane');
+  if (!pane?.classList.contains('open')) return;
+  pane.classList.remove('open');
+  $('.table-wrap')?.removeAttribute('inert');
+  document.querySelector(`#rows tr[data-rand="${S.selected}"] .row-btn`)?.focus();
+}
+
+function setThreshold(k, v) {
+  S.settings[k] = v;
+  store.set('praguri', S.settings);
+  const out = $(`#out-${k}`);
+  if (out) out.textContent = num(v, decimals(D.DEFAULTS[k].step ?? 1));
+}
+// Recompute on release (change), keeping the open panel node so focus and scroll stay put.
+function applyThresholds() {
+  if (!S.avize || route().name !== 'semnalate') return;
+  const y = scrollY, panel = $('#thr'), paneScroll = $('#pane')?.scrollTop ?? 0, active = document.activeElement;
+  analyze();
+  renderFlagged();
+  const fresh = $('#thr');
+  if (panel && fresh) {
+    panel.querySelector('#thr-derived').innerHTML = fresh.querySelector('#thr-derived').innerHTML;
+    fresh.replaceWith(panel);
+  }
+  if ($('#pane')) $('#pane').scrollTop = paneScroll;
+  scrollTo(0, y);
+  if (active && panel?.contains(active)) active.focus({ preventScroll: true });
+}
+
+// ---------- overview ----------
+function renderOverview() {
+  const A = S.avize, O = C.overview;
+  const vol = A.reduce((s, a) => s + (a.vol || 0), 0);
+  const veh = new Set(A.map((a) => a.veh).filter(Boolean)).size;
+  const ops = new Set(A.map((a) => a.op).filter(Boolean)).size;
+  const hours = new Array(24).fill(0), fh = new Array(24).fill(0);
+  const byM = new Map(), byS = new Map(), byD = new Map();
+  for (const a of A) {
+    hours[a.ora]++;
+    if (S.flagByRand.has(a.rand)) fh[a.ora]++;
+    const m = byM.get(a.mijloc) || { n: 0, v: 0 }; m.n++; m.v += a.vol || 0; byM.set(a.mijloc, m);
+    byS.set(a.status, (byS.get(a.status) || 0) + 1);
+    const d = byD.get(a.zi) || { n: 0, v: 0 }; d.n++; d.v += a.vol || 0; byD.set(a.zi, d);
+  }
+  const f = S.result.flags.length;
+  const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(mijlocLabel(m)), value: x.v, text: `${num(x.v)} m³ · ${num(x.n)}` }));
+  const sRows = [...byS].sort((x, y) => y[1] - x[1]).map(([s, n]) => ({ label: esc(statusLabel(s)), value: n, text: num(n) }));
+  const dRows = [...byD].sort().map(([d, x]) => ({ label: esc(dayShort.format(asDate(d))), value: x.v, text: `${num(x.v)} m³` }));
+  const tRows = typeKeys().map((k) => ({ label: `<a href="#/semnalate" data-filter-link="${k}">${esc(typeLabel(k))}</a>`, value: (S.result.byType[k] || []).length, text: num((S.result.byType[k] || []).length) }));
+  main().innerHTML = `<div class="page-head"><h1>${esc(O.title)}</h1><p>${esc(O.intro)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    <p class="lead">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
+    <div class="charts">
+      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), 1280)}</section>
+      <section class="panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
+      <section class="panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows)}<p style="margin-top:14px"><a class="btn btn-dark" href="#/semnalate">${esc(O.cta)}</a></p></section>
+      ${dRows.length > 1 ? `<section class="panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
+      <section class="panel ${dRows.length > 1 ? '' : 'wide'}"><h2>${esc(O.byStatus.title)}</h2><p>${esc(O.byStatus.hint)}</p>${V.hbars(sRows)}</section>
+    </div>`;
+}
+
+// ---------- compare ----------
+async function dayResult(zi) {
+  const avize = await getDay(zi);
+  const res = D.detect(avize, S.settings, D.computeStats(avize));
+  const hours = new Array(24).fill(0);
+  const fh = new Array(24).fill(0);
+  for (const a of avize) hours[a.ora]++;
+  for (const f of res.flags) fh[f.aviz.ora]++;
+  return { zi, avize, res, hours, fh, vol: avize.reduce((s, a) => s + (a.vol || 0), 0) };
+}
+
+async function renderCompare(token) {
+  const L = C.compare.labels;
+  if (!S.cmp) S.cmp = { a: S.available[0], b: S.available[Math.min(1, S.available.length - 1)], data: null };
+  const opts = (sel) => S.available.map((d) => `<option value="${esc(d)}" ${d === sel ? 'selected' : ''}>${esc(dayLabel(d))}</option>`).join('');
+  const head = `<div class="page-head"><h1>${esc(C.compare.title)}</h1><p>${esc(C.compare.explanation)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    <form class="cmp-pick" id="cmp-form"><label>${esc(C.compare.dayA)}<select name="a">${opts(S.cmp.a)}</select></label><label>${esc(C.compare.dayB)}<select name="b">${opts(S.cmp.b)}</select></label><button class="btn btn-dark" type="submit">${esc(C.compare.button)}</button></form>`;
+  if (S.cmp.a === S.cmp.b) { main().innerHTML = head + `<p class="field-error" role="alert">${esc(C.compare.sameDay)}</p>`; return; }
+  const key = `${S.cmp.a}|${S.cmp.b}|${S.demo}|${JSON.stringify(S.settings)}`;
+  if (S.cmp.key !== key) {
+    main().innerHTML = head + `<section class="state" aria-busy="true"><p role="status">${esc(C.states.loading.generic)}</p><div class="progress"><i style="width:40%"></i></div></section>`;
+    const [a, b] = await Promise.all([dayResult(S.cmp.a), dayResult(S.cmp.b)]);
+    if (token !== seq) return;
+    S.cmp.data = { a, b };
+    S.cmp.key = key;
+  }
+  const { a, b } = S.cmp.data;
+  const rate = (x) => (x.res.flags.length / Math.max(1, x.avize.length)) * 1000;
+  const row = (label, va, vb, d = 0, flag = true) => {
+    const diff = vb - va;
+    return `<tr><td>${esc(label)}</td><td>${num(va, d)}</td><td>${num(vb, d)}</td><td class="${flag && diff > 0 ? 'delta-up' : ''}">${diff > 0 ? '+' : ''}${num(diff, d)}</td></tr>`;
+  };
+  main().innerHTML = head + `<div class="charts">
+    <section class="panel"><h2>${esc(C.entity.summary)}</h2><table class="cmp"><thead><tr><th></th><th>${esc(dayShort.format(asDate(a.zi)))}</th><th>${esc(dayShort.format(asDate(b.zi)))}</th><th>${esc(L.diferenta)}</th></tr></thead><tbody>
+      ${row(L.avize, a.avize.length, b.avize.length, 0, false)}${row(L.volum, a.vol, b.vol, 0, false)}${row(L.semnalate, a.res.flags.length, b.res.flags.length)}${row(L.rata, rate(a), rate(b), 1)}
+      ${typeKeys().map((k) => row(typeLabel(k), (a.res.byType[k] || []).length, (b.res.byType[k] || []).length)).join('')}</tbody></table></section>
+    <section class="panel"><h2>Avize semnalate pe ore</h2><p class="hint">Unde apar diferențele dintre zile: câte avize semnalate pe fiecare oră.</p><p><span style="color:var(--ink);font-weight:600">— ${esc(dayShort.format(asDate(a.zi)))}</span> · <span style="color:var(--mute);font-weight:600">- - ${esc(dayShort.format(asDate(b.zi)))}</span></p>${V.hourLines(a.fh, b.fh, a.res.thresholds?.noapte?.hours ?? nightHours())}</section></div>`;
+}
+
+// ---------- entity history ----------
+async function renderEntity(r, token) {
+  const isVeh = r.name === 'vehicul';
+  const id = r.id;
+  const E = C.entity;
+  showLoading(C.states.loading.history, 0.3);
+  let list;
+  if (S.demo) list = S.avize.filter((a) => (isVeh ? a.veh : a.op) === id);
+  else list = D.fromObjects(await (isVeh ? api.vehicleAvize(id) : api.operatorAvize(id)));
+  if (token !== seq) return;
+  if (!list.length) return showEmpty({ ...C.states.empty.noHistory }, 'back-list');
+  list.sort((x, y) => x.min - y.min);
+  const own = D.detect(list, S.settings, S.stats || D.computeStats(list));
+  const ownMap = new Map(own.flags.map((f) => [f.aviz.rand, f]));
+  const flagOf = (a) => S.flagByRand.get(a.rand) || ownMap.get(a.rand);
+  const isFlag = (a) => S.flagByRand.has(a.rand) || ownMap.has(a.rand);
+  const days = new Map();
+  for (const a of list) push(days, a.zi, a);
+  const flaggedN = list.filter(isFlag).length;
+  const vol = list.reduce((s, a) => s + (a.vol || 0), 0);
+  const others = new Set(list.map((a) => (isVeh ? a.op : a.veh)).filter(Boolean)).size;
+  const blocks = [...days].map(([zi, l]) => {
+    const fl = l.filter(isFlag);
+    const zoom = zoomOver(fl.map(tod));
+    const axis = V.dayAxis(l.filter((a) => !isFlag(a)).map(tod), fl.map(tod), nightHours(), zoom, null, 1200, isVeh ? 'Ziua vehiculului' : 'Ziua operatorului');
+    const rows = l.map((a) => {
+      const f = flagOf(a);
+      const t = f && (f.findings.find((x) => x.type === f.primary) || f.findings[0]);
+      return `<tr class="${f ? 'is-flag' : ''}"><td>${f ? `<span class="score l${f.level}">${f.score}</span>` : ''}</td><td class="code">${esc(a.id)}</td><td class="n">${timeOf(a)}</td><td>${esc((isVeh ? a.op : a.veh) || '—')}</td><td>${esc(a.prov || '—')}</td><td class="n">${num(a.vol, 1)}</td><td class="why">${esc(t?.title || '')}</td></tr>`;
+    }).join('');
+    return `<details class="dayblock" ${fl.length ? 'open' : ''}><summary><strong>${esc(dayLabel(zi))}</strong> <span>${count(l.length, 'aviz')}${fl.length ? ` · ${num(fl.length)} semnalate` : ''}</span></summary>
+      <div class="dayline" style="margin:8px 0">${axis}<div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)} (${fl.length})</span><span><i></i>${esc(C.flagged.detail.timelineNormal)} (${l.length - fl.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
+      <div class="table-wrap"><table class="list static"><thead><tr><th>${esc(C.flagged.columns.scor)}</th><th>${esc(C.flagged.columns.aviz)}</th><th class="n">${esc(C.flagged.columns.ora)}</th><th>${esc(isVeh ? C.flagged.columns.operator : C.flagged.columns.vehicul)}</th><th>${esc(C.flagged.detail.fields.provenienta)}</th><th class="n">${esc(C.flagged.columns.volum)}</th><th>${esc(C.flagged.columns.motiv)}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  }).join('');
+  const F = E.fields;
+  main().innerHTML = `<div class="page-head"><h1>${esc(fill(isVeh ? E.vehicleTitle : E.operatorTitle, { id }))}</h1><p>${esc(E.note)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    <dl class="entity-sum"><div><dt>${esc(F.avize)}</dt><dd>${num(list.length)}</dd></div><div><dt>${esc(F.semnalate)}</dt><dd>${num(flaggedN)}</dd></div><div><dt>${esc(F.zile)}</dt><dd>${num(days.size)}</dd></div><div><dt>${esc(F.volum)}</dt><dd>${num(vol, 1)}</dd></div><div><dt>${esc(isVeh ? F.operatori : F.vehicule)}</dt><dd>${num(others)}</dd></div></dl>
+    <section class="panel"><h2>${esc(E.timeline)}</h2>${blocks}</section>
+    <a class="btn btn-line back" href="#/semnalate">← ${esc(E.back)}</a>`;
+}
+
+// ---------- events ----------
+document.addEventListener('click', async (e) => {
+  if (S.daysOpen && !e.target.closest('.days')) { S.daysOpen = false; renderShell(route()); }
+  const t = e.target.closest('button, a, tr[data-rand]');
+  if (!t) return;
+  if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
+  if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
+  if (t.id === 'thr-btn') { S.thrOpen = !S.thrOpen; await render(); (S.thrOpen ? $('#thr input') : $('#thr-btn'))?.focus(); return; }
+  if (t.id === 'demo-off') { S.demo = false; store.set('demo', false); resetData(); location.hash = '#/semnalate'; render(); return; }
+  if (t.id === 'forget-key') { if (!confirm(C.key.forget + '?')) return; api.clearKey(); resetData(); render(); return; }
+  if (t.dataset.pick) { select(Number(t.dataset.pick), { open: true }); return; }
+  if (t.matches('tr[data-rand]')) { select(Number(t.dataset.rand), { open: true }); return; }
+  if (t.dataset.filter) { S.filter = t.dataset.filter; S.shown = 100; S.selected = null; renderFlagged(); return; }
+  if (t.dataset.filterLink) { S.filter = t.dataset.filterLink; S.selected = null; return; }
+  if (t.dataset.mode) { S.mode = t.dataset.mode; if (S.mode === 'tipuri') S.sort = { key: 'score', dir: -1 }; renderFlagged(); return; }
+  if (t.dataset.sort) {
+    const k = t.dataset.sort;
+    S.sort = S.sort.key === k ? { key: k, dir: -S.sort.dir } : { key: k, dir: k === 'score' || k === 'vol' ? -1 : 1 };
+    renderFlagged(); return;
+  }
+  if (t.dataset.moreGroup) { const k = t.dataset.moreGroup; S.groupShown[k] = (S.groupShown[k] || 20) + 50; const y = scrollY; renderFlagged(); scrollTo(0, y); return; }
+  const act = t.dataset.act;
+  if (!act) return;
+  if (act === 'more') { S.shown += 50; $('#rows').innerHTML = bodyHTML(); $('.more').hidden = visibleFlags().length <= S.shown; return; }
+  if (act === 'close-pane') { closePane(); return; }
+  if (act === 'reset-thr') { if (!confirm(C.thresholds.reset + '?')) return; S.settings = defaultSettings(); store.set('praguri', S.settings); S.filter = 'toate'; analyze(); renderFlagged(); return; }
+  if (act === 'demo-on') { S.demo = true; store.set('demo', true); resetData(); render(); return; }
+  if (act === 'open-days') { S.daysOpen = true; renderShell(route()); $('#days-pop input')?.focus(); return; }
+  if (act === 'back-list') { location.hash = '#/semnalate'; return; }
+  if (act === 'err-cheie') { api.clearKey(); resetData(); render(); return; }
+  if (act === 'err-necunoscut') { location.reload(); return; }
+  if (act.startsWith('err-')) { render(); }
+});
+
+document.addEventListener('submit', async (e) => {
+  const f = e.target;
+  e.preventDefault();
+  if (f.id === 'key-form') {
+    const v = $('#key-in').value.trim();
+    if (!v) return renderKey(C.key.errorMissing);
+    const btn = f.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = C.key.checking;
+    try { await api.checkKey(v); api.setKey(v); S.demo = false; store.set('demo', false); resetData(); render(); }
+    catch (err) { renderKey(err.kind === 'cheie' ? C.key.errorInvalid : C.states.errors[err.kind]?.body || C.states.errors.necunoscut.body); }
+  }
+  if (f.id === 'days-form') {
+    const chosen = [...f.querySelectorAll('input:checked')].map((i) => i.value).sort();
+    if (!chosen.length) { alertInline(f, C.days.noneError); return; }
+    S.days = chosen; store.set('zile', chosen); S.daysOpen = false; S.selected = null; S.shown = 100;
+    render();
+  }
+  if (f.id === 'cmp-form') {
+    S.cmp.a = f.a.value; S.cmp.b = f.b.value;
+    render();
+  }
+});
+function alertInline(form, msg) {
+  let p = form.querySelector('.field-error');
+  if (!p) { p = document.createElement('p'); p.className = 'field-error'; p.setAttribute('role', 'alert'); form.prepend(p); }
+  p.textContent = msg;
+}
+
+const thrValue = (el) => (el.type === 'checkbox' ? el.checked : Number(el.value));
+document.addEventListener('input', (e) => { const k = e.target.dataset?.thr; if (k) setThreshold(k, thrValue(e.target)); });
+document.addEventListener('change', (e) => { const k = e.target.dataset?.thr; if (k) { setThreshold(k, thrValue(e.target)); applyThresholds(); } });
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
+    closePane();
+    return;
+  }
+  if (route().name !== 'semnalate' || !S.result || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.closest('input, select, textarea') || (e.target !== document.body && !e.target.closest('.work'))) return;
+  const k = e.key.toLowerCase();
+  if (k !== 'j' && k !== 'k') return;
+  const rows = [...document.querySelectorAll('#rows tr[data-rand]')];
+  if (!rows.length) return;
+  const cur = e.target.closest?.('#rows tr[data-rand]') || $('#rows tr.is-sel');
+  const i = rows.indexOf(cur);
+  const n = k === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+  const row = rows[n];
+  select(Number(row.dataset.rand), { focus: e.target !== document.body });
+  row.scrollIntoView({ block: 'nearest' });
+  if (e.target !== document.body) row.querySelector('.row-btn')?.focus();
+  e.preventDefault();
+});
+
+function resetData() {
+  S.available = []; S.avize = null; S.loadedKey = ''; S.result = null; S.cmp = null; S.selected = null;
+  S.days = store.get('zile', []);
+}
+
+window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
+render();

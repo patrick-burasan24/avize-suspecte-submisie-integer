@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T09:25:09+00:00",
+  "title": "Design System: Avize suspecte",
+  "extensions": {
+    "colorMeta": {
+      "shell": {
+        "role": "neutral",
+        "displayName": "Graphite Shell",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "shell-raised": {
+        "role": "neutral",
+        "displayName": "Raised Shell",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "shell-line": {
+        "role": "neutral",
+        "displayName": "Shell Line",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "shell-mute": {
+        "role": "neutral",
+        "displayName": "Shell Mute",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Slate Mute",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "tonalRamp": [
+          "#14181c",
+          "#1e2328",
+          "#343b42",
+          "#4a535c",
+          "#7d8a94",
+          "#a3afb8",
+          "#c9d1d6",
+          "#eef1f3"
+        ]
+      },
+      "red": {
+        "role": "primary",
+        "displayName": "Tachograph Red",
+        "tonalRamp": [
+          "#4a0a0d",
+          "#7d0f14",
+          "#b3141c",
+          "#d7262e",
+          "#e9858a",
+          "#f4c7c9",
+          "#fcedee",
+          "#fff7f7"
+        ]
+      },
+      "red-ink": {
+        "role": "primary",
+        "displayName": "Red Ink",
+        "tonalRamp": [
+          "#4a0a0d",
+          "#7d0f14",
+          "#b3141c",
+          "#d7262e",
+          "#e9858a",
+          "#f4c7c9",
+          "#fcedee",
+          "#fff7f7"
+        ]
+      },
+      "red-mid": {
+        "role": "primary",
+        "displayName": "Severity Mid",
+        "tonalRamp": [
+          "#4a0a0d",
+          "#7d0f14",
+          "#b3141c",
+          "#d7262e",
+          "#e9858a",
+          "#f4c7c9",
+          "#fcedee",
+          "#fff7f7"
+        ]
+      },
+      "red-pale": {
+        "role": "primary",
+        "displayName": "Severity Low",
+        "tonalRamp": [
+          "#4a0a0d",
+          "#7d0f14",
+          "#b3141c",
+          "#d7262e",
+          "#e9858a",
+          "#f4c7c9",
+          "#fcedee",
+          "#fff7f7"
+        ]
+      },
+      "red-tint": {
+        "role": "primary",
+        "displayName": "Red Tint",
+        "tonalRamp": [
+          "#4a0a0d",
+          "#7d0f14",
+          "#b3141c",
+          "#d7262e",
+          "#e9858a",
+          "#f4c7c9",
+          "#fcedee",
+          "#fff7f7"
+        ]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "tonalRamp": [
+          "#0b2a55",
+          "#123f7d",
+          "#1a58ab",
+          "#1e6fd9",
+          "#5b95e4",
+          "#9bbdee",
+          "#d3e3f8",
+          "#eef4fc"
+        ]
+      },
+      "demo-bg": {
+        "role": "secondary",
+        "displayName": "Demo Notice",
+        "tonalRamp": [
+          "#2e2200",
+          "#5c4400",
+          "#8a6800",
+          "#b88c10",
+          "#d9b552",
+          "#ecd9a2",
+          "#fff4d6",
+          "#fffaeb"
+        ]
+      },
+      "demo-ink": {
+        "role": "secondary",
+        "displayName": "Demo Notice Ink",
+        "tonalRamp": [
+          "#2e2200",
+          "#5c4400",
+          "#8a6800",
+          "#b88c10",
+          "#d9b552",
+          "#ecd9a2",
+          "#fff4d6",
+          "#fffaeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Introducere hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles; 24px at 720px and below."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Detail-pane reason, state headings, intro section titles."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Panel and thresholds headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, tabular figures."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Table cells, chips, evidence lists."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Column headers, legends, sub-headings in slate mute."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popover",
+        "value": "0 12px 32px rgb(16 22 28 / .22)",
+        "purpose": "Day-picker popover only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Overlay sheet slide and progress bar."
+      },
+      {
+        "name": "state-fast",
+        "value": "150ms",
+        "purpose": "Color, background and border hover transitions."
+      },
+      {
+        "name": "sheet",
+        "value": "250ms",
+        "purpose": "Detail pane overlay sheet slide-up at 1180px and below."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transitions 0.01ms, animations off",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "focus": {
+      "value": "2px solid #1e6fd9, offset 2px",
+      "purpose": "All focus-visible states."
+    },
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1499px",
+        "purpose": "Hide Operator and transport-mode columns."
+      },
+      {
+        "name": "sheet",
+        "value": "1180px",
+        "purpose": "Detail pane becomes overlay sheet."
+      },
+      {
+        "name": "tablet",
+        "value": "980px",
+        "purpose": "Top bar wraps, single-column charts."
+      },
+      {
+        "name": "phone",
+        "value": "720px",
+        "purpose": "Rows become stacked cards, nav wraps."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Dark Button",
+      "kind": "button",
+      "refersTo": "button-dark",
+      "description": "Primary action.",
+      "html": "<button class=\"ds-btn ds-btn-dark\">Vezi avizele semnalate</button>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:6px;border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-btn-dark{background:var(--shell);color:#fff} .ds-btn-dark:hover{background:#2f363d}"
+    },
+    {
+      "name": "Line Button",
+      "kind": "button",
+      "refersTo": "button-line",
+      "description": "Secondary action.",
+      "html": "<button class=\"ds-btn ds-btn-line\">Istoric operator OP-00455</button>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:6px;border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-btn-line{background:var(--surface);border-color:var(--shell);color:var(--shell)} .ds-btn-line:hover{background:var(--ground)}"
+    },
+    {
+      "name": "Top-bar Buttons",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Light (Praguri) and ghost (day picker) buttons on the graphite bar.",
+      "html": "<div class=\"ds-bar\"><button class=\"ds-btn ds-btn-ghost\">6 mai 2026 ▾</button><button class=\"ds-btn ds-btn-light\">Pragurile</button></div>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border-radius:6px;border:1px solid transparent;font:600 14px/1.2 Archivo,system-ui,sans-serif;cursor:pointer;transition:background .15s,border-color .15s} .ds-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-btn:active{transform:translateY(1px)} .ds-bar{display:flex;gap:8px;padding:12px;background:var(--shell)} .ds-btn-light{background:var(--shell-ink);color:var(--shell)} .ds-btn-light:hover{background:#fff} .ds-btn-ghost{background:transparent;border-color:#4a535c;color:var(--shell-ink);font-weight:500} .ds-btn-ghost:hover{border-color:var(--shell-mute)}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Section links on the graphite bar.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Introducere</a><a href=\"#\">Ansamblu</a><a href=\"#\" aria-current=\"page\">Avize semnalate</a><a href=\"#\">Comparație</a></nav>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-nav{display:flex;gap:2px;padding:10px 12px;background:var(--shell)} .ds-nav a{padding:8px 12px;border-radius:6px;color:var(--shell-mute);text-decoration:none;font-size:14px;transition:background .15s,color .15s} .ds-nav a:hover{color:#fff;background:#2a3138} .ds-nav a[aria-current=page]{background:var(--shell-2);color:#fff} .ds-nav a:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-nav a:active{background:var(--shell-2)}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Type filters with counts; pressed is graphite.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Toate<b>158</b></button><button class=\"ds-chip\" aria-pressed=\"false\">Serie noaptea<b>69</b></button></div>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-chips{display:flex;gap:8px;padding:12px;background:var(--ground)} .ds-chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:32px;font:13px Archivo,system-ui,sans-serif;color:var(--ink);cursor:pointer} .ds-chip b{margin-left:6px} .ds-chip:hover{border-color:#8d9aa4} .ds-chip[aria-pressed=true]{background:var(--shell);border-color:var(--shell);color:#fff} .ds-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px} .ds-chip:active{background:var(--ground)}"
+    },
+    {
+      "name": "Score Badges",
+      "kind": "custom",
+      "refersTo": "score-high",
+      "description": "Three severity tiers with tabular digits.",
+      "html": "<div class=\"ds-scores\"><span class=\"ds-score l3\">95</span><span class=\"ds-score l2\">72</span><span class=\"ds-score l1\">48</span></div>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-scores{display:flex;gap:8px;padding:12px} .ds-score{display:inline-block;min-width:34px;text-align:center;font:700 13px/1.5 Archivo,system-ui,sans-serif;border-radius:4px;padding:2px 0} .l3{background:var(--red);color:#fff} .l2{background:var(--red-2);color:#2a0b0d} .l1{background:var(--red-3);color:#2a0b0d}"
+    },
+    {
+      "name": "Day Strip Row",
+      "kind": "custom",
+      "refersTo": "row-selected",
+      "description": "Signature: a table row with the vehicle's 24 h strip; selected row in red tint.",
+      "html": "<table class=\"ds-list\"><tr class=\"sel\"><td><span class=\"ds-score\">95</span></td><td class=\"code\">AV-3137773</td><td>Același vehicul pe 8 avize în 11 minute</td><td><svg width=\"180\" height=\"18\" viewBox=\"0 0 180 18\"><rect x=\"0\" y=\"0\" width=\"37.5\" height=\"18\" fill=\"#dde3e6\"/><rect x=\"157.5\" y=\"0\" width=\"22.5\" height=\"18\" fill=\"#dde3e6\"/><line x1=\"0\" x2=\"180\" y1=\"17.5\" y2=\"17.5\" stroke=\"#9aa6af\"/><line x1=\"74\" x2=\"74\" y1=\"2\" y2=\"16\" stroke=\"#1e2328\" stroke-width=\"1.4\"/><line x1=\"88\" x2=\"88\" y1=\"2\" y2=\"16\" stroke=\"#1e2328\" stroke-width=\"1.4\"/><line x1=\"118\" x2=\"118\" y1=\"2\" y2=\"16\" stroke=\"#d7262e\" stroke-width=\"1.8\"/><line x1=\"119.5\" x2=\"119.5\" y1=\"2\" y2=\"16\" stroke=\"#d7262e\" stroke-width=\"1.8\"/></svg></td><td>15:44</td></tr><tr><td><span class=\"ds-score\">90</span></td><td class=\"code\">AV-3125750</td><td>Același vehicul pe 9 avize în 11 minute</td><td></td><td>07:30</td></tr></table>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-list{border-collapse:collapse;background:var(--surface);border:1px solid var(--line);font-size:13px} .ds-list td{padding:9px 10px;border-bottom:1px solid var(--line-soft);white-space:nowrap} .ds-list tr{cursor:pointer;transition:background .12s} .ds-list tr:hover{background:#f4f6f7} .ds-list tr.sel{background:var(--red-tint)} .ds-list .code{font-weight:700} .ds-list tr.sel .code{color:var(--red-ink)} .ds-score{display:inline-block;min-width:34px;text-align:center;font-weight:700;border-radius:4px;padding:2px 0;background:var(--red);color:#fff}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White chart or content panel on the cool ground.",
+      "html": "<section class=\"ds-panel\"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p><div class=\"ds-hbar\"><span>Serie noaptea</span><span class=\"t\"><i style=\"width:70%\"></i></span><b>69</b></div></section>",
+      "css": ":host{--shell:#1e2328;--shell-2:#343b42;--shell-ink:#e4e8ea;--shell-mute:#a3afb8;--ground:#e4e8ea;--surface:#fff;--line:#c9d1d6;--line-soft:#e4e8ea;--ink:#1b2025;--mute:#56656f;--night:#dde3e6;--red:#d7262e;--red-ink:#b3141c;--red-2:#e9858a;--red-3:#f4c7c9;--red-tint:#fcedee;--focus:#1e6fd9;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)} .ds-panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;max-width:520px} .ds-panel h2{font-size:16px;margin:0 0 2px} .ds-panel p{margin:0 0 12px;font-size:13px;color:var(--mute)} .ds-hbar{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;font-size:13px} .ds-hbar .t{height:12px;background:var(--line-soft);border-radius:4px;overflow:hidden} .ds-hbar i{display:block;height:100%;background:var(--shell);border-radius:4px} .ds-hbar b{text-align:right;font-weight:600}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tachograph Trace",
+    "overview": "Every vehicle's day is read as the trace a tachograph leaves: a 24-hour band per table row, and in the detail pane the full day axis with a magnifier (\"lupă\") that opens the suspicious minutes at minute scale. The product is a dense working tool for an inspector at a laptop, not an admin dashboard: no big number cards, no colored status pills, one red that always means \"look here\".\n\nA graphite top bar sits over a cool blue-gray ground; work happens on white surfaces with hairline borders and small corners. Night hours are shaded on every time chart, so \"at night\" is visible before it is read. One interface face, Archivo, with tabular figures everywhere, so times, scores and volumes align in columns.",
+    "keyCharacteristics": [
+      "Graphite shell, cool ground, white work surfaces, hairline borders.",
+      "Red reserved for flagged notices and severity; everything else is graphite and slate.",
+      "Time drawn linearly (00–24) with shaded night and a minute-scale zoom.",
+      "One family (Archivo), tabular numerals, weight carries hierarchy.",
+      "Flat: depth comes from tone and borders, not shadows."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red marks a flagged notice or its severity and nothing else; if an element is red, an inspector should be able to ask \"which notice?\" and get an answer.",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Only Red Rule",
+        "body": "Every red signal also carries a number, a label or position (score digits, legend text, the separate flagged strip), so color is never the sole carrier.",
+        "section": "colors"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "Cards, panes and tables separate by a 1px hairline on tone, never by a drop shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep red (#d7262e, #b3141c and the severity tints) for flagged notices and severity only.",
+      "Do draw every time-of-day view on a linear 00–24 axis with night shaded in #dde3e6.",
+      "Do pair each red mark with a number, legend or label.",
+      "Do use Archivo with tabular figures for all numbers.",
+      "Do separate surfaces with 1px hairlines (#c9d1d6 / #e4e8ea) on the cool ground.",
+      "Do keep the flagged count in its own strip rather than stacked on totals."
+    ],
+    "donts": [
+      "Don't build admin-dashboard number cards or colored status pills.",
+      "Don't add decorative shadows; the popover shadow is the only one.",
+      "Don't use red for chrome, open states, or a second data series.",
+      "Don't introduce a second typeface or icon fonts.",
+      "Don't let the table scroll sideways; hide secondary columns instead."
+    ]
+  }
+}
