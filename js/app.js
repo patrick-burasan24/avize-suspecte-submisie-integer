@@ -234,6 +234,7 @@ function showEmpty(t, act, art = 'blank') {
 async function render() {
   const token = ++seq;
   const r = route();
+  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false); // a link inside the sheet leaves the page
   document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: r.name === 'metoda' ? 'Cum funcționează' : C.nav[r.name] || C.app.name });
   if (r.name !== 'semnalate') S.thrOpen = false;
   main().classList.toggle('is-intro', r.name === 'intro');
@@ -611,6 +612,7 @@ function filterBarHTML(chips) {
   </section>`;
 }
 function renderFlagged() {
+  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false); // the sheet is rebuilt closed
   const R = S.result;
   const n = R.flags.length;
   const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
@@ -624,6 +626,7 @@ function renderFlagged() {
     ${filterBarHTML(chips)}
     <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
       <div class="more" ${shownGroups().more ? '' : 'hidden'}><button class="btn btn-line btn-small" data-act="more">${esc(fill(C.flagged.showMore, { n: 50 }))}</button></div></div>
+      <button type="button" class="pane-scrim" data-act="close-pane" tabindex="-1" aria-hidden="true"></button>
       <aside class="pane panel${S.thrOpen ? ' as-thr' : ''}" id="pane" aria-label="${esc(S.thrOpen ? C.thresholds.title : C.flagged.detail.evidence)}">${S.thrOpen ? thrHTML() : paneHTML()}</aside></div>
     <p class="sr-only" id="announce" aria-live="polite"></p>
     <p class="hint foot-note">${esc(C.flagged.note)} Stările și notițele se păstrează doar în acest browser.</p>`;
@@ -646,7 +649,7 @@ function zoomOver(mins) {
 // Width of the day axis inside the detail pane (pane padding and frames taken off), so its labels keep their size.
 function paneAxisW() {
   const w = $('#pane')?.clientWidth || (innerWidth <= 1180 ? Math.min(640, innerWidth) : 420);
-  return Math.round(Math.max(260, Math.min(560, w - 76)));
+  return Math.round(Math.max(260, Math.min(720, w - 76)));
 }
 
 function paneHTML() {
@@ -665,11 +668,11 @@ function paneHTML() {
   const zoom = zoomFor(f, dayList);
   const owner = a.veh ? `${C.flagged.columns.vehicul} ${a.veh}` : `${C.flagged.columns.operator} ${a.op || '—'}`;
   const fields = P.fields;
-  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane">Înapoi</button><button class="btn btn-line btn-small" data-step="-1" ${pos <= 0 ? 'disabled' : ''}>Anterior</button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small" data-step="1" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}>Următor</button></div>
+  return `<div class="pane-nav"><button class="btn btn-line btn-small pane-back" data-act="close-pane" aria-label="Închide fișa avizului">Închide</button><button class="btn btn-line btn-small" data-step="-1" ${pos <= 0 ? 'disabled' : ''}>Anterior</button><span>${pos < 0 ? 'În afara filtrului' : `${pos + 1} / ${order.length}`}</span><button class="btn btn-line btn-small" data-step="1" ${pos < 0 || pos >= order.length - 1 ? 'disabled' : ''}>Următor</button></div>
     <div class="pane-top"><span class="score l${f.level}">${f.score}</span><span><b>${esc(a.id)}</b> · ${esc(P.scoreLabel.toLowerCase())} ${f.score} din 100</span></div>
     <h2>${esc(top?.title)}</h2><p class="hint">Scorul ordonează avizele după semnalele detectate; nu reprezintă o probabilitate și nu confirmă o neregulă.</p>
     <div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>
-    <section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status">Salvat doar în acest browser. Nu se sincronizează cu alți utilizatori.</p></section>
+    <section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status"></p></section>
     <div class="dayline anim"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
       ${interactiveDayAxis(dayList, a, zoom)}
       <div class="legend-row"><span><i class="lk-flag"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i class="lk-tick"></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="lk-night"></i>noapte</span>${zoom ? `<span><i class="lk-lupa"></i>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
@@ -706,20 +709,27 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
   pane.scrollTop = 0;
   const f = S.flagByRand.get(rand);
   if (f && $('#announce')) $('#announce').textContent = `${f.aviz.id}, scor ${f.score}: ${(f.findings.find((x) => x.type === f.primary) || f.findings[0])?.title || ''}`;
-  if (open && matchMedia('(max-width: 1180px)').matches) {
+  if (open) {
+    const was = pane.classList.contains('open');
     pane.classList.add('open');
-    $('#list-area')?.setAttribute('inert', '');
-    pane.querySelector('.pane-back')?.focus();
+    if (!was) { paneBackdrop(true); pane.querySelector('.pane-back')?.focus(); }
   }
   const row = document.querySelector(`#rows [data-rand="${rand}"]`);
   if (scroll) row?.scrollIntoView({ block: 'nearest' });
   if (focus) row?.querySelector('.row-btn')?.focus();
 }
+// While the sheet is open everything behind it is inert, so Tab stays inside it and the page does not scroll.
+function paneBackdrop(on) {
+  document.documentElement.classList.toggle('pane-open', on);
+  for (const el of document.querySelectorAll('#site-header, #toolbar, #demo-bar, #footer, main > :not(.work), #list-area')) el.toggleAttribute('inert', on);
+  if (on) $('#pane')?.setAttribute('role', 'dialog'), $('#pane')?.setAttribute('aria-modal', 'true');
+  else $('#pane')?.removeAttribute('aria-modal');
+}
 function closePane() {
   const pane = $('#pane');
   if (!pane?.classList.contains('open')) return;
   pane.classList.remove('open');
-  $('#list-area')?.removeAttribute('inert');
+  paneBackdrop(false);
   document.querySelector(`#rows [data-rand="${S.selected}"] .row-btn`)?.focus();
 }
 
@@ -949,7 +959,7 @@ function saveRecord(field, value) {
   const key = recordKey(f.aviz, S.demo);
   S.records[key] = { ...workRecord(S.records, f.aviz, S.demo), [field]: value };
   const ok = store.set('verificari', S.records);
-  $('#save-state').textContent = ok ? 'Salvat doar în acest browser.' : 'Salvarea nu este disponibilă. Exportă rezultatele înainte de a închide pagina.';
+  $('#save-state').textContent = ok ? '' : 'Salvarea nu este disponibilă. Exportă rezultatele înainte de a închide pagina.';
   for (const row of document.querySelectorAll('#rows [data-rand="' + f.aviz.rand + '"]')) {
     row.classList.remove(...STATE_CLASSES);
     row.classList.add(`ws-row-${stateOf(f.aviz)}`);
@@ -1015,7 +1025,8 @@ document.addEventListener('keydown', (e) => {
   const n = k === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
   const row = rows[n];
   // Keyboard users tabbing through the list keep focus on the row they move to.
-  select(Number(row.dataset.rand), { focus: !!e.target.closest?.('#rows') });
+  const inSheet = $('#pane')?.classList.contains('open');
+  select(Number(row.dataset.rand), { open: inSheet, focus: !inSheet && !!e.target.closest?.('#rows') });
   row.scrollIntoView({ block: 'nearest' });
   e.preventDefault();
 });

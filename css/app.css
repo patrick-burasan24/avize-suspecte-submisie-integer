@@ -355,13 +355,22 @@ table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing
 .strip { display: block; }
 .more { display: flex; justify-content: center; padding: 1rem 0 .25rem; }
 
-/* Panoul cu detalii */
+/* Fișa avizului: o fereastră temporară peste listă; lista rămâne în spate, estompată */
+.work { grid-template-columns: minmax(0, 1fr); }
 .pane {
-  position: sticky; top: calc(var(--header-h) + 1rem);
-  padding: 1.25rem 1.3rem 1.3rem; display: flex; flex-direction: column; gap: 1.1rem;
-  max-height: calc(100vh - var(--header-h) - 2rem); max-height: calc(100dvh - var(--header-h) - 2rem); overflow: auto; overscroll-behavior: contain;
+  position: fixed; inset: 0; z-index: 1100; margin: auto; width: min(780px, calc(100% - 2rem)); height: min(920px, calc(100dvh - 3rem));
+  padding: 1.25rem 1.4rem 1.6rem; display: flex; flex-direction: column; gap: 1.1rem; overflow: auto; overscroll-behavior: contain;
+  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.985);
+  transition: opacity .18s ease, transform .22s var(--ease), visibility 0s .22s;
 }
-.pane-back { display: none; }
+.pane.panel { box-shadow: var(--shadow-lift), 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
+.pane.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .28s var(--ease); }
+.pane.as-thr { position: static; inset: auto; width: auto; height: auto; margin: 0 0 1.1rem; opacity: 1; visibility: visible; transform: none; transition: none; overflow: visible; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
+.thr-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pane-scrim { position: fixed; inset: 0; z-index: 1099; border: 0; padding: 0; background: rgba(8, 12, 10, .5); opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility 0s .2s; cursor: pointer; }
+html.pane-open { overflow: hidden; }
+html.pane-open .pane-scrim { opacity: 1; visibility: visible; transition: opacity .2s ease; }
+@media (prefers-reduced-motion: reduce) { .pane, .pane.open, .pane-scrim { transition: none; } }
 .pane-top { display: flex; gap: .7rem; align-items: center; font-size: .85rem; color: var(--ink-2); flex-wrap: wrap; }
 .pane-top b { color: var(--ink); font-weight: 800; }
 .pane-top .score { min-width: 44px; padding: .45rem .3rem; font-size: 1rem; }
@@ -638,16 +647,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 }
 @media (max-width: 1180px) {
   table.list { --cp: .5rem; }
-  .work { grid-template-columns: minmax(0, 1fr); }
-  .pane {
-    position: fixed; inset: 0; z-index: 1100; border-width: 0 0 0 1.5px; max-height: none; top: 0; box-shadow: none;
-    transform: translateY(100%); transition: transform .25s var(--ease); visibility: hidden;
-    overscroll-behavior: contain; padding: 1.1rem 1.2rem 2rem;
-  }
-  .pane.open { transform: none; visibility: visible; max-width: 640px; margin-left: auto; }
-  .pane.as-thr { position: static; transform: none; visibility: visible; order: -1; border-width: 1.5px; transition: none; padding: 1.25rem 1.3rem 1.3rem; max-width: none; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
-  .pane-back { display: inline-flex; align-self: flex-start; }
-  .thr-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 }
 @media (max-width: 1000px) {
   .hero-sheet { grid-template-columns: minmax(0, 540px) 1fr; }
@@ -1002,7 +1001,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .splash h1.on { opacity: 1; transform: none; }
 .splash-skip { position: absolute; right: 1.2rem; bottom: 1.2rem; min-height: 44px; padding: 0 1rem; background: transparent; border: 1.5px solid var(--ink); border-radius: var(--radius); color: var(--ink); font-size: .9rem; font-weight: 700; }
 
-@media (min-width: 1181px) { .work { grid-template-columns: minmax(0, 1fr) 440px; } }
 @media (max-width: 720px) {
   .search-panel { padding: .85rem; gap: .85rem; }
   .search-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -1021,6 +1019,8 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .card-grid { grid-template-columns: minmax(0, 1fr); }
   .fcard { padding: 1rem; }
   .fcard-meta { font-size: .85rem; }
+  .pane { width: 100%; height: 100%; margin: 0; padding: 1rem 1.1rem 2rem; border-width: 0; transform: translateY(100%); }
+  .pane.panel { box-shadow: none; }
   .pane-nav { top: -1rem; gap: .25rem; }
   .pane-nav .btn { font-size: .8rem; padding: .4rem .5rem; }
   .pane-nav span { font-size: .7rem; }
