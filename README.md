@@ -60,10 +60,10 @@ Pe GitHub Pages, spațiul de stocare al browserului e comun tuturor paginilor de
 
 ## Aspect
 
-Fiecare ecran e o foaie dintr-o hartă de amenajament silvic, în limbajul vizual al proiectului-soră „Raza de acțiune a agentului economic”: hârtie și tuș, linii duble, albastru de topograf pentru avizele obișnuite și roșu de marcaj doar pentru cele semnalate. Sistemul complet e în `DESIGN.md`.
+Fiecare ecran e o foaie dintr-o hartă de amenajament silvic, în limbajul vizual al proiectului-soră „Raza de acțiune a agentului economic”: hârtie și tuș, linii duble, albastru de topograf pentru avizele obișnuite și roșu de marcaj doar pentru cele semnalate.
 
 - Fontul Archivo, cu axa de lățime, se încarcă de la Google Fonts. Dacă nu răspunde, aplicația folosește fața locală din `assets/fonts/`, fără axa de lățime; restul aplicației nu depinde de nimic extern.
-- Ilustrațiile hărții (`scripts/standmap.js`, `assets/stand-band.svg`) sunt generate cu `tools/make_standmap.py` (sămânță fixă, deci același rezultat de fiecare dată): `python3 tools/make_standmap.py .` din rădăcina proiectului. Nu arată un loc real și nu poartă date.
+- Ilustrațiile hărții (`scripts/standmap.js`, `assets/stand-band.svg`) nu arată un loc real și nu poartă date.
 
 ## Cum se detectează
 
@@ -76,12 +76,6 @@ Codul e în `scripts/detect.js`. Pragurile se calculează din datele zilelor ale
 - **Două verificări opționale, oprite implicit:** un vehicul pe avizele mai multor operatori într-un interval scurt și același volum repetat de multe ori de același vehicul.
 
 Scorul unui aviz pornește de la cea mai puternică verificare declanșată și adaugă jumătate din fiecare altă verificare, cu maximum 100. Panoul de detalii arată din ce se compune.
-
-## Teste
-
-```sh
-node --test tests/*.test.mjs
-```
 
 ## Flux de verificare
 
