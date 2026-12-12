@@ -8,10 +8,33 @@ This repository contains our project for ZebraHack 4.0, the 2026 Web Technologie
 
 ## Fișiere
 
-- `index.html` este pagina principală, în rădăcina repo-ului.
-- `styles/main.css` conține stilurile.
-- `scripts/main.js` pornește aplicația; celelalte module din `scripts/` fac detecția, graficele, datele demonstrative și ghidul.
-- `assets/` conține logo-urile, fonturile și ilustrația hărții.
+```
+├── assets
+│   ├── fonts
+│   │   ├── archivo-latin-ext.woff2
+│   │   └── archivo-latin.woff2
+│   ├── logo-mark-reverse.png
+│   ├── logo-mark.png
+│   ├── logo-reverse.png
+│   ├── logo.png
+│   └── stand-band.svg
+├── index.html
+├── README.md
+├── scripts
+│   ├── api.js
+│   ├── art.js
+│   ├── copy.js
+│   ├── demo.js
+│   ├── detect.js
+│   ├── main.js
+│   ├── splash.js
+│   ├── standmap.js
+│   ├── tour.js
+│   ├── viz.js
+│   └── workflow.js
+└── styles
+    └── main.css
+```
 
 ## Cum o pornești
 
