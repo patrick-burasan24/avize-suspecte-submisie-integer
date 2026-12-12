@@ -102,7 +102,6 @@ export const COPY = {
       night: 'Ore de noapte',
       lupa: 'Lupă pe minute',
       score: 'Scor de risc',
-      note: 'Fundalul e o hartă de amenajament ilustrativă. Nu arată un loc real.',
     },
 
     problema: {

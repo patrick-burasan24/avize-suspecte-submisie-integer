@@ -254,7 +254,7 @@ main.is-intro { max-width: none; padding: 0; }
 .table-wrap.panel, .pane.panel { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
 table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .list thead th {
-  position: sticky; top: calc(var(--header-h) + 4px); z-index: 2; text-align: left; white-space: normal; vertical-align: bottom;
+  position: sticky; top: calc(var(--header-h) + 4px); z-index: 2; text-align: left; white-space: nowrap; vertical-align: bottom;
   background: var(--sheet); padding: .85rem var(--cp) .5rem; border-bottom: 1px solid var(--ink);
 }
 .list th button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .3rem; cursor: pointer; width: calc(100% + 2 * var(--cp)); margin: -.85rem calc(-1 * var(--cp)) -.5rem; padding: .85rem var(--cp) .5rem; text-align: left; font: inherit; letter-spacing: inherit; text-transform: inherit; font-variation-settings: inherit; color: inherit; }
@@ -514,7 +514,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .sc3 { background: var(--mark); border-color: var(--mark); color: #fff; }
 .sc2 { background: rgba(193, 64, 31, .14); border-color: var(--mark); color: var(--mark-hi); }
 .sc1 { background: var(--field); border-color: var(--rule); color: var(--ink-2); }
-.legend-note { margin: .65rem 0 0; font-size: .76rem; color: var(--ink-2); font-style: italic; }
 
 /* ---------- Secțiuni: foi de hartă ---------- */
 .sheet-section { position: relative; padding: clamp(3.5rem, 8vw, 6.5rem) 0; background: var(--paper); }
@@ -847,6 +846,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .pane-nav .btn { min-height: 44px; }
 .pane > .hint { margin-top: -.4rem; }
 .case-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.list th.c-score { width: 1%; }
 .case-actions .btn { white-space: normal; text-align: center; }
 .case-work { display: grid; gap: .8rem; padding: .9rem 1rem; border: 1.5px solid var(--rule); background: var(--field); transition: background-color .2s, border-color .2s; }
 .case-work textarea { resize: vertical; font-weight: 400; }
@@ -940,8 +940,9 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @media (min-width: 1181px) { .work { grid-template-columns: minmax(0, 1fr) 440px; } }
 @media (max-width: 720px) {
   .search-panel { padding: .85rem; }
-  .search-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .search-field { min-width: 0; }
+  .search-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .search-field { min-width: 0; grid-column: 1 / -1; }
+  .case-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .search-controls .btn { justify-content: center; }
   .viewbar { gap: .5rem; }
   .viewbar .seg-wrap:last-child { display: none; }

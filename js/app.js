@@ -283,7 +283,6 @@ function renderIntro() {
           <h2 class="legend-title">${esc(L.title)}</h2>
           <ul class="legend-marks"><li><i class="mk mk-tick"></i>${esc(L.normal)}</li><li><i class="mk mk-flag"></i>${esc(L.flagged)}</li><li><i class="mk mk-night"></i>${esc(L.night)}</li><li><i class="mk mk-lupa"></i>${esc(L.lupa)}</li></ul>
           <ul class="legend-score" aria-label="${esc(L.score)}">${level(3)}${level(2)}${level(1)}</ul>
-          <p class="legend-note">${esc(L.note)}</p>
         </aside>
       </div>
     </section>
@@ -523,7 +522,7 @@ function headHTML() {
     const aria = on ? `aria-sort="${S.sort.dir === -1 ? 'descending' : 'ascending'}"` : '';
     return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="${S.sort.dir === -1 ? 'M1 3h8L5 8z' : 'M1 7h8L5 2z'}" fill="currentColor"/></svg>` : ''}</button></th>`;
   };
-  return `<thead><tr>${th('score', col.scor)}${th('aviz', col.aviz)}${th('', col.motiv)}${th('', col.ziuaVehiculului + ' (0–24 h)')}${th('veh', col.vehicul)}${th('op', col.operator, 'col-op')}${th('time', col.ora, 'n')}${th('vol', col.volum, 'n')}${th('', col.mijloc, 'col-mij')}</tr></thead>`;
+  return `<thead><tr>${th('score', col.scor, 'c-score')}${th('aviz', col.aviz)}${th('', col.motiv)}${th('', col.ziuaVehiculului)}${th('veh', col.vehicul)}${th('op', col.operator, 'col-op')}${th('time', col.ora, 'n')}${th('vol', col.volum, 'n')}${th('', col.mijloc, 'col-mij')}</tr></thead>`;
 }
 
 function cardHTML(f) {
@@ -580,7 +579,7 @@ function customThresholds() { return Object.entries(defaultSettings()).some(([k,
 function thresholdFeedback() { return `<p class="hint">${esc(S.thresholdMessage || 'Modifică un prag pentru a vedea efectul asupra listei.')}</p><button class="btn btn-line btn-small" data-act="undo-thr" ${S.thresholdUndo ? '' : 'disabled'}>Anulează ultima modificare</button>`; }
 function filterBarHTML() {
   const active = [S.query && 'Căutare: ' + S.query, S.hour != null && 'Ora ' + V.hhmm(S.hour * 60), S.filter !== 'toate' && typeLabel(S.filter), S.workStatus !== 'all' && WORK_STATES[S.workStatus], S.series && 'Avize din aceeași serie'].filter(Boolean);
-  return `<section class="search-panel" aria-label="Caută și filtrează avize"><div class="search-controls"><label class="search-field" for="notice-search">Caută în zilele selectate<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label><label for="work-filter">Stare verificare<select id="work-filter"><option value="all">Toate stările</option>${Object.entries(WORK_STATES).map(([v,t]) => `<option value="${v}" ${S.workStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn btn-line btn-small" data-act="export" ${visibleFlags().length ? '' : 'disabled'}>Exportă rezultatele CSV</button></div><div class="filter-summary"><span role="status" id="result-count">${count(visibleFlags().length, 'aviz')} în rezultate · ordinea priorității este disponibilă în „După scor”</span>${active.map(t=>`<span class="active-filter">${esc(t)}</span>`).join('')}${active.length ? '<button class="link-btn" data-act="clear-filters">Șterge filtrele</button>' : ''}</div></section>`;
+  return `<section class="search-panel" aria-label="Caută și filtrează avize"><div class="search-controls"><label class="search-field" for="notice-search">Caută în zilele selectate<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label><label for="work-filter">Stare verificare<select id="work-filter"><option value="all">Toate stările</option>${Object.entries(WORK_STATES).map(([v,t]) => `<option value="${v}" ${S.workStatus === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="btn btn-line btn-small" data-act="export" ${visibleFlags().length ? '' : 'disabled'} title="Exportă rezultatele filtrate ca fișier CSV">Exportă CSV</button></div><div class="filter-summary"><span role="status" id="result-count">${count(visibleFlags().length, 'aviz')} în rezultate${S.mode === 'scor' ? '' : ' · ordinea după prioritate e în „După scor”'}</span>${active.map(t=>`<span class="active-filter">${esc(t)}</span>`).join('')}${active.length ? '<button class="link-btn" data-act="clear-filters">Șterge filtrele</button>' : ''}</div></section>`;
 }
 function renderFlagged() {
   const R = S.result;
