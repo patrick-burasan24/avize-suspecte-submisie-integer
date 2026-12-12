@@ -173,7 +173,6 @@ STYLE = (
 )
 band_svg = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 240" preserveAspectRatio="xMidYMid slice">'
-    f'<!-- Fâșie ilustrativă de hartă de amenajament silvic. Generată cu un script cu sămânță fixă (seed {SEED + 7}); nu arată un loc real. -->'
     '<defs>'
     '<pattern id="h-mo" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V9" class="hatch"/></pattern>'
     '<pattern id="h-br" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V9" class="hatch"/></pattern>'
