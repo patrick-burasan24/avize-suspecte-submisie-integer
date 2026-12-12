@@ -226,6 +226,7 @@ button { cursor: pointer; }
 .toolbar-in #tour-btn { margin-left: auto; }
 .toolbar-in #tour-btn + #thr-btn { margin-left: 0; }
 .lbl-short { display: none; }
+abbr.lbl-short { text-decoration: none; }
 @media (max-width: 720px) { .lbl-long { display: none; } .lbl-short { display: inline; } }
 .days { position: relative; display: flex; align-items: center; gap: .6rem; }
 .days-pop {
@@ -759,7 +760,13 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @media (max-width: 480px) {
   .chart { padding: 1rem 1rem 1.1rem; }
   .cmp { font-size: .84rem; }
-  .cmp th, .cmp td { overflow-wrap: anywhere; }
+  /* numerele nu se rup niciodată; la nevoie se strânge doar coloana cu etichete */
+  .cmp td:not(:first-child), .cmp th { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .cmp { font-size: .78rem; }
+  .cmp th, .cmp td { padding: .45rem .2rem; }
+  .cmp thead th { letter-spacing: 0; }
   .cmp th, .cmp td { padding: .5rem .3rem; }
   .cmp thead th { letter-spacing: .04em; font-size: .66rem; }
   .close .btn { width: 100%; }
@@ -1166,5 +1173,5 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @media (pointer: coarse), (max-width: 720px) {
   .field input, .field select { min-height: 44px; }
   .row-btn { padding-block: 9px; margin-block: -9px; }
-  .lbl-sign a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+  .lbl-sign a { display: inline-flex; align-items: center; min-height: 44px; }
 }

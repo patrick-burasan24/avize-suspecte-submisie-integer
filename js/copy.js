@@ -425,6 +425,7 @@ export const COPY = {
       peTipuri: 'Semnalate pe tipuri',
       peOre: 'Avize pe ore',
       diferenta: 'Diferență',
+      diferentaShort: 'Dif.',
     },
   },
 
