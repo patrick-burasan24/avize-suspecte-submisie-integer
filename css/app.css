@@ -1086,3 +1086,38 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .viewbar .seg-mode { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .splash, .splash h1 { transition: none; } }
+
+/* ---------- Foaia de filtre, un singur sistem ----------
+   Toate controalele au aceeași înălțime și pornesc din aceeași margine; etichetele stau în control.
+   Ritm: filtrele strâns (.6rem), apoi o linie și bara de rezultate. */
+.search-panel { --ctl: 40px; gap: .6rem; padding: 1rem 1.1rem .9rem; }
+@media (pointer: coarse) { .search-panel { --ctl: 44px; } }
+.search-panel .search-controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: .6rem; }
+.search-panel .search-controls label { display: flex; align-items: center; gap: 0; font: inherit; text-transform: none; letter-spacing: 0; font-variation-settings: normal; color: var(--ink); }
+.search-panel .search-field { position: relative; flex: 1 1 320px; }
+.search-panel .search-field input { min-height: var(--ctl); height: var(--ctl); padding: 0 .9rem 0 2.5rem; font-size: 1rem; }
+.search-i { position: absolute; left: .8rem; top: 50%; width: 18px; height: 18px; margin-top: -9px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.combo { flex: none; height: var(--ctl); border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--field); overflow: hidden; }
+.combo:focus-within { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+.combo-l { display: flex; align-items: center; height: 100%; padding: 0 .7rem; border-right: 1px solid var(--rule); background: var(--sheet); font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; font-variation-settings: "wdth" 110; color: var(--ink-2); }
+.search-panel .combo select { width: auto; min-width: 9.5rem; min-height: 0; height: 100%; border: 0; border-radius: 0; padding: 0 .7rem; background-color: transparent; font-size: .95rem; font-weight: 600; }
+.search-panel .combo select:focus-visible { outline: none; }
+.search-panel .filter-row { display: block; }
+.search-panel .filter-row .bar { gap: .45rem; }
+.search-panel .chip { min-height: var(--ctl); }
+.search-panel .filter-active .filter-summary { gap: .4rem; }
+.search-panel .filter-active .link-btn { min-height: 32px; margin-left: .3rem; font-size: .85rem; }
+.search-panel .filter-foot { margin-top: .35rem; padding-top: .8rem; gap: .6rem 1.2rem; }
+.search-panel .viewbar { gap: .6rem 1rem; }
+.search-panel .seg-wrap { gap: .5rem; }
+.search-panel .seg { padding: 2px; }
+.search-panel .seg button { min-height: calc(var(--ctl) - 7px); padding: 0 .85rem; }
+.search-panel .export-btn { min-height: var(--ctl); padding-block: 0; }
+@media (max-width: 720px) {
+  .search-panel .search-field { flex-basis: 100%; }
+  .search-panel .combo { flex: 1 1 100%; min-width: 0; }
+  .search-panel .combo-l { min-width: 4.6rem; }
+  .search-panel .combo select { min-width: 0; width: 100%; }
+  .search-panel .filter-row .bar { margin: 0 -.85rem; padding: 0 .85rem 2px; }
+  .search-panel .filters-toggle { min-height: var(--ctl); }
+}

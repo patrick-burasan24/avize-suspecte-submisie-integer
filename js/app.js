@@ -598,12 +598,12 @@ function filterBarHTML(chips) {
   const more = active.filter(([k]) => k !== 'query').length;
   return `<section class="search-panel${S.filtersOpen ? ' is-open' : ''}" id="filter-sheet" aria-label="Caută și filtrează avize">
     <div class="search-controls">
-      <label class="search-field" for="notice-search">Caută<input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Cod aviz, vehicul sau operator" autocomplete="off"></label>
-      <label for="hour-filter">Ora<select id="hour-filter">${opt('', 'Toate orele', S.hour == null)}${Array.from({ length: 24 }, (_, h) => opt(h, V.hhmm(h * 60), S.hour === h)).join('')}</select></label>
-      <label for="work-filter">Stare verificare<select id="work-filter">${opt('all', 'Toate stările', S.workStatus === 'all')}${Object.entries(WORK_STATES).map(([v, t]) => opt(v, t, S.workStatus === v)).join('')}</select></label>
+      <label class="search-field" for="notice-search"><span class="sr-only">Caută în zilele selectate</span><svg class="search-i" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg><input type="search" id="notice-search" value="${esc(S.query)}" placeholder="Caută cod aviz, vehicul sau operator" autocomplete="off"></label>
+      <label class="combo" for="hour-filter"><span class="combo-l">Ora</span><select id="hour-filter">${opt('', 'Toate orele', S.hour == null)}${Array.from({ length: 24 }, (_, h) => opt(h, V.hhmm(h * 60), S.hour === h)).join('')}</select></label>
+      <label class="combo" for="work-filter"><span class="combo-l">Stare</span><select id="work-filter">${opt('all', 'Toate stările', S.workStatus === 'all')}${Object.entries(WORK_STATES).map(([v, t]) => opt(v, t, S.workStatus === v)).join('')}</select></label>
     </div>
-    <div class="filter-row"><span class="seg-label" id="lbl-type">${esc(C.flagged.filterLabel)}</span><div class="bar" role="group" aria-labelledby="lbl-type">${chips}</div></div>
-    ${active.length ? `<div class="filter-row filter-active"><span class="seg-label">Filtre active</span><div class="filter-summary">${active.map(([k, t]) => `<button type="button" class="active-filter" data-clear="${k}" aria-label="Elimină filtrul ${esc(t)}">${esc(t)}${X}</button>`).join('')}${active.length > 1 ? '<button class="link-btn" data-act="clear-filters">Șterge toate</button>' : ''}</div></div>` : ''}
+    <div class="filter-row"><div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}</div></div>
+    ${active.length ? `<div class="filter-row filter-active" role="group" aria-label="Filtre active"><div class="filter-summary">${active.map(([k, t]) => `<button type="button" class="active-filter" data-clear="${k}" aria-label="Elimină filtrul ${esc(t)}">${esc(t)}${X}</button>`).join('')}${active.length > 1 ? '<button class="link-btn" data-act="clear-filters">Șterge toate</button>' : ''}</div></div>` : ''}
     <div class="filter-foot">
       <span role="status" id="result-count"><b>${count(shown, 'aviz')}</b> în rezultate</span>
       <button type="button" class="btn btn-line btn-small filters-toggle" data-act="toggle-filters" aria-expanded="${!!S.filtersOpen}" aria-controls="filter-sheet">Filtre${more ? ` · ${more}` : ''}<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button>
