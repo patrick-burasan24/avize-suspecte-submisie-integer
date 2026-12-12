@@ -81,6 +81,18 @@ export const COPY = {
       facts: '567.679 de avize · 26 de zile, mai–octombrie 2026 · date din SUMAL',
     },
 
+    galerie: {
+      title: 'Cum arată aplicația',
+      note: 'Capturi din aplicație, cu date demonstrative.',
+      slides: [
+        { img: '1-lista', href: '#/semnalate', link: 'Deschide lista', title: 'Lista de verificat', text: 'Avizele semnalate, cele mai grave sus. Alegi un rând și vezi în dreapta de ce a fost semnalat.', alt: 'Lista avizelor semnalate, cu scorul, motivul și banda zilei pe fiecare rând; în dreapta, panoul cu dovezile pentru avizul ales.' },
+        { img: '2-vehicule', href: '#/semnalate', link: 'Deschide lista', title: 'Grupate pe vehicule', text: 'Aceleași avize, ca și carduri, grupate pe vehicule. Le poți grupa și pe tipuri sau pe ore.', alt: 'Avizele semnalate afișate ca și carduri, grupate sub fiecare vehicul, cu linkul spre istoricul vehiculului.' },
+        { img: '3-ansamblu', href: '#/ansamblu', link: 'Deschide ansamblul', title: 'Ansamblul zilei', text: 'Câte avize s-au emis în fiecare oră, cu ce mijloace de transport și câte au fost semnalate.', alt: 'Graficul avizelor emise pe ore, cu avizele semnalate dedesubt, și tabelul mijloacelor de transport.' },
+        { img: '4-comparatie', href: '#/comparatie', link: 'Deschide comparația', title: 'Două zile, una lângă alta', text: 'O zi obișnuită lângă una cu multe semnalări: ce s-a schimbat și la ce oră.', alt: 'Tabel cu diferențele dintre două zile și graficul avizelor semnalate pe ore pentru fiecare zi.' },
+        { img: '5-vehicul', href: '#/semnalate', link: 'Deschide lista', title: 'Istoricul unui vehicul', text: 'Toate avizele unui vehicul pe axa zilei. Seria suspectă e mărită până la minut.', alt: 'Istoricul unui vehicul: axa de 24 de ore, seria de 7 avize mărită între 08:26 și 08:42 și tabelul avizelor.' },
+      ],
+    },
+
     problema: {
       title: 'Un inspector poate verifica doar câteva avize. Care?',
       paragraphs: [

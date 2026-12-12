@@ -136,6 +136,17 @@ function push(map, k, v) { const l = map.get(k); l ? l.push(v) : map.set(k, [v])
 
 const nightHours = () => S.result?.thresholds?.noapte?.hours ?? S.stats?.nightHours ?? [];
 
+// ---------- phone menu ----------
+function setMenu(open, { focus = false } = {}) {
+  const top = $('.top'), btn = $('#menu-btn');
+  if (!top || !btn) return;
+  top.classList.toggle('menu-open', open);
+  btn.setAttribute('aria-expanded', String(open));
+  btn.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
+  if (open && focus) $('#nav a')?.focus();
+  if (!open && focus) btn.focus();
+}
+
 // ---------- shell ----------
 function renderShell(r) {
   const items = [['intro', '#/', C.nav.introducere], ['ansamblu', '#/ansamblu', C.nav.ansamblu], ['semnalate', '#/semnalate', C.nav.semnalate], ['comparatie', '#/comparatie', C.nav.comparatie], ['metoda', '#/metoda', 'Cum funcționează']];
@@ -215,15 +226,37 @@ async function render() {
 // ---------- intro ----------
 function renderIntro() {
   const I = C.intro;
+  // Line icons, 24px grid, one stroke weight; the red stroke marks what the check catches.
   const typeIcon = (k) => {
+    const ink = 'style="stroke:var(--ink)"', red = 'style="stroke:var(--red)"';
     const draws = {
-      volum: '<rect x="3" y="12" width="16" height="7" style="fill:var(--ink)"/><rect x="3" y="5" width="16" height="6" style="fill:var(--red)"/>',
-      codRepetat: '<rect x="2" y="4" width="12" height="9" fill="none" style="stroke:var(--ink);stroke-width:2"/><rect x="8" y="9" width="12" height="9" style="fill:var(--surface);stroke:var(--red);stroke-width:2"/>',
-      vehiculRapid: '<line x1="3" y1="18" x2="19" y2="18" style="stroke:var(--tick-base)"/><line x1="8" y1="4" x2="8" y2="17" style="stroke:var(--red);stroke-width:2"/><line x1="11" y1="4" x2="11" y2="17" style="stroke:var(--red);stroke-width:2"/><line x1="14" y1="4" x2="14" y2="17" style="stroke:var(--red);stroke-width:2"/>',
-      noapte: '<rect x="2" y="3" width="18" height="15" style="fill:var(--night)"/><line x1="7" y1="6" x2="7" y2="15" style="stroke:var(--red);stroke-width:2"/><line x1="11" y1="6" x2="11" y2="15" style="stroke:var(--red);stroke-width:2"/><line x1="15" y1="6" x2="15" y2="15" style="stroke:var(--red);stroke-width:2"/>',
+      // truck with the load pushing above its box
+      volum: `<path ${ink} d="M2.5 9.5h10.5v7.5H2.5zM13 12h3.6l2.9 2.9V17H13"/><circle ${ink} cx="6" cy="18.2" r="1.6"/><circle ${ink} cx="16.3" cy="18.2" r="1.6"/><path ${red} d="M7.7 7.5V2.5M5.4 4.8l2.3-2.3 2.3 2.3"/>`,
+      // the same document, twice
+      codRepetat: `<path ${ink} d="M9 3.5h7l4 4V16"/><path ${red} d="M4 7.5h7.5l3.5 3.5v9.5H4z"/><path ${red} d="M7 14h5M7 17h5"/>`,
+      // stopwatch: minutes, not hours
+      vehiculRapid: `<circle ${ink} cx="12" cy="13.5" r="7.5"/><path ${ink} d="M10 2.5h4M12 2.5v3.5M18.4 6.6l1.4-1.4"/><path ${red} d="M12 13.5l3.2-3.2"/>`,
+      // moon and a series of avize
+      noapte: `<path ${ink} d="M14.5 3.6A7.5 7.5 0 1 0 19.8 13a5.8 5.8 0 0 1-5.3-9.4z"/><path ${red} d="M13.5 19.5v.01M16.75 19.5v.01M20 19.5v.01" style="stroke:var(--red);stroke-width:2.6"/>`,
     };
-    return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${draws[k] || ''}</svg>`;
+    return `<span class="ticon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${draws[k] || ''}</svg></span>`;
   };
+  const G = I.galerie;
+  const arrow = (dir) => `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="${dir < 0 ? 'M11 4L6 9l5 5' : 'M7 4l5 5-5 5'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const gallery = `<section class="gallery" aria-roledescription="carousel" aria-label="${esc(G.title)}">
+      <div class="gallery-head"><h2>${esc(G.title)}</h2><p class="hint">${esc(G.note)}</p></div>
+      <div class="car-track" id="car-track" tabindex="0" aria-label="Capturi, derulează sau folosește săgețile">
+        ${G.slides.map((g, i) => `<figure class="car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} din ${G.slides.length}: ${esc(g.title)}">
+          <div class="car-img"><img src="assets/carousel/${g.img}.jpg" srcset="assets/carousel/${g.img}-720.jpg 720w, assets/carousel/${g.img}.jpg 1280w" sizes="(max-width: 1240px) 100vw, 1180px" width="1280" height="702" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async" alt="${esc(g.alt)}"></div>
+          <figcaption><span class="car-n">${i + 1} / ${G.slides.length}</span><strong>${esc(g.title)}</strong><span>${esc(g.text)}</span><a href="${g.href}">${esc(g.link)}</a></figcaption>
+        </figure>`).join('')}
+      </div>
+      <div class="car-ctrl">
+        <button type="button" class="car-btn" data-car="-1" aria-label="Imaginea anterioară" aria-controls="car-track">${arrow(-1)}</button>
+        <div class="car-dots">${G.slides.map((g, i) => `<button type="button" data-car-go="${i}" aria-label="Imaginea ${i + 1}: ${esc(g.title)}"${i ? '' : ' aria-current="true"'}></button>`).join('')}</div>
+        <button type="button" class="car-btn" data-car="1" aria-label="Imaginea următoare" aria-controls="car-track">${arrow(1)}</button>
+      </div>
+    </section>`;
   // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
   const example = V.dayAxis([450, 672, 1008], flaggedM, [22, 23, 0, 1, 2, 3, 4, 5], { from: 124, to: 137 }, 134);
@@ -242,6 +275,7 @@ function renderIntro() {
         <div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)}</span><span><i></i>${esc(C.flagged.detail.timelineNormal)}</span><span><i class="n"></i>noapte</span></div></div>
       </figure>
     </header>
+    ${gallery}
     <section><h2>${esc(I.problema.title)}</h2><div class="body">${I.problema.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</div></section>
     <section><h2>${esc(I.verificari.title)}</h2><div class="body"><p>${esc(I.verificari.intro)}</p>
       <ul class="types">${I.verificari.items.map((it) => `<li>${typeIcon(it.tip)}<div><strong>${esc(it.title)}</strong>${esc(it.text)}</div></li>`).join('')}</ul>
@@ -252,6 +286,33 @@ function renderIntro() {
     <section><h2>${esc(I.limite.title)}</h2><div class="body"><p class="note">${esc(I.limite.text)}</p></div></section>
     <section><h2>${esc(I.final.title)}</h2><div class="body"><a class="btn btn-dark" href="#/semnalate">${esc(I.final.cta)}</a></div></section>
   </article>`;
+  initCarousel();
+}
+
+// One slide per view; native scroll-snap does the swiping, buttons and dots only scroll the track.
+function initCarousel() {
+  const track = $('#car-track');
+  if (!track) return;
+  const slides = [...track.children], dots = [...document.querySelectorAll('[data-car-go]')];
+  const prev = $('[data-car="-1"]'), next = $('[data-car="1"]');
+  const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const current = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i) => track.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * track.clientWidth, behavior: smooth });
+  const sync = () => {
+    const i = current();
+    dots.forEach((d, k) => (k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+  };
+  let raf = 0;
+  track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(sync); }, { passive: true });
+  prev.addEventListener('click', () => go(current() - 1));
+  next.addEventListener('click', () => go(current() + 1));
+  dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); go(current() + (e.key === 'ArrowRight' ? 1 : -1)); }
+  });
+  sync();
 }
 
 // ---------- method ----------
@@ -270,11 +331,11 @@ function renderMethod() {
     ${sec('m-date', '1. De unde vin datele', `<p>Avizele vin din <strong>SUMAL</strong>, sistemul în care se emite un aviz pentru fiecare transport de lemn, prin API-ul de date ZebraHack 4.0. Vehiculele și operatorii sunt pseudonimizați (de exemplu <code>VEH-010595</code>, <code>OP-00380</code>).</p>
       <p>Fiecare cerere poartă cheia echipei în antetul <code>X-App-Key</code>. Cheia o introduci tu, rămâne în browser (localStorage) și pleacă doar către API.</p>
       <table class="mtable"><thead><tr><th>Cerere</th><th>Ce aduce</th><th>Unde o folosim</th></tr></thead><tbody>
-        <tr><td><code>/meta</code></td><td>Zilele pentru care există avize</td><td>Alegerea zilelor</td></tr>
-        <tr><td><code>/nomenclatoare</code></td><td>Numele statusurilor (confirmat, anulat…)</td><td>Etichete</td></tr>
-        <tr><td><code>/avize/export?zi=…</code></td><td>Toate avizele unei zile, cam 22.000 de rânduri, ca listă de coloane și rânduri</td><td>Tot ce se calculează</td></tr>
-        <tr><td><code>/vehicule/{id}/avize</code></td><td>Toate avizele unui vehicul, pagină cu pagină</td><td>Istoricul vehiculului</td></tr>
-        <tr><td><code>/operatori/{id}/avize</code></td><td>Toate avizele unui operator</td><td>Istoricul operatorului</td></tr>
+        <tr><td data-label="Cerere"><code>/meta</code></td><td data-label="Ce aduce">Zilele pentru care există avize</td><td data-label="Unde o folosim">Alegerea zilelor</td></tr>
+        <tr><td data-label="Cerere"><code>/nomenclatoare</code></td><td data-label="Ce aduce">Numele statusurilor (confirmat, anulat…)</td><td data-label="Unde o folosim">Etichete</td></tr>
+        <tr><td data-label="Cerere"><code>/avize/export?zi=…</code></td><td data-label="Ce aduce">Toate avizele unei zile, cam 22.000 de rânduri, ca listă de coloane și rânduri</td><td data-label="Unde o folosim">Tot ce se calculează</td></tr>
+        <tr><td data-label="Cerere"><code>/vehicule/{id}/avize</code></td><td data-label="Ce aduce">Toate avizele unui vehicul, pagină cu pagină</td><td data-label="Unde o folosim">Istoricul vehiculului</td></tr>
+        <tr><td data-label="Cerere"><code>/operatori/{id}/avize</code></td><td data-label="Ce aduce">Toate avizele unui operator</td><td data-label="Unde o folosim">Istoricul operatorului</td></tr>
       </tbody></table>
       <p>Descărcăm cel mult trei zile în paralel. Dacă API-ul răspunde că am trimis prea multe cereri (codul 429), așteptăm cât ne cere în antetul <code>Retry-After</code> și încercăm din nou. O zi descărcată rămâne în memorie până închizi pagina, așa că nu o mai cerem a doua oară.</p>`)}
 
@@ -305,9 +366,9 @@ function renderMethod() {
       <div class="formula">scor = cea mai mare verificare + ½ × fiecare altă verificare, cel mult 100</div>
       <p><b>Exemplu.</b> Un aviz e prins de două verificări: „același vehicul în câteva minute”, cu 59 de puncte (4 avize la câte 5 minute: 45 + 7 × 2), și „serie de noapte”, cu 42 de puncte. Scorul lui e 59 + 42 / 2 = 80, adică „De verificat primul”.</p>
       <table class="mtable"><thead><tr><th>Scor</th><th>Nivel</th><th>Cum arată</th></tr></thead><tbody>
-        <tr><td>70–100</td><td>De verificat primul</td><td><span class="score l3">82</span> roșu plin</td></tr>
-        <tr><td>45–69</td><td>Merită verificat</td><td><span class="score l2">58</span> roșu deschis</td></tr>
-        <tr><td>0–44</td><td>De urmărit</td><td><span class="score l1">35</span> roz</td></tr></tbody></table>
+        <tr><td data-label="Scor">70–100</td><td data-label="Nivel">De verificat primul</td><td data-label="Cum arată"><span class="score l3">82</span> roșu plin</td></tr>
+        <tr><td data-label="Scor">45–69</td><td data-label="Nivel">Merită verificat</td><td data-label="Cum arată"><span class="score l2">58</span> roșu deschis</td></tr>
+        <tr><td data-label="Scor">0–44</td><td data-label="Nivel">De urmărit</td><td data-label="Cum arată"><span class="score l1">35</span> roz</td></tr></tbody></table>
       <p>Culoarea nu e niciodată singurul semn: cifra scorului și motivul scris stau mereu lângă ea. Panoul fiecărui aviz arată din ce se compune scorul, verificare cu verificare.</p>`)}
 
     ${sec('m-afisare', '6. Cum îl arătăm', `<ul class="mlist">
@@ -499,7 +560,7 @@ function renderFlagged() {
   main().innerHTML = `<div class="page-head"><h1>${esc(header)}</h1><p>${esc(fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
     <div class="bar" role="group" aria-label="${esc(C.flagged.filterLabel)}">${chips}</div>
     <div class="viewbar">
-      <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
+      <div class="seg-wrap"><span class="seg-label" id="lbl-mode">Grupează</span><div class="seg seg-mode" role="group" aria-labelledby="lbl-mode">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${S.mode === k}">${esc(l)}</button>`).join('')}</div></div>
       <div class="seg-wrap"><span class="seg-label" id="lbl-view">Afișare</span><div class="seg" role="group" aria-labelledby="lbl-view">${VIEWS.map(([k, l]) => `<button type="button" data-view="${k}" aria-pressed="${S.view === k}">${esc(l)}</button>`).join('')}</div></div>
     </div>
     <div class="work"><div id="list-area" class="${S.view === 'carduri' ? 'cards-wrap' : 'table-wrap'}">${S.view === 'carduri' ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
@@ -721,8 +782,11 @@ async function renderEntity(r, token) {
 // ---------- events ----------
 document.addEventListener('click', async (e) => {
   if (S.daysOpen && !e.target.closest('.days')) { S.daysOpen = false; renderShell(route()); }
+  if ($('.top')?.classList.contains('menu-open') && !e.target.closest('#nav, #menu-btn')) setMenu(false);
   const t = e.target.closest('button, a, #rows [data-rand]');
   if (!t) return;
+  if (t.id === 'menu-btn') { setMenu(!$('.top').classList.contains('menu-open'), { focus: true }); return; }
+  if (t.closest('#nav')) setMenu(false);
   if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
   if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
@@ -788,6 +852,7 @@ document.addEventListener('change', (e) => { const k = e.target.dataset?.thr; if
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if ($('.top')?.classList.contains('menu-open')) { setMenu(false, { focus: true }); return; }
     if (S.daysOpen) { S.daysOpen = false; renderShell(route()); $('#days-btn')?.focus(); return; }
     closePane();
     return;
@@ -826,5 +891,5 @@ addEventListener('resize', () => {
     if (['ansamblu', 'comparatie'].includes(route().name)) render();
   }, 250);
 });
-window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
+window.addEventListener('hashchange', async () => { setMenu(false); window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
 render();
