@@ -22,6 +22,8 @@ const dayFmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long',
 const dayShort = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long' });
 const asDate = (zi) => new Date(`${zi}T12:00:00`);
 const dayLabel = (zi) => dayFmt.format(asDate(zi));
+const dayAbbr = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' });
+const dayAbbrY = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' });
 const daysText = (days) => (days.length === 1 ? dayShort.format(asDate(days[0])) + ' ' + days[0].slice(0, 4) : count(days.length, 'zi'));
 const tod = (a) => ((a.min % 1440) + 1440) % 1440;
 const timeOf = (a) => esc(a.ts && a.ts.length >= 16 ? a.ts.slice(11, 16) : V.hhmm(tod(a)));
@@ -163,8 +165,9 @@ function renderShell(r) {
 
   const tools = [];
   if (hasAccess() && r.name !== 'intro' && S.available.length) {
-    const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
-    tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
+    const n = S.days.length, sorted = [...S.days].sort();
+    const label = n === 1 ? esc(dayAbbrY.format(asDate(sorted[0]))) : `<span class="lbl-long">${esc(`${n} zile · ${dayAbbr.format(asDate(sorted[0]))} – ${dayAbbr.format(asDate(sorted[n - 1]))}`)}</span><span class="lbl-short">${esc(pickT(n, C.days.selectedOne, fill(C.days.selected, { n }), fill(C.days.selectedDe, { n })))}</span>`;
+    tools.push(`<div class="days"><span class="tool-label" id="days-lbl">${esc(C.days.label)}</span><button class="btn btn-ghost btn-small" id="days-btn" aria-labelledby="days-lbl days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${label} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
   if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-ghost btn-small" id="tour-btn"><span class="lbl-long">${esc(C.ghid.button)}</span><span class="lbl-short">${esc(C.ghid.short)}</span></button>`);
   if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-line btn-small" id="thr-btn" aria-expanded="${S.thrOpen}" aria-controls="thr-drawer">${customThresholds() ? 'Praguri personalizate' : esc(C.thresholds.title)}</button>`);
@@ -180,7 +183,7 @@ const syncDaysCount = () => { const c = $('#days-count'); if (c) { const n = doc
 function daysPopHTML() {
   return `<div class="days-pop" id="days-pop" role="dialog" aria-label="${esc(C.days.label)}">
     <h2>${esc(C.days.hint)}</h2><p>${esc(C.days.note)}</p>
-    <form id="days-form"><div class="days-bulk" role="group" aria-label="Selectare rapidă"><button type="button" class="btn btn-line btn-small" id="days-all">${esc(C.days.selectAll)}</button><button type="button" class="btn btn-line btn-small" id="days-none">${esc(C.days.selectNone)}</button></div><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayShort.format(asDate(d)))}</label>`).join('')}</div>
+    <form id="days-form"><div class="days-bulk" role="group" aria-label="Selectare rapidă"><button type="button" class="btn btn-line btn-small" id="days-all">${esc(C.days.selectAll)}</button><button type="button" class="btn btn-line btn-small" id="days-none">${esc(C.days.selectNone)}</button></div><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayAbbr.format(asDate(d)))}</label>`).join('')}</div>
     <div class="days-foot"><span id="days-count" aria-live="polite">${daysCountText(S.days.length)}</span><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
 }
 

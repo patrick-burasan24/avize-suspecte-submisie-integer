@@ -1110,3 +1110,13 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 #example-axis { min-width: 0; }
 #example-axis svg { display: block; width: 100%; height: auto; overflow: visible; }
 .spec-read { font-size: .9rem; line-height: 1.55; color: var(--ink-2); border-left: 3px solid var(--mark); padding-left: .8rem; }
+
+@media (max-width: 720px) {
+  .toolbar-in { gap: .4rem; }
+  .toolbar-in .btn-small { padding-inline: .75rem; }
+  /* pe telefon panoul de zile estompează restul paginii, ca nimic de dedesubt să nu se vadă pe lângă el */
+  .days-pop { box-shadow: var(--shadow-lift), 0 0 0 100vmax rgba(8, 12, 10, .45); }
+}
+
+@media (max-width: 400px) { .brand-logo img { height: 34px; } }
+@media (max-width: 350px) { .brand-logo img { height: 29px; } }
