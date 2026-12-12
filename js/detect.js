@@ -1,19 +1,5 @@
-// Detection engine for "Avize suspecte". Pure functions, no DOM: runs in the browser and in Node ≥ 20.
-//
-//   const avize = fromExport(json);            // one or more days, concatenated
-//   const stats = computeStats(avize);         // facts from the data itself (compute once)
-//   const res = detect(avize, settings, stats); // re-run on every slider change
-//
-// The app flags avize that deserve a look; it never accuses. Texts say "merită verificat".
-
 const BASE_MIN = Date.UTC(2026, 0, 1) / 60000;
 
-// ---------------------------------------------------------------------------------------------
-// Normalisation
-// ---------------------------------------------------------------------------------------------
-
-// Column names are matched after lower-casing, stripping diacritics and turning separators into "_",
-// so "Operator ID", "operator.id" and "operator_id" all match. First alias present wins.
 const ALIASES = {
   rand: ['rand', 'nr_rand', 'id_rand', 'row'],
   id: ['aviz_id', 'id_aviz', 'cod_aviz', 'aviz', 'nr_aviz'],
@@ -35,7 +21,6 @@ const ALIASES = {
 const clean = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
-// Enum values arrive as "auto" or as { cod: "auto", eticheta: "Auto" }; nested operator as { id, tip }.
 const code = (v) => {
   if (v && typeof v === 'object') v = v.cod ?? v.id ?? null;
   return v === '' || v === undefined ? null : v;
@@ -46,8 +31,7 @@ const toNum = (v) => {
   return Number.isFinite(n) ? n : null;
 };
 
-// "2026-05-06T02:00:28" -> minutes since 2026-01-01T00:00, read straight from the string (Date.UTC is
-// only arithmetic here), so the browser's timezone never shifts Romanian local time.
+// Read from the string, not Date, so the browser's timezone never shifts local time.
 export function parseMin(ts) {
   if (typeof ts !== 'string') return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}(?:\.\d+)?))?)?/.exec(ts);
@@ -84,7 +68,6 @@ function normalize(get, ziFallback, i) {
   };
 }
 
-// GET /avize/export -> { zi, coloane, randuri }. Unknown columns are ignored.
 export function fromExport(json) {
   const cols = (json?.coloane || []).map(clean);
   const idx = {};
@@ -95,8 +78,6 @@ export function fromExport(json) {
   return (json?.randuri || []).map((row, i) => normalize((k) => (idx[k] >= 0 ? row[idx[k]] : undefined), zi, i));
 }
 
-// Paginated lists (/vehicule/{id}/avize, /operatori/{id}/avize, /avize/{aviz_id}): pass `page.date`.
-// Nested objects are flattened one level: operator: { id, tip } -> operator_id, operator_tip.
 export function fromObjects(list) {
   return (list || []).map((o, i) => {
     const flat = {};
@@ -115,10 +96,6 @@ export function fromObjects(list) {
   });
 }
 
-// ---------------------------------------------------------------------------------------------
-// Formatting (Romanian)
-// ---------------------------------------------------------------------------------------------
-
 const nf = {};
 export function fmtNum(n, decimals = 0) {
   if (n == null || !Number.isFinite(n)) return '—';
@@ -126,7 +103,6 @@ export function fmtNum(n, decimals = 0) {
   return nf[decimals].format(n);
 }
 
-// 28.4 -> "28,4 m³"; 3.25 -> "3,25 m³"; 1234 -> "1234 m³"; 450000 -> "450.000 m³"
 export function fmtVol(v) {
   if (v == null || !Number.isFinite(v)) return '—';
   return `${fmtNum(v, Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2)} m³`;
@@ -134,7 +110,6 @@ export function fmtVol(v) {
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
-// Minutes (since 2026-01-01 or of the day, both work) -> "02:14"
 export function fmtTime(min) {
   if (min == null || !Number.isFinite(min)) return '—';
   const m = ((Math.floor(min) % 1440) + 1440) % 1440;
@@ -144,13 +119,11 @@ export function fmtTime(min) {
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august',
   'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 
-// "2026-05-06" -> "6 mai 2026"
 export function fmtDay(zi) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(zi || '');
   return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : '—';
 }
 
-// Romanian plural with numbers: 1 aviz, 2 avize, 20 de avize, 101 avize, 120 de avize.
 export function plural(n, one, many) {
   if (n === 1) return `1 ${one}`;
   const r = Math.abs(Math.round(n)) % 100;
@@ -161,12 +134,10 @@ const fmtX = (r) => fmtNum(r, 1);
 const fmtPct = (share) => `${fmtNum(share * 100, share < 0.1 ? 1 : 0)}%`;
 const whenOf = (a) => (a.zi ? `${fmtDay(a.zi).replace(/ \d{4}$/, '')}, ${fmtTime(a.min)}` : fmtTime(a.min));
 
-// 9.4 -> "9 minute"; 0.5 -> "mai puțin de un minut"
 function spanText(minutes) {
   if (minutes < 1) return 'mai puțin de un minut';
   return plural(Math.round(minutes), 'minut', 'minute');
 }
-// 200 -> "3 ore și 20 de minute"
 function durText(minutes) {
   if (minutes == null) return '—';
   if (minutes < 60) return spanText(minutes);
@@ -181,10 +152,6 @@ function distinct(avize, key) {
   return [...new Set(avize.map((a) => a[key]).filter((v) => v != null))];
 }
 const listIds = (ids, max = 6) => (ids.length ? ids.slice(0, max).join(', ') + (ids.length > max ? ` și încă ${ids.length - max}` : '') : '—');
-
-// ---------------------------------------------------------------------------------------------
-// Vocabulary
-// ---------------------------------------------------------------------------------------------
 
 export const TYPES = {
   volum: {
@@ -234,14 +201,8 @@ const MIJLOC = {
 };
 const mijlocInfo = (m) => MIJLOC[m] || { cu: `mijlocul „${m ?? 'necunoscut'}”`, avize: `avizele cu mijlocul „${m ?? 'necunoscut'}”` };
 
-// Status codes are not documented exactly; these substrings cover anulat / respins / expirat.
 const PROBLEM_STATUS = /anul|respin|expir/i;
 
-// ---------------------------------------------------------------------------------------------
-// Settings
-// ---------------------------------------------------------------------------------------------
-
-// Every setting: { value, min, max, step, label, help, detector }. Booleans have no min/max/step.
 export const DEFAULTS = {
   volumOn: { value: true, label: 'Volum peste capacitate', help: TYPES.volum.description, detector: 'volum' },
   capQuantile: {
@@ -302,7 +263,6 @@ export const DEFAULTS = {
   repMin: { value: 4, min: 3, max: 12, step: 1, detector: 'volumRepetat', label: 'De câte ori același volum', help: 'Câte avize ale aceluiași vehicul, în aceeași zi, cu exact același volum.' },
 };
 
-// Accepts DEFAULTS-shaped settings ({ key: { value } }) or flat values ({ key: value }); missing = default.
 function settingsOf(settings) {
   const out = {};
   for (const [k, d] of Object.entries(DEFAULTS)) {
@@ -312,11 +272,6 @@ function settingsOf(settings) {
   return out;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Statistics from the data
-// ---------------------------------------------------------------------------------------------
-
-// Linear-interpolated quantile of an ascending typed array.
 export function quantile(sorted, q) {
   const n = sorted.length;
   if (!n) return null;
@@ -359,7 +314,6 @@ export function computeStats(avize) {
     };
   }
 
-  // Gaps between consecutive avize of the same vehicle on the same day.
   const gaps = [];
   for (const list of vehMins.values()) {
     if (list.length < 2) continue;
@@ -371,9 +325,6 @@ export function computeStats(avize) {
   const g = Float64Array.from(gaps).sort();
   const vehGap = { count: g.length, median: quantile(g, 0.5), p5: quantile(g, 0.05), p1: quantile(g, 0.01) };
 
-  // Night by data: the contiguous block of hours around 03:00 where fewer than a quarter of the average
-  // hourly share of avize is issued. Falls back to 22:00–06:00 when there is too little data or the
-  // block is implausible (shorter than 3 or longer than 12 hours).
   const count = avize.length;
   const share = hourCount.map((c) => (count ? c / count : 0));
   const low = (h) => hourCount[h] < 0.25 * (count / 24);
@@ -405,18 +356,6 @@ function hoursLabel(hours) {
   return `${pad2(hours[0])}:00 și ${pad2((hours[hours.length - 1] + 1) % 24)}:00`;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Detection
-// ---------------------------------------------------------------------------------------------
-//
-// Score. Every finding carries `points` (0–90) from its own formula, written in `pointsText`.
-// One flag per aviz merges its findings (the strongest finding per type is kept):
-//     score = min(100, round(strongest + ½ × sum of the other findings))
-// so several independent signals add up, but one weak signal cannot reach "De verificat primul".
-// Level: score ≥ 70 -> 3, ≥ 45 -> 2, else 1.
-// A cancelled / rejected / expired aviz inside a cluster (cod, vehicul, noapte, operatori) adds 5 points
-// to that cluster's finding: cancelling and re-issuing is a common way to reuse paperwork.
-
 const byTime = (x, y) => x.min - y.min || x.rand - y.rand;
 
 function groupBy(avize, key, keep = () => true) {
@@ -431,7 +370,6 @@ function groupBy(avize, key, keep = () => true) {
   return map;
 }
 
-// Splits a time-sorted list into runs where consecutive avize are at most `gap` minutes apart.
 function chains(list, gap) {
   const out = [];
   let cur = [list[0]];
@@ -456,7 +394,7 @@ const ptsText = (p, why) => `${plural(p, 'punct', 'puncte')}: ${why}`;
 
 export function detect(avize, settings, stats = computeStats(avize)) {
   const S = settingsOf(settings);
-  const found = new Map(); // aviz -> Map(type -> finding)
+  const found = new Map();
   const groups = {};
   const thresholds = {};
   const timed = avize.filter((a) => a.min != null);
@@ -471,13 +409,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   };
 
-  // a. volum — threshold per mijloc = max(p_q of the ordinary volumes, Q3 + k·IQR), from that mijloc's own
-  // volumes. "Ordinary" = at most Q3 + 3·IQR (Tukey's far-out fence), so a handful of absurd volumes cannot
-  // drag the quantile up with them (a plain p99 breaks once more than 1% of rows are outliers, which
-  // happens on small mijloace like atelaj). The quantile follows the ceiling most avize respect; the
-  // Q3 + k·IQR fence keeps a full but legal load just above that ceiling from being flagged.
-  // Under 8 avize for a mijloc no threshold is set.
-  // Points: 45 at the threshold, +35 per extra multiple of the threshold, max 90 (2× -> 80).
   thresholds.volum = {};
   for (const [m, st] of Object.entries(stats.mijloc)) {
     const info = mijlocInfo(m);
@@ -486,9 +417,10 @@ export function detect(avize, settings, stats = computeStats(avize)) {
       continue;
     }
     const iqr = st.q3 - st.q1;
+    // Quantile only of volumes under Q3 + 3·IQR, so a few absurd values cannot drag it up.
     const cap = st.q3 + 3 * iqr;
     let n = 0;
-    while (n < st.values.length && st.values[n] <= cap) n++; // values are sorted
+    while (n < st.values.length && st.values[n] <= cap) n++;
     const ordinary = st.values.subarray(0, n);
     const pq = quantile(ordinary, S.capQuantile);
     const fence = st.q3 + S.capIqrK * iqr;
@@ -526,8 +458,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // b. cod — the same aviz_id on more than one row across everything loaded.
-  // Points: 55 for two rows, +10 per extra row, +10 if on different vehicles, +5 if on different days, max 90.
   thresholds.cod = { sursa: 'Un aviz se emite o singură dată, așa că orice cod care apare pe cel puțin două rânduri este semnalat.' };
   if (S.codOn) {
     for (const [id, list] of groupBy(avize, 'id')) {
@@ -560,10 +490,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // c. vehicul — chains of avize of the same vehicle at most vehWindow minutes apart.
-  // A chain of ≥ vehMin avize is flagged; a shorter chain only if two avize are ≤ vehPairGap apart.
-  // Points (chain): 45 + 7 per aviz beyond two, +10 if on average ≤ 3 minutes apart, max 90.
-  // Points (pair rule): 35.
   const vg = stats.vehGap;
   const usual = vg.median != null ? `De obicei, între două avize ale aceluiași vehicul trec ${durText(vg.median)}; doar 5% dintre pauze sunt sub ${durText(vg.p5)}. ` : '';
   thresholds.vehicul = {
@@ -612,11 +538,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // d. noapte — series of night avize from the same operator or the same provenance,
-  // consecutive gaps ≤ nightGap, length ≥ nightMin. Night hours come from the data (see computeStats).
-  // Points: 35 + 7 per aviz beyond three, +10 if on average ≤ 5 minutes apart, +10 if the whole series
-  // falls between 00:00 and 05:00, max 85. A series not entirely in that deep night is capped at 60: the
-  // evening edge (21–23 h) is where big operators legitimately finish their day.
   let nightHours = stats.nightHours;
   if (!S.nightAuto) {
     nightHours = [];
@@ -671,8 +592,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // e1. operatori (off by default) — same vehicle on avize of ≥ opMin distinct operators within opWindow
-  // minutes (sliding window). Points: 40 + 10 per operator beyond three, max 75.
   thresholds.operatori = { window: S.opWindow, min: S.opMin, sursa: `Semnalăm un vehicul care apare pe avizele a cel puțin ${plural(S.opMin, 'operator', 'operatori')} diferiți în ${spanText(S.opWindow)}.` };
   if (S.operatoriOn) {
     for (const [veh, list] of vehGroups) {
@@ -715,8 +634,6 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // e2. volumRepetat (off by default) — same vehicle, same day, exactly the same volume ≥ repMin times.
-  // Points: 30 + 5 per repeat beyond four, max 60.
   thresholds.volumRepetat = { min: S.repMin, sursa: `Semnalăm un vehicul cu cel puțin ${plural(S.repMin, 'aviz', 'avize')} în aceeași zi cu exact același volum.` };
   if (S.volumRepetatOn) {
     for (const [veh, list] of vehGroups) {
@@ -750,7 +667,7 @@ export function detect(avize, settings, stats = computeStats(avize)) {
     }
   }
 
-  // Merge findings into one flag per aviz.
+  // score = min(100, strongest + ½ × the rest); level 3 from 70, 2 from 45.
   const flags = [];
   for (const [aviz, m] of found) {
     const findings = [...m.values()].sort((x, y) => y.points - x.points);
@@ -770,7 +687,7 @@ export function detect(avize, settings, stats = computeStats(avize)) {
 
   const byType = {};
   for (const t of Object.keys(TYPES)) byType[t] = [];
-  for (const f of flags) for (const x of f.findings) byType[x.type].push(f); // flags already sorted
+  for (const f of flags) for (const x of f.findings) byType[x.type].push(f);
   const byAviz = new Map(flags.map((f) => [f.aviz, f]));
 
   return { flags, byType, byAviz, groups, stats, thresholds, settings: S };

@@ -1,7 +1,3 @@
-// Entry animation: a day of avize falls onto a 24 h axis, a scan line sweeps across,
-// and the few suspicious clusters light up red. Once per session, skippable,
-// never shown with reduced motion. Colours come from the palette variables (paper, ink, route red).
-
 const KEY = 'avize-suspecte.intrare';
 
 export function playSplash(force = false) {
@@ -37,7 +33,6 @@ export function playSplash(force = false) {
   size();
   addEventListener('resize', size);
 
-  // A day's rhythm: few avize at night, most between 08 and 19.
   const weight = (h) => (h < 5 || h >= 22 ? 0.05 : h < 7 ? 0.3 : h < 9 ? 0.75 : h < 19 ? 1 : 0.45);
   const hours = Array.from({ length: 24 }, (_, h) => weight(h));
   const total = hours.reduce((s, v) => s + v, 0);
@@ -48,7 +43,6 @@ export function playSplash(force = false) {
   };
   const N = W < 600 ? 520 : 1100;
   const ticks = Array.from({ length: N }, () => ({ m: pickMinute(), t0: 0.1 + Math.random() * 1.0, sus: false }));
-  // Suspicious clusters: a night series and a few "same truck in minutes" bursts.
   for (const [c, k] of [[130, 5], [512, 7], [903, 6], [1338, 5]]) {
     for (let i = 0; i < k; i++) ticks.push({ m: c + i * 2.2, t0: 0.3 + Math.random() * 0.8, sus: true });
   }
@@ -64,7 +58,6 @@ export function playSplash(force = false) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     const x = (m) => band.x + (m / 1440) * band.w;
-    // night shading and hour labels
     ctx.fillStyle = C.night;
     ctx.fillRect(x(0), band.y - band.h, x(300) - x(0), band.h);
     ctx.fillRect(x(1320), band.y - band.h, x(1440) - x(1320), band.h);

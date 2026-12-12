@@ -6,18 +6,16 @@
   <title>SilvaRoScan</title>
   <meta name="description" content="SilvaRoScan găsește automat avizele de transport de lemn care merită verificate și explică de ce. Date SUMAL pseudonimizate, ZebraHack 4.0.">
   <meta name="theme-color" content="#eef1ea">
-  <!-- tema se pune înainte de stiluri, ca pagina să nu clipească în cealaltă culoare -->
+  <!-- tema se pune înainte de stiluri, ca pagina să nu clipească -->
   <script>try { var t = JSON.parse(localStorage.getItem('avize-suspecte.tema')); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }</script>
   <link rel="icon" href="assets/logo-mark.png?v=2" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="assets/logo-mark.png?v=2">
-  <!-- Archivo cu axa de lățime (wdth), ca pe site-ul de referință. Dacă Google Fonts nu răspunde, rămâne fața locală din assets/fonts. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <!-- Modele (hașuri) folosite de grafice: noaptea și barele. Rămâne în pagină, nu ascuns cu display:none, ca să poată fi referit. -->
   <svg class="sprite" aria-hidden="true" focusable="false"><defs>
     <pattern id="p-night" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="rgba(23,35,28,.05)"/><path d="M0 0V6" stroke="rgba(23,35,28,.22)" stroke-width="1"/></pattern>
     <pattern id="p-route" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="5" height="5" fill="rgba(52,64,143,.28)"/><path d="M0 0V5" stroke="#34408f" stroke-width="1.5"/></pattern>
@@ -26,7 +24,6 @@
   <a class="skip-link" href="#main">Sari la conținut</a>
   <header class="site-header" id="site-header">
     <a class="brand" href="#/" aria-label="SilvaRoScan, pagina de început">
-      <!-- sigla cu text, în varianta potrivită temei: deschisă pe hârtie, inversă pe fundalul închis -->
       <span class="brand-logo" aria-hidden="true">
         <img class="logo-light" src="assets/logo.png" width="1352" height="256" alt="">
         <img class="logo-dark" src="assets/logo-reverse.png" width="1352" height="256" alt="">

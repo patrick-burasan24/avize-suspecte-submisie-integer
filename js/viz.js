@@ -1,14 +1,8 @@
-// SVG desenat de mână: banda zilei, axa zilei cu lupă pe minute, bare și linii.
-// Culorile și grosimile vin din css/app.css (clasele tk, night, bar-n etc.), nu din cod;
-// modelele de hașură (#p-night, #p-route, #p-mark) sunt în index.html.
-// Toate intrările sunt minute din zi (0–1439). Orele de noapte vin din date (stats).
-
 const pad2 = (n) => String(n).padStart(2, '0');
 const f1 = (n) => Number(n).toFixed(1);
 export const hhmm = (m) => `${pad2(Math.floor(m / 60) % 24)}:${pad2(Math.floor(m % 60))}`;
 const fmt = (v) => v.toLocaleString('ro-RO');
 
-// Contiguous night spans in hours, e.g. [22,23,0,1,2,3,4] -> [[0,5],[22,24]]
 function nightSpans(hours) {
   const set = new Set(hours);
   const spans = [];
@@ -25,7 +19,6 @@ function nightRects(hours, x, y, h) {
   return nightSpans(hours).map(([a, b]) => `<rect class="night" x="${f1(x(a * 60))}" y="${y}" width="${f1(x(b * 60) - x(a * 60))}" height="${h}"/>`).join('');
 }
 
-// Small strip for a table row: the vehicle's whole day, flagged avize in vermilion.
 export function strip(normal, flagged, nightHours, w = 180, h = 18) {
   const x = (m) => (m / 1440) * w;
   const ticks = (list, cls) => list.map((m) => `<line class="${cls}" x1="${f1(x(m))}" x2="${f1(x(m))}" y1="2" y2="${h - 2}"/>`).join('');
@@ -33,7 +26,6 @@ export function strip(normal, flagged, nightHours, w = 180, h = 18) {
   return `<svg class="strip" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${label}">${nightRects(nightHours, x, 0, h)}<line class="ax-base" x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}"/>${ticks(normal, 'tk')}${ticks(flagged, 'tk tk-f')}</svg>`;
 }
 
-// Day axis 00–24 with an optional zoom band on [from, to] minutes, drawn at minute scale.
 export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, title = 'Ziua vehiculului', interactive = false) {
   const top = 18, bandH = 34;
   const x = (m) => (m / 1440) * W;
@@ -45,7 +37,6 @@ export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, ti
   }
   normal.forEach((m, k) => { g += `<line class="tk" style="--i:${k}" x1="${f1(x(m))}" x2="${f1(x(m))}" y1="${top + 6}" y2="${top + bandH - 6}"/>`; });
   flagged.forEach((m, k) => { g += `<line class="tk tk-f" style="--i:${k}" x1="${f1(x(m))}" x2="${f1(x(m))}" y1="${top + 3}" y2="${top + bandH - 3}"/>`; });
-  // Clickable points (the pane): each minute with an aviz links to the avizele of that time.
   const hit = (m, cx, cy) => `<circle class="chart-hit" cx="${f1(cx)}" cy="${f1(cy)}" r="10" fill="transparent" tabindex="0" role="button" data-minute="${m}" aria-label="Vezi avizele de la ${hhmm(m)}"><title>${hhmm(m)} — selectează pentru detalii</title></circle>`;
   if (interactive) for (const m of new Set([...normal, ...flagged])) g += hit(m, x(m), top + bandH / 2);
   let height = top + bandH + 4;
@@ -74,7 +65,6 @@ export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, ti
   return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="${interactive ? 'group' : 'img'}" aria-label="${title}: ${flagged.length} avize semnalate și ${normal.length} obișnuite${zoom ? `, seria mărită ${hhmm(zoom.from)}–${hhmm(zoom.to)}` : ''}">${g}</svg>`;
 }
 
-// 24 vertical bars (avize per hour), hatched like a scale bar; flagged counts get their own strip below.
 export function hourBars(counts, flaggedCounts, nightHours, W = 640, interactive = false) {
   const fH = 44, top = 10, b = 24, left = 44, plotH = 156, plotW = W - left - 4;
   const H = top + plotH + b + fH + 8;
@@ -84,7 +74,6 @@ export function hourBars(counts, flaggedCounts, nightHours, W = 640, interactive
   const bw = plotW / 24;
   const y = (v) => top + plotH - (v / max) * plotH;
   const fy0 = top + plotH + b + 14, fh = fH - 14;
-  // whole plot hatched, by request; nightHours only feeds the aria label
   let g = [[0, 24]].map(([a, c]) => `<rect class="night" x="${f1(left + a * bw)}" y="${top}" width="${f1((c - a) * bw)}" height="${plotH}"/><rect class="night" x="${f1(left + a * bw)}" y="${fy0}" width="${f1((c - a) * bw)}" height="${fh}"/>`).join('');
   for (const v of [0, max / 2, max].map(Math.round)) g += `<line class="ax-grid-soft" x1="${left}" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="ax" x="${left - 6}" y="${f1(y(v) + 4)}" text-anchor="end">${v.toLocaleString('ro-RO')}</text>`;
   g += `<text class="ax" x="${left}" y="${fy0 - 4}">Semnalate pe oră (cel mult ${fmax.toLocaleString('ro-RO')})</text><line class="ax-grid" x1="${left}" x2="${W}" y1="${fy0 + fh}" y2="${fy0 + fh}"/>`;
@@ -106,7 +95,6 @@ export function hourBars(counts, flaggedCounts, nightHours, W = 640, interactive
   return `<svg viewBox="0 0 ${W} ${H}" role="${interactive ? 'group' : 'img'}" aria-label="Avize pe oră. Cele mai multe la ${pad2(peak)}:00 (${fmt(counts[peak])}). Noaptea: ${fmt(night)}. Semnalate: ${fmt(fTotal)}${fTotal ? `, cele mai multe la ${pad2(fPeak)}:00` : ''}.">${g}</svg>`;
 }
 
-// Two-day hourly comparison as two lines: day A solid ink with square marks, day B route ink with round marks.
 export function hourLines(a, b, nightHours, W = 640) {
   const H = 200, left = 44, plotW = W - left - 8, plotH = H - 34;
   const max = Math.max(...a, ...b, 1);
@@ -123,7 +111,6 @@ export function hourLines(a, b, nightHours, W = 640) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră, cele două zile comparate: ${fmt(sum(a))} față de ${fmt(sum(b))} avize.">${g}</svg>`;
 }
 
-// Horizontal bars as HTML rows: [{ label, value, text }]. { flag: true } draws them in the flagged ink.
 export function hbars(rows, { flag = false } = {}) {
   const max = Math.max(...rows.map((r) => r.value), 1);
   return `<div class="hbars${flag ? ' is-flag' : ''}">${rows.map((r, i) => `<div class="hbar"><span>${r.label}</span><span class="track"><i style="width:${((r.value / max) * 100).toFixed(1)}%;--i:${i}"></i></span><b>${r.text}</b></div>`).join('')}</div>`;

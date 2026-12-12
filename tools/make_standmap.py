@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the illustrative forest-management ("amenajament silvic") stand maps used by the app.
-
-Seeded, so the output is reproducible. It draws no real place and carries no data:
-parcels tinted by species, hatching for conifers, a dot screen for pine, brown contours,
-a stream and a forest road drawn along parcel limits, parcel numbers with species codes.
-
-Outputs:
-  <out_dir>/js/standmap.js           the hero: inline SVG, colours from css/app.css classes, labels, draw animation
-  <out_dir>/assets/stand-band.svg    a wide, short strip used behind the page titles: self-contained, no text
-
-Usage, from the project root (rewrites both files, identical output for the same seed):
-  python3 tools/make_standmap.py .
-"""
+"""Generates js/standmap.js and assets/stand-band.svg (seeded). Usage: python3 tools/make_standmap.py ."""
 import math
 import random
 import sys
@@ -141,7 +129,6 @@ def build(seed, x0, x1, y0, y1, cols, rows, split_p, hills, stream_row, road_row
                 n_stream=len(stream_keys) - 1, n_road=len(road_keys) - 1)
 
 
-# ---------------------------------------------------------------- hero (inline, classes)
 hero = build(SEED, -60.0, 1660.0, -60.0, 960.0, 8, 5, 0.38,
              hills=[(1210, 330, 46, 56, 10, 1.22, 0.8, 0.4), (360, 690, 44, 60, 8, 1.1, 0.88, 2.1)],
              stream_row=3, road_row=1)
@@ -172,7 +159,6 @@ out.append('<g class="ua-labels">' + "".join(labels) + '</g>')
 out.append('</svg>')
 hero_svg = "".join(out)
 
-# ---------------------------------------------------------------- band (standalone SVG file, no text)
 band = build(SEED + 7, -40.0, 1640.0, -40.0, 280.0, 16, 3, 0.3,
              hills=[(1180, 120, 20, 26, 10, 1.7, 0.9, 0.3), (300, 150, 18, 26, 8, 1.5, 0.9, 1.7)],
              stream_row=2, road_row=1, jitter=0.24)
@@ -203,9 +189,7 @@ band_svg = (
 
 out_dir = sys.argv[1]
 header = (
-    "// Fundal ilustrativ pentru prima pagină: o hartă de amenajament silvic (parcele cu specii, hașuri,\n"
-    "// curbe de nivel, pârâu, drum). Generată o singură dată de un script cu sămânță fixă\n"
-    f"// (seed {SEED}); nu arată un loc real și nu poartă date. Culorile vin din css/app.css.\n"
+    "// Generat de tools/make_standmap.py; nu edita manual.\n"
 )
 with open(f"{out_dir}/js/standmap.js", "w", encoding="utf-8") as f:
     f.write(header + "export const STAND_MAP = `" + hero_svg + "`;\n")

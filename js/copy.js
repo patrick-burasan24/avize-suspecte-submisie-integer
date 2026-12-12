@@ -1,12 +1,3 @@
-// All user-facing Romanian text for "SilvaRoScan".
-// Placeholders in {acolade} are filled in by the code. Keys ending in "Html" may contain
-// <strong>, <em> and <a> only; every other value is plain text.
-//
-// Romanian plurals with numbers: 1 aviz · 2–19 avize · 20+ "de avize" (20 de avize,
-// 100 de avize), except when the last two digits are 01–19 (101 avize, 112 avize).
-// Where a count can pass 19, use the "…De" variant of a template, or the forms in `plural`.
-// Numbers in Romanian format: 22.000 (dot for thousands), 2,5 (comma for decimals).
-
 export const COPY = {
   app: {
     name: 'SilvaRoScan',
@@ -34,8 +25,6 @@ export const COPY = {
     operator: 'Istoric operator',
   },
 
-  // The four known situation types. Short labels go on filter chips and group headers;
-  // `long` is the full name; `explain` is the one-line plain explanation.
   tipuri: {
     volum: {
       short: 'Volum prea mare',
@@ -61,8 +50,6 @@ export const COPY = {
     },
   },
 
-  // "De ce e suspect": one sentence per flag, with the numbers that back it.
-  // The vehiculRapid sentence follows the brief's own example word for word.
   motive: {
     volum: '{volum} m³ declarați pe {mijloc}. Majoritatea avizelor pentru {mijloc} au sub {prag} m³.',
     codRepetat: 'Codul {cod} apare pe {n} avize. Un aviz se emite o singură dată.',
@@ -85,7 +72,6 @@ export const COPY = {
       stripNote: 'Ilustrație: o zi de avize, pe ore. Fiecare liniuță înseamnă câteva sute; în roșu, cele care merită verificate.',
     },
 
-    // Exemplul din pagina de început: un aviz inventat, marcat ca ilustrativ.
     exemplu: {
       tag: 'Exemplu ilustrativ',
       title: 'Așa arată un aviz semnalat',
@@ -93,7 +79,6 @@ export const COPY = {
       night: 'noapte',
     },
 
-    // Legenda foii de hartă: doar semnele care apar în aplicație.
     legenda: {
       title: 'Legendă',
       label: 'Legenda semnelor din aplicație',
@@ -166,7 +151,6 @@ export const COPY = {
 
     sursa: {
       title: 'De unde vin datele',
-      // Cele patru paragrafe de mai jos se împart pe două foi: primele două, apoi ultimele două.
       insetTitles: ['SUMAL și API-ul ZebraHack', 'Coduri și ore'],
       paragraphs: [
         'Avizele vin din SUMAL, sistemul în care se înregistrează transporturile de lemn, prin API-ul de date ZebraHack 4.0.',
@@ -253,7 +237,6 @@ export const COPY = {
         button: 'Înapoi la lista avizelor',
       },
     },
-    // Keys match ApiError.kind in js/api.js.
     errors: {
       retea: {
         title: 'Avizele nu s-au descărcat',
@@ -348,7 +331,6 @@ export const COPY = {
     },
   },
 
-  // Ghidul paginii Avize semnalate: câte o frază pe pas, în ordinea în care lucrezi.
   ghid: {
     button: 'Cum se folosește',
     short: 'Ghid',
@@ -458,7 +440,6 @@ export const COPY = {
     necunoscut: 'mijloc necunoscut',
   },
 
-  // Forms for counted nouns: [1, 2–19, 20+ with "de"].
   plural: {
     aviz: ['aviz', 'avize', 'de avize'],
     zi: ['zi', 'zile', 'de zile'],

@@ -1,12 +1,3 @@
-/* =========================================================
-   SilvaRoScan · „Harta de amenajament silvic”
-   Hârtie de hartă rece, tuș, hașuri, curbe de nivel, tuș de topograf
-   pentru avizele obișnuite, roșu de marcaj pentru cele semnalate.
-   Tipografie: Archivo în mai multe lățimi (axa wdth, din Google Fonts),
-   cu fața locală (doar wght) ca rezervă.
-   ========================================================= */
-
-/* Rezervă locală: aceeași familie, fără axa de lățime. Se folosește doar dacă Google Fonts nu răspunde. */
 @font-face {
   font-family: "Archivo Local";
   font-style: normal;
@@ -23,14 +14,12 @@
   src: url("../assets/fonts/archivo-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Fonturi de rezervă cu lățimi potrivite cu Archivo: textul nu se reașază când se încarcă fontul. */
 @font-face { font-family: "Archivo Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 400; size-adjust: 98.4%; }
 @font-face { font-family: "Archivo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 98%; }
 @font-face { font-family: "Archivo H1 Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 116.8%; }
 @font-face { font-family: "Archivo H2 Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 112.7%; }
 
 :root {
-  /* hârtie și tuș */
   --paper: #eef1ea;
   --sheet: #f8f9f5;
   --field: #ffffff;
@@ -38,20 +27,17 @@
   --ink-2: #4a574e;
   --rule: #b3bdb5;
   --rule-soft: #d5dcd5;
-  /* nuanțe de specii: doar în fundalul ilustrativ */
   --mo: #6b998b; --br: #86ae9f; --fa: #9cc27c; --st: #d8bd6a; --pi: #8eab6b; --ca: #b9d19a; --xx: #c9d0c6;
-  /* semne convenționale */
   --contour: #9a6b3f;
   --water: #2f6f9f;
-  --route: #34408f;          /* avize obișnuite: tuș de topograf */
-  --mark: #c1401f;           /* aviz semnalat, gravitate (5,2:1 cu text alb) */
-  --mark-hi: #a6361a;        /* text roșu pe hârtie și pe foaie */
+  --route: #34408f;
+  --mark: #c1401f;
+  --mark-hi: #a6361a;
   --mark-tint: rgba(193, 64, 31, .08);
-  --on-ink: #ffffff;         /* text pe fundal de tuș */
-  --sel: var(--sel);            /* rândul ales */
-  --warn-ink: #5e4500; --warn-bg: #fbedb8; --warn-line: #c9a43a;   /* singurul semn în afara paletei: date demonstrative */
+  --on-ink: #ffffff;
+  --sel: var(--sel);
+  --warn-ink: #5e4500; --warn-bg: #fbedb8; --warn-line: #c9a43a;
 
-  /* stările de verificare: niciodată roșu (roșul e gravitate); fiecare stare are culoarea ei */
   --ws-working: #b8780b; --ws-working-bg: #fbedc8; --ws-working-ink: #5e3a00;
   --ws-done: #2f7a4a;    --ws-done-bg: #dcecdd;    --ws-done-ink: #1b4d2d;
   --ws-rejected: #7d8580; --ws-rejected-bg: #e3e6e1; --ws-rejected-ink: #3e4640;
@@ -77,8 +63,6 @@
   color-scheme: light;
 }
 
-/* ---------- Mod întunecat: aceeași hartă, citită la lampă ----------
-   Tușul devine deschis, hârtia închisă; roșul și albastrul se deschid ca să păstreze contrastul. */
 :root[data-theme="dark"] {
   --paper: #1b231e;
   --sheet: #212a24;
@@ -103,13 +87,12 @@
   --shadow-lift: 0 2px 3px rgba(0, 0, 0, .35), 0 18px 34px -16px rgba(0, 0, 0, .8);
   color-scheme: dark;
 }
-/* Fundalul ilustrativ rămâne o hartă tipărită pe hârtie deschisă, doar estompată */
+/* hărțile păstrează paleta deschisă, doar estompată */
 :root[data-theme="dark"] :is(.hero-map, .head-map) {
   --paper: #eef1ea; --sheet: #f8f9f5; --ink: #17231c; --contour: #9a6b3f; --water: #2f6f9f;
   filter: brightness(.52) saturate(.7);
 }
 :root[data-theme="dark"] .site-footer { background: #141a16; }
-/* hașurile din grafice urmează tușul și culorile temei */
 #p-night rect { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
 #p-night path { stroke: color-mix(in srgb, var(--ink) 22%, transparent); }
 #p-route rect { fill: color-mix(in srgb, var(--route) 28%, transparent); }
@@ -118,7 +101,6 @@
 #p-mark path { stroke: var(--mark); }
 html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: background-color .25s ease, border-color .25s ease, color .25s ease, fill .25s ease !important; }
 
-/* ---------- Bază ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { scroll-padding-top: calc(var(--header-h) + 64px); -webkit-tap-highlight-color: rgba(193, 64, 31, .15); -webkit-text-size-adjust: 100%; }
@@ -149,12 +131,10 @@ button { cursor: pointer; }
 .field-error { color: var(--mark-hi); font-size: .9rem; font-weight: 600; margin: 0 0 .5rem; }
 .i { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Etichete: litere mici, late și spațiate, ca pe o foaie de hartă */
 .lbl, .list th, .facts dt, .ev dt, .cmp thead th, .pane h3, .tool-label, .legend-title, .badge, .entity-sum dt {
   font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; font-variation-settings: "wdth" 110;
 }
 
-/* ---------- Butoane și linkuri ---------- */
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .55em;
   min-height: 48px; padding: .65rem 1.3rem; border: 1.5px solid var(--ink); border-radius: var(--radius);
@@ -180,7 +160,6 @@ button { cursor: pointer; }
 .badge { display: inline-block; padding: 1px 7px; border: 1.2px solid currentColor; border-radius: var(--tick); line-height: 1.5; white-space: nowrap; }
 .badge-warn { color: var(--warn-ink); background: var(--warn-bg); border-color: var(--warn-line); }
 
-/* ---------- Antet: hârtie, linie dublă de tuș ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 1000; height: var(--header-h);
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -204,7 +183,6 @@ button { cursor: pointer; }
 .main-nav a:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .main-nav a:hover::after { transform: scaleX(.35); }
 .main-nav a[aria-current="page"]::after { transform: scaleX(1); }
-/* Comutator lumină / întuneric: o șină cu soare și lună, cursorul alunecă peste semnul activ */
 .brand { order: 0; } .main-nav { order: 1; } .theme-switch { order: 2; } .menu-toggle { order: 3; }
 .theme-switch { position: relative; flex: none; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; width: 64px; height: 34px; margin: 5px 0 5px .5rem; padding: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--field); color: var(--ink-2); cursor: pointer; }
 .theme-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(50% - 4px); height: calc(100% - 4px); border-radius: var(--tick); background: var(--ink); transition: transform .3s var(--ease); }
@@ -219,7 +197,6 @@ button { cursor: pointer; }
 .nav-open .menu-toggle span:nth-child(2) { opacity: 0; }
 .nav-open .menu-toggle span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
 
-/* Bara de lucru de sub antet: zilele analizate și pragurile */
 .toolbar { background: var(--sheet); border-bottom: 1px solid var(--rule); }
 .toolbar-in { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; max-width: 1760px; margin: 0 auto; padding: .55rem var(--gutter); }
 .tool-label { color: var(--ink-2); }
@@ -248,7 +225,6 @@ abbr.lbl-short { text-decoration: none; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; background: var(--warn-bg); color: var(--warn-ink); border-bottom: 1px solid var(--warn-line); padding: .5rem var(--gutter); font-size: .9rem; font-weight: 600; }
 .demo-bar .link-btn { margin-left: auto; color: var(--warn-ink); text-decoration-color: var(--warn-ink); }
 
-/* ---------- Corp ---------- */
 main { flex: 1 0 auto; width: 100%; max-width: 1760px; margin: 0 auto; padding: 0 var(--gutter) 3.5rem; }
 main.is-intro { max-width: none; padding: 0; }
 @media (prefers-reduced-motion: no-preference) {
@@ -262,7 +238,6 @@ main.is-intro { max-width: none; padding: 0; }
 @keyframes lift { from { opacity: 0; transform: translateY(14px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Titlul ecranelor de lucru: un cartuș peste o fâșie de hartă de amenajament, cu linie dublă ca pe rama unei hărți */
 .sheet-head {
   position: relative; isolation: isolate; display: flex; align-items: center; min-height: 150px; margin: 1.6rem 0 1.3rem;
   border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; background: var(--paper);
@@ -280,7 +255,6 @@ main.is-intro { max-width: none; padding: 0; }
 .head-sub { margin: 0; font-size: .93rem; color: var(--ink-2); }
 .head-cartouche .badge { margin-top: .7rem; }
 
-/* Filtre și comutator */
 .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-bottom: 1rem; }
 .chip {
   display: inline-flex; align-items: center; gap: .55rem; min-height: 40px; padding: .3rem .85rem;
@@ -300,20 +274,16 @@ main.is-intro { max-width: none; padding: 0; }
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 @media (pointer: coarse) { .chip { min-height: 44px; } .seg button { min-height: 44px; } }
 
-/* Foaie (panou): pătrat, încadrat în tuș */
 .panel { position: relative; background: var(--sheet); border: 1.5px solid var(--ink); min-width: 0; }
 
-/* ---------- Lista avizelor semnalate ---------- */
 .work { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 1rem; align-items: start; }
 .table-wrap { padding: 0 .75rem .75rem; }
-/* Foile principale au linie dublă, ca rama unei hărți: un inel de hârtie, apoi unul de tuș */
 .table-wrap.panel, .pane.panel { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
 table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing: 0 4px; font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .list thead th {
   position: sticky; top: calc(var(--header-h) + 3px); z-index: 2; text-align: left; white-space: nowrap; vertical-align: bottom;
   background: var(--sheet); padding: .85rem var(--cp) .5rem; border-bottom: 1px solid var(--ink);
 }
-/* the stuck head sits flush under the header's double rule and covers the sheet's side margins, so no row shows past it */
 .table-wrap .list thead th:first-child { box-shadow: -.75rem 0 0 var(--sheet), -.75rem -4px 0 var(--sheet), 0 -4px 0 var(--sheet); }
 .table-wrap .list thead th:last-child { box-shadow: .75rem 0 0 var(--sheet), .75rem -4px 0 var(--sheet), 0 -4px 0 var(--sheet); }
 .table-wrap .list thead th { box-shadow: 0 -4px 0 var(--sheet); }
@@ -333,7 +303,6 @@ table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing
 .list tbody tr:hover > td { border-color: var(--ink); }
 .list tbody tr.is-sel { outline: 2px solid var(--mark); outline-offset: -2px; }
 .list tbody tr.is-sel > td { background: var(--sel); border-color: transparent; }
-/* în istoric, rândurile semnalate au nuanța și un chenar subțire în roșul de marcaj; chenarul gros rămâne pentru rândul ales din listă */
 .list.static tbody tr.is-flag > td { background: var(--sel); border-color: rgba(193, 64, 31, .35); }
 .list tbody tr.is-sel .code, .list.static tbody tr.is-flag .code { color: var(--mark-hi); }
 .list.static tbody tr { cursor: default; }
@@ -360,7 +329,6 @@ table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing
 .strip { display: block; }
 .more { display: flex; justify-content: center; padding: 1rem 0 .25rem; }
 
-/* Fișa avizului: o fereastră temporară peste listă; lista rămâne în spate, estompată */
 .work { grid-template-columns: minmax(0, 1fr); }
 .pane {
   position: fixed; inset: 0; z-index: 1100; margin: auto; width: min(780px, calc(100% - 2rem)); height: min(920px, calc(100dvh - 3rem));
@@ -370,19 +338,16 @@ table.list { --cp: .7rem; width: 100%; border-collapse: separate; border-spacing
 }
 .pane.panel { box-shadow: var(--shadow-lift), 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
 .pane.open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .28s var(--ease); }
-/* Sertarul cu praguri: sub header, din dreapta; pe ecrane late lista se strânge lângă el */
 .thr-drawer {
   position: fixed; top: var(--header-h); right: 0; bottom: 0; z-index: 900; width: min(460px, 100%);
   display: grid; align-content: start; gap: .6rem; padding: 0 1.2rem 2rem; overflow: auto; overscroll-behavior: contain;
   border-width: 0 0 0 1.5px; box-shadow: var(--shadow-lift);
 }
-/* Sertarul intră din dreapta, conținutul apare imediat după; la închidere iese pe același drum, mai repede */
 .thr-drawer.enter { animation: drawer-in .34s var(--ease) both; }
 .thr-drawer.enter > :not(.thr-bar) { animation: rise .32s var(--ease) both .12s; }
 .thr-drawer.leaving { animation: drawer-out .22s var(--ease-in) both; pointer-events: none; }
 @keyframes drawer-in { from { transform: translateX(100%); box-shadow: none; } }
 @keyframes drawer-out { to { transform: translateX(100%); box-shadow: none; } }
-/* the list widens on the drawer's own curve: fast out on close, eased in on open */
 @media (min-width: 1100px) { main { transition: padding-right .22s var(--ease-in); } html.thr-on main { transition: padding-right .34s var(--ease); } }
 .thr-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.2rem; padding: .7rem 1.2rem; background: var(--sheet); }
 .thr-bar h2 { margin: 0; font-size: 1.35rem; }
@@ -409,7 +374,6 @@ html.pane-open .pane-scrim { opacity: 1; visibility: visible; transition: opacit
 .ev dt { padding-right: 1rem; color: var(--ink-2); }
 .ev dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
-/* Ziua vehiculului: foaie încadrată, cu axa orelor */
 .dayline { position: relative; background: var(--sheet); border: 1.5px solid var(--ink); padding: .8rem .9rem; box-shadow: var(--shadow); }
 .dayline-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .1rem .8rem; font-size: .85rem; margin-bottom: .55rem; }
 .dayline-head b { font-weight: 800; font-variation-settings: "wdth" 108; }
@@ -435,7 +399,6 @@ html.pane-open .pane-scrim { opacity: 1; visibility: visible; transition: opacit
 .acts { display: flex; flex-wrap: wrap; gap: .6rem; }
 kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: var(--tick); padding: 0 .35rem; background: var(--field); }
 
-/* Pragurile: în panou, nu în fereastră */
 .thr-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem .9rem; margin-bottom: .35rem; }
 .thr-head h2 { font-size: 1.35rem; margin: 0; }
 .thr-head p { margin: 0; color: var(--ink-2); font-size: .88rem; flex: 1 1 100%; }
@@ -453,7 +416,6 @@ kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px
 #thr-derived { margin: .9rem 0 0; padding-left: 1.1rem; }
 .thr-origin { margin: 0; }
 
-/* ---------- Stări: foi cu linie dublă ---------- */
 .state {
   position: relative; max-width: 640px; margin: 3rem auto; padding: 1.9rem clamp(1.25rem, 3vw, 2.2rem);
   background: var(--sheet); border: 1.5px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -7px; box-shadow: var(--shadow);
@@ -473,7 +435,6 @@ kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px
 .progress { height: 8px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); margin: 1.1rem 0 .55rem; }
 .progress i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-45deg, var(--route) 0 1.5px, rgba(52, 64, 143, .28) 1.5px 4px); border-right: 1.5px solid var(--ink); transition: width .3s var(--ease); }
 
-/* Ecranul cu cheia */
 .key-form { display: grid; gap: .55rem; margin-top: 1rem; }
 .key-form label { font-weight: 700; font-size: .92rem; }
 .field { display: flex; align-items: center; gap: .5rem; border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 5px .85rem; background: var(--field); min-width: 0; transition: box-shadow .25s var(--ease); }
@@ -483,18 +444,15 @@ kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px
 .field[aria-invalid="true"], .field:has(input[aria-invalid="true"]) { border-color: var(--mark-hi); }
 .key-form .row { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: .35rem; }
 
-/* ---------- Ansamblu și comparație ---------- */
 .lead-stat { font-size: clamp(1.15rem, 1.9vw, 1.5rem); line-height: 1.35; margin: 0 0 1.4rem; max-width: 62ch; letter-spacing: -.01em; }
 .lead-stat strong { font-weight: 800; font-variation-settings: "wdth" 108; }
 .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .chart { padding: 1.15rem 1.3rem 1.3rem; }
 .chart.wide { grid-column: 1 / -1; }
-/* graficele stau pe hârtia paginii, nu pe foaie albă; culorile barelor rămân aceleași */
 .charts .chart { background: var(--paper); }
 .chart h2 { font-size: 1.2rem; margin: 0 0 .2rem; letter-spacing: -.02em; }
 .chart > p { margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-2); max-width: 70ch; }
 .chart > svg { display: block; width: 100%; height: auto; }
-/* one grid for all rows, so every track in a chart starts and ends at the same x */
 .hbars { display: grid; grid-template-columns: 160px minmax(60px, 1fr) max-content; gap: .55rem .75rem; align-items: center; font-size: .86rem; font-variant-numeric: tabular-nums; }
 .hbar { display: contents; }
 .hbar a { color: var(--ink); text-decoration-color: var(--mark); }
@@ -511,7 +469,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .cmp td:first-child { font-weight: 600; }
 .delta-up { color: var(--mark-hi); font-weight: 800; }
 
-/* Istoric vehicul / operator */
 .entity-sum, .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 1.4rem; border: 1px solid var(--ink); background: var(--sheet); overflow: hidden; }
 .entity-sum > div, .facts > div { padding: .65rem .9rem; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin: 0 -1px -1px 0; }
 .entity-sum dt, .facts dt { color: var(--ink-2); margin-bottom: .15rem; }
@@ -527,7 +484,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .dayblock .list thead th { position: static; }
 .back { margin-top: 1.4rem; }
 
-/* ---------- Pagina de început: foaia de hartă ---------- */
 .hero { position: relative; isolation: isolate; min-height: min(calc(100svh - var(--header-h)), 820px); border-bottom: 1px solid var(--ink); overflow: hidden; }
 .hero-map { position: absolute; inset: 0; z-index: -1; background: var(--paper); }
 .stand-map { width: 100%; height: 100%; display: block; }
@@ -547,8 +503,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .topo-water { fill: var(--water); }
 .topo-road { fill: var(--ink); fill-opacity: .75; font-size: 13px !important; font-style: normal !important; letter-spacing: .12em !important; text-transform: uppercase; font-variation-settings: "wdth" 80; }
 
-/* Momentul semnătură: foaia se „ridică topografic”. Curbele de nivel se trasează, pârâul curge,
-   apoi cartușul și legenda se așază. Doar transform, opacitate și stroke. */
 @media (prefers-reduced-motion: no-preference) {
   .hero.intro-seen *, .hero.intro-seen { animation: none !important; }
   .hero .ct { stroke-dasharray: 1; animation: draw 1.6s var(--ease-draw) both; animation-delay: calc(var(--i, 0) * 70ms); }
@@ -598,7 +552,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .mk-night { border: 1px solid var(--rule); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 26%, transparent) 0 1px, color-mix(in srgb, var(--ink) 5%, transparent) 1px 4px); }
 .mk-lupa { border: 1.2px solid var(--mark); background: var(--mark-tint); }
 
-/* ---------- Secțiuni: foi de hartă ---------- */
 .sheet-section { position: relative; padding: clamp(3.5rem, 8vw, 6.5rem) 0; background: var(--paper); }
 .sheet-section + .sheet-section { border-top: 1px solid var(--ink); }
 .sheet-section.tinted { background: var(--sheet); }
@@ -651,14 +604,12 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .close { margin-top: clamp(3rem, 7vw, 5rem); padding-top: 2rem; border-top: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
 .close-line { margin: 0; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 750; font-variation-settings: "wdth" 112; letter-spacing: -.025em; line-height: 1.1; }
 
-/* ---------- Subsol ---------- */
 .site-footer { background: var(--ink); color: #cfd8d0; padding: 1.4rem var(--gutter); font-size: .9rem; margin-top: auto; }
 .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: .4rem 1.6rem; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
 .footer-inner p { margin: 0; }
 .site-footer a, .site-footer .link-btn { color: #fff; text-decoration-color: var(--st); }
 .site-footer :focus-visible { outline-color: #fff; }
 
-/* ---------- Pe ecrane mai înguste ---------- */
 @media (max-width: 1499px) {
   .col-op, .col-mij { display: none; }
   .list td.why { min-width: 130px; }
@@ -709,7 +660,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 }
 @media (max-width: 860px) {
   .table-wrap { padding: .6rem; }
-  /* rândurile devin carduri */
   table.list { border-spacing: 0; }
   table.list thead { display: none; }
   table.list tbody, table.list tr, table.list td { display: block; }
@@ -720,8 +670,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .list tbody tr:not(.group-row):not(.empty-row):hover { border-color: var(--ink); }
   .list tbody tr.is-sel { background: var(--sel); border-color: transparent; }
   .list.static tbody tr.is-flag { background: var(--sel); border-color: rgba(193, 64, 31, .35); }
-  /* în carduri se arată doar scorul, codul, ora, motivul și banda zilei; restul celulelor se ascund.
-     Rândurile de grup și cel „niciun rezultat” rămân întregi. */
   .list tbody tr:not(.group-row):not(.empty-row) > td { display: none; padding: 0; border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important; }
   .list tbody tr:not(.group-row):not(.empty-row) > td.c-score,
   .list tbody tr:not(.group-row):not(.empty-row) > td.c-code,
@@ -730,7 +678,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .list tbody tr:not(.group-row):not(.empty-row) > td.why { display: block; grid-column: 1 / -1; min-width: 0; font-size: .9rem; white-space: normal; }
   .list tbody tr:not(.group-row):not(.empty-row) > td.c-strip { display: block; grid-column: 1 / -1; }
   .list td.c-strip svg { width: 100%; }
-  /* istoric (tabel static): scor, aviz, oră, apoi motivul */
   .list.static tbody tr:not(.group-row):not(.empty-row) > td:nth-child(-n+3) { display: block; }
   .list.static tbody tr:not(.group-row):not(.empty-row) > td:nth-child(3) { text-align: right; }
   .group-row td, .empty-row td { display: block; }
@@ -753,14 +700,12 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .ev { grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-  /* eticheta rămâne pentru cititoarele de ecran (aria-labelledby), dar nu mai ocupă un rând pe telefon */
   .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .demo-bar { padding-block: .35rem; font-size: .85rem; }
 }
 @media (max-width: 480px) {
   .chart { padding: 1rem 1rem 1.1rem; }
   .cmp { font-size: .84rem; }
-  /* numerele nu se rup niciodată; la nevoie se strânge doar coloana cu etichete */
   .cmp td:not(:first-child), .cmp th { white-space: nowrap; }
 }
 @media (max-width: 360px) {
@@ -779,7 +724,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .spinner { animation: spin 2.4s linear infinite !important; animation-duration: 2.4s !important; }
 }
 
-/* ---------- Grafice (SVG desenat de mână): culorile vin de aici ---------- */
 .night { fill: url(#p-night); }
 .ax-base { stroke: var(--rule); stroke-width: 1; fill: none; }
 .ax-grid { stroke: var(--rule); stroke-width: 1; fill: none; }
@@ -801,9 +745,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .mk-a { fill: var(--ink); }
 .mk-b { fill: var(--field); stroke: var(--route); stroke-width: 2; }
 
-/* ---------- Mișcare: ancheta desenată ----------
-   Liniuțele se ștampilează, liniile-ghid se trag spre lupă, barele cresc din linia de bază, parcursul se trasează.
-   Doar transform, opacitate și stroke; totul stă sub „no-preference”, deci cine cere mișcare redusă vede direct starea finală. */
 @keyframes stamp { from { opacity: 0; transform: scaleY(0); } }
 @keyframes pin { from { opacity: 0; transform: scale(.3); } }
 @keyframes open { from { opacity: 0; transform: scaleY(0); } }
@@ -814,19 +755,14 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @keyframes reveal-y { from { clip-path: inset(0 0 100% 0); } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* figurile care așteaptă (.wait) rămân pe primul cadru până primesc .go, când ajung în ecran */
   .anim.wait:not(.go) *, .anim.wait:not(.go) *::after { animation-play-state: paused !important; }
 
-  /* sigla: tușul roșu crește la încărcare */
-
-  /* prima pagină: parcelele se trasează rând cu rând, apoi banda zilei */
   .hero .p, .hero .hz { animation: fade .6s ease-out both; animation-delay: calc(var(--k, 0) * 12ms); }
   .hero .dust .tk { transform-box: fill-box; transform-origin: 50% 100%; animation: stamp .28s var(--ease) both; animation-delay: calc(.95s + var(--i, 0) * 9ms); }
   .hero .dust .tk-f { animation-delay: calc(2.35s + var(--i, 0) * 120ms); }
   .hero .dust .pencil { stroke-dasharray: 1; animation: draw .7s var(--ease-draw) both; animation-delay: calc(2.9s + var(--g, 0) * .35s); }
   .hero .dust-note { animation: fade .6s ease-out both 1.4s; }
 
-  /* axa zilei: liniuțele apar, cele semnalate vin ultimele, liniile-ghid se trag, banda lupei se deschide */
   .anim .tk { transform-box: fill-box; transform-origin: 50% 100%; animation: stamp .3s var(--ease) both; animation-delay: calc(min(var(--i, 0), 40) * 14ms); }
   .anim .tk-f { animation-delay: calc(.35s + min(var(--i, 0), 12) * 70ms); }
   .anim .tk-z { animation-delay: calc(1s + min(var(--j, 0), 30) * 45ms); }
@@ -835,7 +771,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .anim .zoom-band { transform-box: fill-box; transform-origin: 50% 0; animation: open .4s var(--ease) both .8s; }
   .anim .zl { animation: fade .3s ease-out both 1.2s; }
 
-  /* grafice: barele cresc din linia de bază, barele orizontale se umplu, liniile se trasează */
   .chart.anim .bar-n, .chart.anim .bar-f { transform-box: fill-box; transform-origin: 50% 100%; animation: stamp .7s var(--ease) both; animation-delay: calc(var(--i, 0) * 24ms); }
   .chart.anim .bar-cap { animation: fade .3s ease-out both; animation-delay: calc(.5s + var(--i, 0) * 24ms); }
   .chart.anim .track i { transform-origin: 0 50%; animation: growx .8s var(--ease) both; animation-delay: calc(var(--i, 0) * 80ms); }
@@ -843,7 +778,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .chart.anim .ln-b { animation-delay: .25s; }
   .chart.anim .mk-a, .chart.anim .mk-b { transform-box: fill-box; transform-origin: center; animation: pin .3s var(--ease) both; animation-delay: calc(.8s + var(--i, 0) * 70ms); }
 
-  /* „Patru semne”: fiecare semn se desenează o dată */
   .key.anim .a-drop, .key.anim .a-slide, .key.anim .a-grow { transform-box: fill-box; }
   .key.anim .a-drop { animation: drop .5s var(--ease) both .15s; }
   .key.anim .a-slide { animation: slide .5s var(--ease) both .15s; }
@@ -852,29 +786,19 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .key.anim li:nth-child(3) [class*="a-"] { animation-delay: .45s; }
   .key.anim li:nth-child(4) [class*="a-"] { animation-delay: .6s; }
 
-  /* „Cum citești”: pașii apar pe rând și linia punctată se trage între ei */
   .itinerary.anim .stop { animation: pin .4s var(--ease) both; animation-delay: calc(var(--k, 0) * .4s); }
   .itinerary.anim li:not(:last-child)::after { animation: reveal-x .5s var(--ease-draw) both; animation-delay: calc(var(--k, 0) * .4s + .25s); }
 
-  /* lista: rândurile urcă pe rând la intrarea în ecran, nu la fiecare filtru */
   main.rows-in .list tbody tr { animation: rise .45s var(--ease) both; animation-delay: calc(min(var(--n, 0), 14) * 28ms); }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 900px) {
   .itinerary.anim li:not(:last-child)::after { animation-name: reveal-y; }
 }
 
-/* banda zilei din prima pagină */
 .dust { display: block; width: 100%; height: auto; margin: .7rem 0 .15rem; overflow: visible; }
 .pencil { fill: none; stroke: var(--mark); stroke-width: 1.4; }
 .dust-note { margin: 0 0 .2rem; font-size: .8rem; color: var(--ink-2); line-height: 1.4; }
 
-
-/* =========================================================
-   Fluxul de verificare, galeria, pagina „Cum funcționează” și intrarea animată:
-   funcții adăugate de echipă, îmbrăcate în aceeași hârtie, același tuș.
-   ========================================================= */
-
-/* ---------- Căutare, filtre și afișare ---------- */
 .search-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.1rem 1.2rem 1rem; margin: 0 0 1.1rem; background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
 .search-controls { display: grid; grid-template-columns: minmax(240px, 1fr) 150px 190px; align-items: end; gap: .8rem; }
 .search-controls label, .case-work label { display: grid; gap: .35rem; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; font-variation-settings: "wdth" 110; color: var(--ink); }
@@ -904,7 +828,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .group-link:hover { color: var(--mark-hi); }
 .group-row td .group-head > span:not(.sym) { margin-left: 0; }
 
-/* ---------- Carduri (telefon sau „Carduri”) ---------- */
 .cards-wrap { min-width: 0; }
 .card-group { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin: 1.4rem 0 .6rem; padding-bottom: .4rem; border-bottom: 1.5px solid var(--ink); font-size: .95rem; font-weight: 750; font-variation-settings: "wdth" 108; }
 .card-group:first-child { margin-top: 0; }
@@ -929,12 +852,10 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .empty-cards { padding: 1.4rem; background: var(--sheet); border: 1.5px solid var(--ink); }
 .empty-cards p { margin: .3rem 0 .9rem; color: var(--ink-2); max-width: 56ch; }
 
-/* ---------- Panoul de detalii: navigare, notițe, pliuri ---------- */
 .pane-nav { display: flex; align-items: center; justify-content: space-between; gap: .4rem; position: sticky; top: -1.25rem; z-index: 2; margin: -.25rem -1.4rem 0; padding: .6rem 1.4rem; background: var(--sheet); border-bottom: 1px solid var(--rule); }
 .pane-nav span { font-size: .78rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pane-nav .btn { min-height: 44px; }
 .step-btn { gap: .4rem; }
-/* Săgețile mari de lângă fișă, ca într-un album: doar unde încap lângă ea */
 .sheet-arrow { position: fixed; top: 50%; z-index: 1101; display: none; place-items: center; width: 52px; height: 52px; margin-top: -26px; padding: 0; border: 1.5px solid var(--ink); border-radius: var(--radius); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-lift); cursor: pointer; opacity: 0; transition: opacity .2s ease, background-color .15s, color .15s; }
 .sheet-arrow .i { width: 22px; height: 22px; }
 .sheet-arrow.prev { left: calc(50% - min(390px, 50% - 1rem) - 72px); }
@@ -954,7 +875,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .filters-toggle { display: none; }
 .filters-toggle .chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease); }
 .filters-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
-/* J/K are scurtături de tastatură: pe telefon nu au sens */
 @media (hover: none), (max-width: 720px) { .kbd-hint { display: none; } }
 .theme-switch::before { content: ""; position: absolute; inset: -6px -2px; }
 .timeline-notices { display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem 0 0; max-height: 150px; overflow: auto; }
@@ -964,7 +884,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .chart-hit { cursor: pointer; }
 .chart-hit:hover, .chart-hit:focus-visible { fill: var(--mark); fill-opacity: .14; stroke: var(--ink); stroke-width: 1.5px; outline: none; }
 
-/* ---------- Praguri: câmp numeric, anulare ---------- */
 .thr-number { width: 104px; }
 .chart > .hour-pick { max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .9rem; }
 .hour-pick label { display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--ink); }
@@ -974,7 +893,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .thr-item, .thr-group { min-width: 0; }
 .thr-item input[type="range"] { margin-bottom: .4rem; }
 
-/* ---------- Starea verificării: câte o culoare ---------- */
 .work-state { display: flex; align-items: center; gap: .4rem; width: fit-content; margin-top: .25rem; padding: 1px .55rem 1px .45rem; border-radius: var(--tick); font-size: .72rem; font-weight: 800; color: var(--ink-2); }
 .work-state.ws-todo { padding-left: 0; font-weight: 600; }
 .work-state:not(.ws-todo)::before { content: ""; width: 7px; height: 7px; background: currentColor; }
@@ -996,8 +914,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .fcard.ws-row-done { border-left: 4px solid var(--ws-done); }
 .fcard.ws-row-rejected { border-left: 4px solid var(--ws-rejected); background: var(--paper); }
 
-
-/* ---------- Pagina „Cum funcționează” ---------- */
 .method-head { padding: 2.2rem var(--gutter) .5rem; max-width: 960px; margin: 0 auto; }
 .method-head h1 { font-size: clamp(2.1rem, 5vw, 3rem); line-height: 1.05; margin: 0 0 .7rem; letter-spacing: -.025em; }
 .method-head > p { font-size: 1.1rem; color: var(--ink-2); margin: 0 0 1.3rem; max-width: 64ch; }
@@ -1027,7 +943,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .live h3 { margin: 0 0 .4rem; font-size: .9rem; }
 .live ul { margin: 0; padding-left: 1.1rem; font-size: .88rem; display: grid; gap: .4rem; }
 
-/* ---------- Intrarea animată (la cerere, din subsol) ---------- */
 .splash { position: fixed; inset: 0; z-index: 3000; background: var(--paper); color: var(--ink); cursor: pointer; transition: opacity .5s var(--ease); }
 .splash.out { opacity: 0; pointer-events: none; }
 .splash canvas { position: absolute; inset: 0; }
@@ -1084,9 +999,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 }
 @media (prefers-reduced-motion: reduce) { .splash, .splash h1 { transition: none; } }
 
-/* ---------- Foaia de filtre, un singur sistem ----------
-   Toate controalele au aceeași înălțime și pornesc din aceeași margine; etichetele stau în control.
-   Ritm: filtrele strâns (.6rem), apoi o linie și bara de rezultate. */
 .search-panel { --ctl: 40px; gap: .6rem; padding: 1rem 1.1rem .9rem; }
 @media (pointer: coarse) { .search-panel { --ctl: 44px; } }
 .search-panel .search-controls { display: flex; flex-wrap: wrap; align-items: stretch; gap: .6rem; }
@@ -1115,7 +1027,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .search-panel .combo { flex: 1 1 100%; min-width: 0; }
   .search-panel .combo-l { min-width: 4.6rem; }
   .search-panel .combo select { min-width: 0; width: 100%; }
-  /* pe telefon tipurile trec pe rândul următor, în loc să fugă din foaie spre dreapta */
   .search-panel .filter-row .bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; overflow: visible; margin: 0; padding: 0; }
   .search-panel .filter-row .chip { width: 100%; justify-content: flex-start; white-space: normal; text-align: left; }
   .search-panel .filter-row .chip b { margin-left: auto; padding-left: .75rem; }
@@ -1124,8 +1035,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .search-panel .filters-toggle { flex: none; }
 }
 
-/* ---------- Ghidul paginii ----------
-   Un decupaj în tuș peste elementul explicat; restul paginii se estompează. Fișa e o foaie mică, cu regula dublă a hărții. */
 .tour { position: fixed; inset: 0; z-index: 1200; }
 .tour-scrim { position: absolute; inset: 0; width: 100%; border: 0; padding: 0; background: transparent; cursor: default; }
 .tour-spot { position: fixed; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 0 0 0 3px var(--paper), 0 0 0 100vmax rgba(8, 12, 10, .55); pointer-events: none; transition: left .3s var(--ease), top .3s var(--ease), width .3s var(--ease), height .3s var(--ease); }
@@ -1141,8 +1050,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 @media (pointer: coarse) { .tour-nav .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } .tour-card.in { animation: none; } }
 
-/* ---------- Fișa avizului: Simplu / Avansat ----------
-   Simplu răspunde la „merită verificat?”: motivul, patru fapte, starea. Avansat pune tot ce se știe, pe secțiuni deschise. */
 .pane-top .pane-depth { margin-left: auto; padding: 2px; }
 .pane-depth button { min-height: 34px; padding: 0 .8rem; font-size: .82rem; }
 @media (pointer: coarse) { .pane-depth button { min-height: 40px; } }
@@ -1160,7 +1067,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
 .pane-more .i { transition: transform .3s var(--ease); }
 .pane-more:hover .i { transform: translateX(4px); }
 .pane > section + section { border-top: 1px solid var(--rule); padding-top: 1rem; }
-/* aceeași coloană de etichete în toate tabelele din Avansat, ca valorile să cadă pe o singură verticală */
 .pane > section > .ev { grid-template-columns: minmax(0, 40%) minmax(0, 1fr); }
 @media (max-width: 720px) {
   .pane-facts { grid-template-columns: 1fr 1fr; }
@@ -1169,7 +1075,6 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .pane-top .pane-depth { margin-left: 0; width: 100%; grid-auto-columns: 1fr; }
 }
 
-/* Pe ecran tactil: ținte de cel puțin 44px, fără să se schimbe desenul (zona crește, nu și elementul) */
 @media (pointer: coarse), (max-width: 720px) {
   .field input, .field select { min-height: 44px; }
   .row-btn { padding-block: 9px; margin-block: -9px; }

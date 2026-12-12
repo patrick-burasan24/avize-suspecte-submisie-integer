@@ -1,4 +1,3 @@
-// Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromExport, fromObjects, computeStats, detect, DEFAULTS, TYPES, fmtVol, fmtTime, plural, parseMin } from '../js/detect.js';
@@ -33,7 +32,7 @@ test('fromExport tolerates column-name variants, order and nulls', () => {
   assert.equal(a.veh, null);
   assert.equal(a.zi, '2026-05-13');
   assert.equal(a.ora, 23);
-  assert.equal(a.rand, 0); // falls back to row index when there is no rand column
+  assert.equal(a.rand, 0);
   assert.equal(b.op, 'OP-1');
   assert.equal(b.min, minOf('2026-05-13T00:00:00'));
   assert.equal(fromExport({ coloane: ['operator'], randuri: [['OP-9']] })[0].op, 'OP-9');
@@ -44,7 +43,7 @@ test('fromExport tolerates column-name variants, order and nulls', () => {
 test('parseMin reads local time from the string, independent of timezone', () => {
   assert.equal(parseMin('2026-01-01T00:01:30'), 1.5);
   assert.equal(parseMin('2026-01-02T00:00:00'), 1440);
-  assert.equal(parseMin('2026-03-29T03:30:00'), minOf('2026-03-29T03:30:00')); // DST switch day in Romania
+  assert.equal(parseMin('2026-03-29T03:30:00'), minOf('2026-03-29T03:30:00'));
   assert.equal(parseMin(null), null);
   assert.equal(parseMin('nu e o dată'), null);
 });
@@ -115,7 +114,6 @@ for (const zi of DEMO_DAYS.slice(0, 3)) {
       const extra = [...got].filter((r) => !planted[type].has(r)).length;
       assert.ok(extra <= Math.max(10, got.size), `${type} extra ${extra}`);
     }
-    // Planted strong anomalies should be in the top levels, not drowned.
     const lvl = (r) => res.flags.find((f) => f.aviz.rand === r)?.level ?? 0;
     const strong = [...planted.volum].filter((r) => lvl(r) >= 2).length / planted.volum.size;
     assert.ok(strong >= 0.9, `volum level ≥ 2: ${strong}`);

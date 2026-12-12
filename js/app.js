@@ -9,7 +9,6 @@ import { playSplash } from './splash.js';
 import { startTour } from './tour.js';
 import { WORK_STATES, recordKey, workRecord, filterFlags, exportFlags } from './workflow.js';
 
-// ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
 const ARROW_L = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,25 +35,20 @@ const TYPE_COPY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', 
 const typeKeys = () => Object.keys(D.TYPES).filter((k) => S.settings[`${k}On`] !== false || (S.result?.byType[k] || []).length);
 const typeLabel = (k) => C.tipuri[TYPE_COPY[k]]?.short ?? D.TYPES[k]?.short ?? D.TYPES[k]?.label ?? k;
 const mijlocLabel = (m) => C.mijloc[m] ?? m ?? C.mijloc.necunoscut;
-// Semnul convențional al fiecărui tip de situație (desenat în js/art.js).
 const SIGN_KEY = { volum: 'volum', cod: 'codRepetat', vehicul: 'vehiculRapid', noapte: 'noapte', operatori: 'operatori', volumRepetat: 'volumRepetat' };
 const signOf = (k) => Art.sym(SIGN_KEY[k]);
-// Titlul fiecărui ecran de lucru: un cartuș peste o fâșie de hartă, ca pe foile unui plan.
 function pageHead(title, sub) {
   return `<header class="sheet-head"><div class="head-map" aria-hidden="true"><div class="neatline neatline-band"><span class="nx" style="left:22%">412</span><span class="nx" style="left:52%">413</span><span class="nx" style="left:82%">414</span></div></div>
     <div class="head-cartouche"><h1>${esc(title)}</h1><p class="head-sub">${esc(sub)}</p>${S.demo ? '<span class="badge badge-warn">Date demonstrative</span>' : ''}</div></header>`;
 }
-// Verification state of an aviz: each state has its own colour (row bar, card edge, label).
 const stateOf = (a) => (WORK_STATES[workRecord(S.records, a, S.demo).status] ? workRecord(S.records, a, S.demo).status : 'todo');
 const stateTag = (a) => { const st = stateOf(a); return `<span class="work-state ws-${st}">${WORK_STATES[st]}</span>`; };
 const STATE_CLASSES = Object.keys(WORK_STATES).map((k) => `ws-row-${k}`);
 
-// ---------- state ----------
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem('avize-suspecte.' + k)) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem('avize-suspecte.' + k, JSON.stringify(v)); return true; } catch { return false; } },
 };
-// Theme: the inline script in index.html picks it before first paint; here the switch keeps it.
 function setTheme(t, animate) {
   const root = document.documentElement;
   if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { root.classList.add('theme-anim'); setTimeout(() => root.classList.remove('theme-anim'), 300); }
@@ -91,7 +85,6 @@ function route() {
   return { name: parts[0] || 'intro', id };
 }
 
-// ---------- data ----------
 async function loadAvailable() {
   if (S.available.length) return;
   if (S.demo) S.available = [...DEMO_DAYS];
@@ -107,7 +100,6 @@ async function loadAvailable() {
   store.set('zile', S.days);
 }
 
-// Parsed days are cached; the raw export JSON is not kept.
 const parsedDays = new Map();
 function getDay(zi) {
   const k = (S.demo ? 'demo|' : 'api|') + zi;
@@ -163,7 +155,6 @@ function push(map, k, v) { const l = map.get(k); l ? l.push(v) : map.set(k, [v])
 
 const nightHours = () => S.result?.thresholds?.noapte?.hours ?? S.stats?.nightHours ?? [];
 
-// ---------- shell ----------
 function renderShell(r) {
   const items = [['intro', '#/', C.nav.introducere], ['ansamblu', '#/ansamblu', C.nav.ansamblu], ['semnalate', '#/semnalate', C.nav.semnalate], ['comparatie', '#/comparatie', C.nav.comparatie], ['metoda', '#/metoda', 'Cum funcționează']];
   const current = r.name === 'vehicul' || r.name === 'operator' ? 'semnalate' : r.name;
@@ -192,16 +183,13 @@ function daysPopHTML() {
 }
 
 const main = () => $('#main');
-// Width for a hand-drawn chart inside a panel: its natural size when it fits, so axis labels keep their size on any screen.
-// cols = panels per row; extra = padding of anything between the panel and the chart.
 function chartW(max, { cols = 1, extra = 0 } = {}) {
   const m = main();
   const pad = parseFloat(getComputedStyle(m).paddingLeft) || 0;
-  const avail = (m.clientWidth - 2 * pad - 16 * (cols - 1)) / cols - 46 - extra; // 46 = panel padding and frame
+  const avail = (m.clientWidth - 2 * pad - 16 * (cols - 1)) / cols - 46 - extra;
   return Math.round(Math.max(280, Math.min(max, avail || max)));
 }
 const chartCols = () => (innerWidth > 900 ? 2 : 1);
-// Decorative draw-ins (.anim.wait) start when their figure scrolls into view; without IntersectionObserver they just play.
 const inView = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('go'); inView.unobserve(e.target); } }, { threshold: 0.3 }) : null;
 function arm() { for (const el of main().querySelectorAll('.anim.wait:not(.go)')) (inView ? inView.observe(el) : el.classList.add('go')); }
 function setMenu(open, { focus = false } = {}) {
@@ -234,11 +222,10 @@ function showEmpty(t, act, art = 'blank') {
   main().innerHTML = `<section class="state">${Art.emptyArt(art)}<h2>${esc(t.title)}</h2><p>${esc(t.body)}</p>${t.button ? `<div class="acts"><button class="btn" data-act="${act}">${esc(t.button)}</button></div>` : ''}</section>`;
 }
 
-// ---------- render ----------
 async function render() {
   const token = ++seq;
   const r = route();
-  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false); // a link inside the sheet leaves the page
+  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false);
   document.title = r.name === 'intro' ? C.meta.pageTitle : fill(C.meta.pageTitleTemplate, { pagina: r.name === 'metoda' ? 'Cum funcționează' : C.nav[r.name] || C.app.name });
   if (r.name !== 'semnalate') S.thrOpen = false;
   document.documentElement.classList.toggle('thr-on', S.thrOpen);
@@ -260,7 +247,6 @@ async function render() {
     if (r.name === 'ansamblu') return renderOverview();
     if (r.name === 'vehicul' || r.name === 'operator') { if (!r.id) { location.hash = '#/semnalate'; return; } return await renderEntity(r, token); }
     renderFlagged();
-    // Prima vizită pe pagină: ghidul pornește singur, o singură dată.
     if (S.result && !store.get('ghid', false)) setTimeout(() => route().name === 'semnalate' && !$('#pane.open') && !S.thrOpen && openTour(), 600);
     return;
   } catch (e) {
@@ -270,12 +256,9 @@ async function render() {
   }
 }
 
-// ---------- intro ----------
-// Foaia de început: harta ilustrativă, cartușul cu titlul și legenda, apoi secțiunile ca foi de hartă.
 let introPlayed = false;
 function renderIntro() {
   const I = C.intro, L = I.legenda, X = I.exemplu;
-  // Illustration of the mechanism: one flagged row with its day axis (labelled as an example).
   const flaggedM = [126, 127, 128, 129, 130, 131, 132, 133, 134, 135];
   const ext = (href, label) => `<a class="text-link" href="${href}" target="_blank" rel="noopener noreferrer">${esc(label)} ${Art.EXTERNAL}</a>`;
   const paras = (list) => list.map((p) => `<p>${esc(p)}</p>`).join('');
@@ -354,8 +337,6 @@ function renderIntro() {
   arm();
 }
 
-// ---------- method ----------
-// The full explanation: data, normal values, checks, score, display. Numbers come from detect.js defaults.
 function renderMethod() {
   const d = (k) => S.settings[k] ?? D.DEFAULTS[k].value;
   const R = S.result;
@@ -424,7 +405,6 @@ function renderMethod() {
   </article>`;
 }
 
-// ---------- key ----------
 function renderKey(error = '') {
   main().innerHTML = `<section class="state key-screen"><h1>${esc(C.key.title)}</h1><p>${esc(C.key.why)} ${esc(C.key.privacy)}</p>
     <form id="key-form" class="key-form" novalidate><label for="key-in">${esc(C.key.label)}</label>
@@ -435,7 +415,6 @@ function renderKey(error = '') {
   if (error) $('#key-in').focus();
 }
 
-// ---------- flagged list ----------
 function visibleFlags() {
   const R = S.result;
   let list = filterFlags(S.filter === 'toate' ? R.flags : (R.byType[S.filter] || []), S, S.records, S.demo);
@@ -447,8 +426,6 @@ function visibleFlags() {
   return list;
 }
 
-// ---- grouping (S.mode) and display (S.view) ----
-// Modes: scor (no groups), tipuri, vehicule, ore. Views: tabel, carduri.
 const MODES = [['scor', 'După scor'], ['tipuri', 'Pe tipuri'], ['vehicule', 'Pe vehicule'], ['ore', 'Pe ore']];
 const VIEWS = [['tabel', 'Tabel'], ['carduri', 'Carduri']];
 
@@ -479,7 +456,6 @@ function groupsFor() {
   return null;
 }
 
-// What is on screen: groups (or one unnamed group) with their visible slice, plus whether "show more" applies.
 function shownGroups() {
   const groups = groupsFor();
   if (!groups) {
@@ -496,7 +472,6 @@ function shownGroups() {
   return { groups: groups.filter((g) => g.shown.length), more, flat: false };
 }
 
-// Rands in the order they are shown, for the current mode and filter.
 function displayRands() {
   return shownGroups().groups.flatMap((g) => g.shown.map((f) => f.aviz.rand));
 }
@@ -593,7 +568,6 @@ function thrHTML() {
 
 function customThresholds() { return Object.entries(defaultSettings()).some(([k,v]) => S.settings[k] !== v); }
 function thresholdFeedback() { return `<p class="hint">${esc(S.thresholdMessage || 'Modifică un prag pentru a vedea efectul asupra listei.')}</p><button class="btn btn-line btn-small" data-act="undo-thr" ${S.thresholdUndo ? '' : 'disabled'}>Anulează ultima modificare</button>`; }
-// One sheet, read top to bottom: what to find, which kind, then the result and how to see it.
 function filterBarHTML(chips) {
   const X = '<svg class="x" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8"/></svg>';
   const active = [['query', S.query && 'Căutare: ' + S.query], ['hour', S.hour != null && 'Ora ' + V.hhmm(S.hour * 60)], ['filter', S.filter !== 'toate' && typeLabel(S.filter)], ['work', S.workStatus !== 'all' && WORK_STATES[S.workStatus]], ['series', S.series && 'Avize din aceeași serie']].filter(([, t]) => t);
@@ -620,7 +594,7 @@ function filterBarHTML(chips) {
   </section>`;
 }
 function renderFlagged() {
-  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false); // the sheet is rebuilt closed
+  if (document.documentElement.classList.contains('pane-open')) paneBackdrop(false);
   const R = S.result;
   const n = R.flags.length;
   const header = n === 1 ? C.flagged.headerOne : fill(pickT(n, C.flagged.headerOne, C.flagged.header, C.flagged.headerDe), { n: num(n) });
@@ -629,7 +603,7 @@ function renderFlagged() {
   const useCards = S.view === 'carduri' || matchMedia('(max-width: 720px)').matches;
   const shownR = displayRands();
   if (!shownR.includes(S.selected)) S.selected = shownR[0] ?? null;
-  main().classList.toggle('rows-in', S.fresh); S.fresh = false; // the rows rise in only when the screen is entered, not on every filter click
+  main().classList.toggle('rows-in', S.fresh); S.fresh = false;
   main().innerHTML = `${pageHead(header, fill(C.flagged.subline, { total: num(S.avize.length), zile: daysText(S.days) }))}
     ${filterBarHTML(chips)}
     <div class="work"><div id="list-area" class="${useCards ? 'cards-wrap' : 'table-wrap panel'}">${useCards ? `<div class="cards" id="rows">${bodyHTML()}</div>` : `<table class="list" aria-label="${esc(C.flagged.title)}">${headHTML()}<tbody id="rows">${bodyHTML()}</tbody></table>`}
@@ -648,7 +622,6 @@ function zoomFor(f, dayList) {
   const mates = dayList.filter((x) => S.flagByRand.get(x.rand)?.findings.some((y) => groups.has(y.groupId))).map(tod);
   return zoomOver(mates);
 }
-// Minute zoom over a cluster of times, if they fit inside four hours.
 function zoomOver(mins) {
   if (mins.length < 2) return null;
   const lo = Math.min(...mins), hi = Math.max(...mins), span = hi - lo;
@@ -657,7 +630,6 @@ function zoomOver(mins) {
   return { from: Math.max(0, lo - pad), to: Math.min(1440, hi + pad) };
 }
 
-// Width of the day axis inside the detail pane (pane padding and frames taken off), so its labels keep their size.
 function paneAxisW() {
   const w = $('#pane')?.clientWidth || (innerWidth <= 1180 ? Math.min(640, innerWidth) : 420);
   return Math.round(Math.max(260, Math.min(720, w - 76)));
@@ -692,7 +664,6 @@ function paneHTML() {
   const actions = `<div class="acts case-actions">${a.veh ? `<a class="btn btn-small" href="#/vehicul/${encodeURIComponent(a.veh)}">Istoricul vehiculului</a>` : ''}${a.op ? `<a class="btn btn-line btn-small" href="#/operator/${encodeURIComponent(a.op)}">Istoricul operatorului</a>` : ''}${groupIds.length ? '<button class="btn btn-line btn-small" data-act="show-series">Vezi avizele din serie</button>' : ''}</div>`;
   const work = `<section class="case-work" data-status="${wr.status}"><label for="case-status">Stare verificare<select id="case-status">${Object.entries(WORK_STATES).map(([v,t])=>`<option value="${v}" ${wr.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label for="case-note">Notițe de verificare<textarea id="case-note" rows="2" maxlength="5000" placeholder="Ce ai observat și ce trebuie verificat…">${esc(wr.note || '')}</textarea></label><p class="hint" id="save-state" role="status"></p></section>`;
 
-  // Simplu: doar ce trebuie ca să decizi dacă verifici avizul — de ce e semnalat, cine, când, cât, și starea.
   if (!adv) return `${nav}${head}
     <p class="pane-why">${esc(top?.text)}</p>
     <dl class="pane-facts"><div><dt>${esc(fields.ora)}</dt><dd>${timeOf(a)}</dd></div><div><dt>${esc(fields.vehicul)}</dt><dd>${esc(a.veh || '—')}</dd></div><div><dt>${esc(fields.operator)}</dt><dd>${esc(a.op || '—')}</dd></div><div><dt>${esc(fields.volum)}</dt><dd>${num(a.vol, 2)} m³</dd></div></dl>
@@ -701,7 +672,6 @@ function paneHTML() {
     <button type="button" class="link-btn pane-more" data-depth="avansat">Toate dovezile și datele avizului ${Art.ARROW}</button>
     ${disclaimer}`;
 
-  // Avansat: tot ce știm despre aviz — dovezile fiecărei verificări, ziua vehiculului, calculul scorului, toate câmpurile și contextul zilei.
   return `${nav}${head}${disclaimer}${actions}${work}
     <div class="dayline anim"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
       ${interactiveDayAxis(dayList, a, zoom)}
@@ -726,8 +696,6 @@ function paneHTML() {
     <p class="hint kbd-hint"><kbd>J</kbd> / <kbd>K</kbd> ${esc(P.keyboardHint.replace(/^J \/ K:\s*/, ''))}</p>`;
 }
 function interactiveDayAxis(dayList, selected, zoom) {
-  // The graph links to time buckets; the exact notices below remain independently selectable,
-  // including notices issued at the same second.
   const marked = dayList.filter(x => S.flagByRand.has(x.rand));
   const axis = V.dayAxis(dayList.filter(x => !S.flagByRand.has(x.rand)).map(tod), marked.map(tod), nightHours(), zoom, tod(selected), paneAxisW(), 'Cronologia avizelor', true);
   const relevant = zoom ? marked.filter(x => tod(x) >= zoom.from && tod(x) <= zoom.to) : marked;
@@ -759,18 +727,15 @@ function select(rand, { open = false, scroll = false, focus = false } = {}) {
   if (scroll) row?.scrollIntoView({ block: 'nearest' });
   if (focus) row?.querySelector('.row-btn')?.focus();
 }
-// While the sheet is open everything behind it is inert, so Tab stays inside it and the page does not scroll.
 function paneBackdrop(on) {
   document.documentElement.classList.toggle('pane-open', on);
   for (const el of document.querySelectorAll('#site-header, #toolbar, #demo-bar, #footer, main > :not(.work), #list-area, #thr-drawer')) el.toggleAttribute('inert', on);
   if (on) $('#pane')?.setAttribute('role', 'dialog'), $('#pane')?.setAttribute('aria-modal', 'true');
   else $('#pane')?.removeAttribute('aria-modal');
 }
-// Thresholds slide in from the right, under the header; the list stays live beside them.
 function toggleThr(open) {
   if (route().name !== 'semnalate' || !S.result || S.thrLeaving) return;
   const drawer = $('#thr-drawer');
-  // Closing: let the drawer slide out first (the list widens at the same time), then rebuild without it.
   if (!open && drawer && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     S.thrLeaving = true;
     drawer.classList.remove('enter');
@@ -816,7 +781,6 @@ function setThreshold(k, v) {
   document.querySelectorAll(`[data-thr="${k}"]`).forEach(el => { if (el !== document.activeElement) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } });
   if (out) out.textContent = num(v, decimals(D.DEFAULTS[k].step ?? 1));
 }
-// Recompute on release (change), keeping the open panel node so focus and scroll stay put.
 function applyThresholds() {
   if (!S.avize || route().name !== 'semnalate') return;
   const y = scrollY, panel = $('#thr'), drawerScroll = $('#thr-drawer')?.scrollTop ?? 0, active = document.activeElement;
@@ -837,7 +801,6 @@ function applyThresholds() {
   if (active && panel?.contains(active)) active.focus({ preventScroll: true });
 }
 
-// ---------- overview ----------
 function renderOverview() {
   const A = S.avize, O = C.overview;
   const vol = A.reduce((s, a) => s + (a.vol || 0), 0);
@@ -869,7 +832,6 @@ function renderOverview() {
   arm();
 }
 
-// ---------- compare ----------
 async function dayResult(zi) {
   const avize = await getDay(zi);
   const res = D.detect(avize, S.settings, D.computeStats(avize));
@@ -909,7 +871,6 @@ async function renderCompare(token) {
   arm();
 }
 
-// ---------- entity history ----------
 async function renderEntity(r, token) {
   const isVeh = r.name === 'vehicul';
   const id = r.id;
@@ -951,7 +912,6 @@ async function renderEntity(r, token) {
   arm();
 }
 
-// ---------- events ----------
 document.addEventListener('click', async (e) => {
   if (e.target.closest('#menu-toggle')) { setMenu(!$('#site-header').classList.contains('nav-open'), { focus: true }); return; }
   if ($('#site-header').classList.contains('nav-open') && (e.target.closest('#nav a') || !e.target.closest('#site-header'))) setMenu(false);
@@ -1074,7 +1034,6 @@ document.addEventListener('change', e => {
   if (el.id === 'case-status') saveRecord('status', el.value);
   if (el.id === 'hour-jump' && el.value !== '') jumpHour(el.value);
 });
-// Short, stable file name: one day, or first and last day plus how many (26 joined days ran past 255 characters).
 function csvName(days, demo) {
   const d = [...days].sort(), tag = demo ? 'demo-' : '';
   if (!d.length) return `avize-${tag}semnalate.csv`;
@@ -1091,7 +1050,6 @@ document.addEventListener('input', e => {
 
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-minute]')) { e.preventDefault(); inspectTime(Number(e.target.dataset.minute)); return; }
-  // In the open sheet the arrow keys step through the notices, unless a field is using them.
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && $('#pane')?.classList.contains('open') && !e.target.closest?.('input, select, textarea')) {
     e.preventDefault(); stepNotice(e.key === 'ArrowRight' ? 1 : -1); return;
   }
@@ -1103,8 +1061,6 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (route().name !== 'semnalate' || !S.result || e.metaKey || e.ctrlKey || e.altKey) return;
-  // Clicking a row or the pane leaves focus on <main tabindex="-1">, not on body: j/k must still work
-  // there. Only typing in a field (or the day picker) keeps the keys for itself.
   if (e.target.closest?.('input, select, textarea, [contenteditable], .days-pop')) return;
   const k = e.key.toLowerCase();
   if (k !== 'j' && k !== 'k') return;
@@ -1114,7 +1070,6 @@ document.addEventListener('keydown', (e) => {
   const i = rows.indexOf(cur);
   const n = k === 'j' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
   const row = rows[n];
-  // Keyboard users tabbing through the list keep focus on the row they move to.
   const inSheet = $('#pane')?.classList.contains('open');
   select(Number(row.dataset.rand), { open: inSheet, focus: !inSheet && !!e.target.closest?.('#rows') });
   row.scrollIntoView({ block: 'nearest' });
@@ -1126,7 +1081,6 @@ function resetData() {
   S.days = store.get('zile', []);
 }
 
-// Intrarea unui ecran: o ridicare scurtă. Clasa se scoate după puțin, ca reafișările (filtre, praguri) să n-o repete.
 function enter() {
   const m = main();
   m.classList.remove('enter');
@@ -1135,7 +1089,6 @@ function enter() {
   clearTimeout(enter.t);
   enter.t = setTimeout(() => m.classList.remove('enter'), 900);
 }
-// Charts are drawn at the screen's width: redraw them when the width changes (phone rotated, window resized).
 let lastW = innerWidth, wasMobile = innerWidth <= 720, resizeT;
 addEventListener('resize', () => {
   clearTimeout(resizeT);

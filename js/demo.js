@@ -1,13 +1,9 @@
-// Synthetic avize for the demo mode and the tests. NOT real data: every row is generated.
-// makeDemoDay(zi, seed) returns exactly the shape of GET /avize/export: { zi, coloane, randuri }.
-// generateDemoDay(zi, seed, { anomalies }) also returns which rows were planted, per detector type.
-
 export const DEMO_DAYS = ['2026-05-06', '2026-05-13', '2026-05-20', '2026-05-27', '2026-06-03'];
 
 export const DEMO_COLUMNS = ['rand', 'aviz_id', 'prefix_cod', 'data_emitere', 'zi', 'ora', 'tip_provenienta',
   'provenienta_id', 'operator_id', 'tip_operator', 'vehicul_id', 'mijloc', 'categorie', 'status', 'volum_mc'];
 
-function prng(seed) { // mulberry32
+function prng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -18,7 +14,6 @@ function prng(seed) { // mulberry32
   };
 }
 
-// Picks a key from { key: weight } or an index from an array of weights.
 function weighted(rnd, weights) {
   const entries = Array.isArray(weights) ? weights.map((w, i) => [i, w]) : Object.entries(weights);
   let total = 0;
@@ -46,14 +41,12 @@ const round3 = (v) => Math.round(v * 1000) / 1000;
 const dayNumber = (zi) => Math.round((Date.UTC(+zi.slice(0, 4), +zi.slice(5, 7) - 1, +zi.slice(8, 10)) - Date.UTC(2026, 0, 1)) / 86400000);
 const avizId = (dayNum, i) => `AV-${pad(dayNum * 25000 + i, 7)}`;
 
-// Share of avize starting in each hour: busy 07–15, thin at night.
 const HOUR_WEIGHTS = [0.2, 0.15, 0.12, 0.12, 0.2, 0.6, 2.5, 5, 7.5, 8.5, 8.5, 8, 7.5, 7, 6.5, 6, 5, 4, 3, 2, 1.2, 0.7, 0.4, 0.3];
 const HOUR_CUM = cumulative(HOUR_WEIGHTS);
 const STATUS = { confirmat_automat: 58, confirmat_manual: 24, in_tranzit: 10, editat: 3, anulat: 3, expirat: 1.5, respins: 0.5 };
 const CATEGORIE = { intern: 97, intracomunitar: 2.5, extracomunitar: 0.5 };
 const PREFIX = { DA: 55, AE: 20, DT: 10, null: 15 };
 
-// The same population (operators, provenances, vehicles) is used on every day, so codes repeat across days.
 let population;
 function getPopulation() {
   if (population) return population;
@@ -116,7 +109,6 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
   };
   const startMin = () => pickCum(rnd, HOUR_CUM) * 60 + rnd() * 60;
 
-  // Trucks: a few trips each, hours apart; late trips mostly dropped.
   const active = vehicles.slice();
   for (let i = active.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [active[i], active[j]] = [active[j], active[i]]; }
   const trucks = active.slice(0, 7900);
@@ -133,7 +125,6 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
     }
     tripsOf.set(v, trips);
   }
-  // Other means of transport: no vehicle code.
   for (const [mijloc, n] of [['atelaj', 170], ['tehnologic', 90], ['feroviar', 45], ['naval', 25]]) {
     for (let i = 0; i < n; i++) add(startMin(), { op: randOp(), mijloc });
   }
@@ -143,14 +134,12 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
     const randomRow = (list = rows) => list[Math.floor(rnd() * list.length)];
     const dayMin = () => (7 + rnd() * 10) * 60;
 
-    // volum: trucks with 48–110 m³, carts with 9–19 m³, one train well above its peers.
     for (let i = 0; i < 14; i++) { const r = randomRow(autoRows); r.vol = round3(48 + 62 * rnd()); planted.volum.push(r); }
     const carts = rows.filter((r) => r.mijloc === 'atelaj');
     for (let i = 0; i < 4; i++) { const r = randomRow(carts); r.vol = round3(9 + 10 * rnd()); planted.volum.push(r); }
     const trains = rows.filter((r) => r.mijloc === 'feroviar');
     { const r = randomRow(trains); r.vol = round3(700 + 200 * rnd()); planted.volum.push(r); }
 
-    // vehicul: 6 bursts of 3–10 avize within minutes, plus 3 pairs within a minute.
     const busy = trucks.filter((v) => tripsOf.get(v).length);
     for (let b = 0; b < 9; b++) {
       const v = randomRow(busy);
@@ -162,7 +151,6 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
       }
     }
 
-    // noapte: 5 operators each emitting 4–8 avize one after another at 00–04, on different vehicles.
     const nightOps = ops.slice(20, 400).filter((o) => o.fleet.length >= 3);
     for (let s = 0; s < 5; s++) {
       const op = randomRow(nightOps);
@@ -176,7 +164,6 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
       }
     }
 
-    // cod: 8 pairs and 2 triples on unrelated rows; 2 codes reused from the previous Wednesday.
     for (let i = 0; i < 10; i++) {
       const group = [randomRow(autoRows), randomRow(autoRows), ...(i >= 8 ? [randomRow(autoRows)] : [])];
       group.forEach((r) => { r.sameAs = group[0]; });
@@ -184,14 +171,12 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
     }
     for (let i = 0; i < 2; i++) { const r = randomRow(autoRows); r.forceId = avizId(dayNum - 7, Math.floor(rnd() * 20000)); planted.codCrossDay.push(r); }
 
-    // operatori: 3 vehicles on avize of 4 different operators, 25–30 minutes apart.
     for (let i = 0; i < 3; i++) {
       const v = randomRow(busy);
       let t = dayMin();
       for (let j = 0; j < 4; j++) { planted.operatori.push(add(t, { op: ops[(i * 37 + j * 11 + 50) % ops.length], veh: v.id })); t += 25 + rnd() * 5; }
     }
 
-    // volumRepetat: 3 vehicles with 5 trips hours apart, all with exactly the same volume.
     for (let i = 0; i < 3; i++) {
       const v = randomRow(busy);
       const vol = round3(20 + 10 * rnd());
@@ -199,7 +184,6 @@ export function generateDemoDay(zi, seed = dayNumber(zi) * 7919 + 17, { anomalie
       for (let j = 0; j < 5; j++) { planted.volumRepetat.push(add(t, { op: v.op, veh: v.id, vol })); t += 100 + rnd() * 60; }
     }
 
-    // Noise just under the thresholds: full trucks at 33–40 m³, legit pairs 25–60 minutes apart.
     for (let i = 0; i < 90; i++) randomRow(autoRows).vol = round3(33 + 7 * rnd());
     for (let i = 0; i < 20; i++) { const v = randomRow(busy); const t = dayMin(); add(t, { op: v.op, veh: v.id }); add(t + 25 + rnd() * 35, { op: v.op, veh: v.id }); }
   }

@@ -1,5 +1,3 @@
-// ZebraHack 4.0 Data API. The team key lives only in this browser (localStorage) and goes
-// only to the API host, in the X-App-Key header.
 const BASE = 'https://zebrahack.iqnox.tech/api/v1';
 const KEY_STORE = 'avize-suspecte.cheie';
 
@@ -10,7 +8,7 @@ export const clearKey = () => localStorage.removeItem(KEY_STORE);
 export class ApiError extends Error {
   constructor(kind, message, status) {
     super(message);
-    this.kind = kind; // 'retea' | 'cheie' | 'limita' | 'server' | 'necunoscut'
+    this.kind = kind;
     this.status = status;
   }
 }
@@ -33,7 +31,7 @@ async function get(path, params = {}, key = getKey(), tries = 3) {
     return get(path, params, key, tries - 1);
   }
   let msg = '';
-  try { msg = (await res.json())?.eroare?.mesaj || ''; } catch { /* body is not JSON */ }
+  try { msg = (await res.json())?.eroare?.mesaj || ''; } catch {}
   const kind = res.status === 401 || res.status === 403 ? 'cheie'
     : res.status === 429 ? 'limita'
     : res.status >= 500 ? 'server' : 'necunoscut';
@@ -51,7 +49,6 @@ async function allPages(path, params) {
   return out;
 }
 
-// Validates a key with the cheapest call, before storing it.
 export const checkKey = (key) => get('/meta', {}, key.trim(), 1);
 
 let metaCache;

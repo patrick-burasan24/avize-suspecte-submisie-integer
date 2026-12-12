@@ -1,5 +1,3 @@
-// Ghidul scurt: evidențiază pe rând câte o parte a paginii și o explică într-o fișă mică.
-// Pașii al căror element nu e vizibil (de ex. pe telefon, cu filtrele strânse) sunt săriți.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const visible = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 
@@ -29,7 +27,7 @@ export function startTour(allSteps, { onEnd } = {}) {
     const cw = card.offsetWidth, ch = card.offsetHeight;
     let top = r.bottom + pad + gap;
     if (top + ch > innerHeight - m) top = r.top - pad - gap - ch;
-    if (top < m) top = innerHeight - ch - m; // nu încape nici sus, nici jos: fișa stă jos, peste element
+    if (top < m) top = innerHeight - ch - m;
     card.style.top = `${Math.max(m, top)}px`;
     card.style.left = `${Math.min(Math.max(m, r.left), innerWidth - cw - m)}px`;
   };
@@ -56,7 +54,7 @@ export function startTour(allSteps, { onEnd } = {}) {
     onEnd?.();
     if (before?.isConnected) before.focus({ preventScroll: true });
   };
-  // Prinsă înaintea scurtăturilor paginii: cât ghidul e deschis, săgețile și Escape îi aparțin lui.
+  // Capture phase: while the tour is open, arrows and Escape belong to it.
   function onKey(e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); i < steps.length - 1 ? show(i + 1) : end(); return; }
