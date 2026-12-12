@@ -188,7 +188,7 @@ function daysPopHTML() {
   return `<div class="days-pop" id="days-pop" role="dialog" aria-label="${esc(C.days.label)}">
     <h2>${esc(C.days.hint)}</h2><p>${esc(C.days.note)}</p>
     <form id="days-form"><div class="days-grid">${S.available.map((d) => `<label><input type="checkbox" name="zi" value="${esc(d)}" ${S.days.includes(d) ? 'checked' : ''}>${esc(dayShort.format(asDate(d)))}</label>`).join('')}</div>
-    <div class="days-foot"><button type="button" class="link-btn" id="days-all">${esc(C.days.selectAll)}</button><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
+    <div class="days-foot"><span class="days-bulk"><button type="button" class="link-btn" id="days-all">${esc(C.days.selectAll)}</button><button type="button" class="link-btn" id="days-none">${esc(C.days.selectNone)}</button></span><button class="btn btn-small" type="submit">${esc(C.days.apply)}</button></div></form></div>`;
 }
 
 const main = () => $('#main');
@@ -965,7 +965,7 @@ document.addEventListener('click', async (e) => {
   if (t.dataset.step) { stepNotice(Number(t.dataset.step)); return; }
   if (t.dataset.scroll) { e.preventDefault(); document.getElementById(t.dataset.scroll)?.scrollIntoView({ block: 'start' }); return; }
   if (t.id === 'days-btn') { S.daysOpen = !S.daysOpen; renderShell(route()); if (S.daysOpen) $('#days-pop input')?.focus(); return; }
-  if (t.id === 'days-all') { for (const i of document.querySelectorAll('#days-form input')) i.checked = true; return; }
+  if (t.id === 'days-all' || t.id === 'days-none') { for (const i of document.querySelectorAll('#days-form input')) i.checked = t.id === 'days-all'; return; }
   if (t.id === 'theme-switch') { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('tema', next); setTheme(next, true); return; }
   if (t.id === 'thr-btn') { toggleThr(!S.thrOpen); return; }
   if (t.id === 'tour-btn') { if (S.thrOpen) toggleThr(false); openTour(); return; }

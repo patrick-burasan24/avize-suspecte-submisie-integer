@@ -213,6 +213,7 @@ export const COPY = {
     note: 'Toate zilele sunt de miercuri, între mai și octombrie 2026. Fiecare zi înseamnă cam 22.000 de avize de descărcat.',
     apply: 'Analizează zilele',
     selectAll: 'Toate zilele',
+    selectNone: 'Deselectează tot',
     clear: 'Golește selecția',
     selectedNone: 'Nicio zi aleasă',
     selectedOne: '1 zi aleasă',
