@@ -406,8 +406,9 @@ kbd { font-family: var(--font); font-size: .72rem; font-weight: 700; border: 1px
 .chart h2 { font-size: 1.2rem; margin: 0 0 .2rem; letter-spacing: -.02em; }
 .chart > p { margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-2); max-width: 70ch; }
 .chart > svg { display: block; width: 100%; height: auto; }
-.hbars { display: grid; gap: .55rem; font-size: .86rem; font-variant-numeric: tabular-nums; }
-.hbar { display: grid; grid-template-columns: 160px minmax(60px, 1fr) max-content; gap: .75rem; align-items: center; }
+/* one grid for all rows, so every track in a chart starts and ends at the same x */
+.hbars { display: grid; grid-template-columns: 160px minmax(60px, 1fr) max-content; gap: .55rem .75rem; align-items: center; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.hbar { display: contents; }
 .hbar a { color: var(--ink); text-decoration-color: var(--mark); }
 .hbar .track { height: 12px; }
 .hbar b { text-align: right; font-weight: 700; white-space: nowrap; }
@@ -667,7 +668,7 @@ table.cmp { width: 100%; border-collapse: collapse; font-size: .92rem; font-vari
   .bar { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .9rem; scrollbar-width: none; }
   .bar::-webkit-scrollbar { display: none; }
   .chip, .seg { flex: none; }
-  .hbar { grid-template-columns: 92px minmax(24px, 1fr) max-content; gap: .5rem; }
+  .hbars { grid-template-columns: 92px minmax(24px, 1fr) max-content; column-gap: .5rem; }
   .toolbar-in #thr-btn { margin-left: 0; }
   .sheet-head { display: block; min-height: 0; margin-inline: 4px; }
   .head-map { position: relative; inset: auto; height: 58px; z-index: 0; border-bottom: 1px solid var(--ink); }
