@@ -1,0 +1,411 @@
+% SilvaScan — prezentare ZebraHack 4.0, echipa Integar
+% Compilare: pdflatex, xelatex sau lualatex (pe Overleaf merge cu setarea implicită)
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[romanian]{babel}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% culori folosite doar în diagrame (ca în aplicație: albastru = obișnuit, roșu = semnalat)
+\definecolor{route}{HTML}{34408F}
+\definecolor{mark}{HTML}{C1401F}
+\definecolor{done}{HTML}{3F8A4F}
+
+\title[SilvaScan]{SilvaScan}
+\subtitle{Detectarea automată a avizelor de transport de lemn care merită verificate}
+\author[Echipa Integar]{Echipa Integar\\[2pt]{\small [nume membri]}}
+\institute[ZebraHack 4.0]{ZebraHack 4.0 · Tema A „Avize suspecte”\\Facultatea de Automatică și Calculatoare, POLITEHNICA București}
+\date{12 decembrie 2026}
+
+\AtBeginSection[]{
+  \begin{frame}{Cuprins}
+    \tableofcontents[currentsection]
+  \end{frame}
+}
+
+\begin{document}
+
+% =====================================================================
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Cuprins}
+  \tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{Problema}
+% =====================================================================
+
+\begin{frame}{Contextul temei}
+  \begin{itemize}
+    \item Fiecare transport de lemn are un \textbf{aviz în SUMAL}: operatorul, vehiculul, proveniența, mijlocul de transport, volumul și ora emiterii.
+    \item Datele temei: \textbf{567.679 de avize} din \textbf{26 de zile} (mai--octombrie 2026), aproximativ \textbf{22.000 pe zi}.
+    \item Vehiculele și operatorii sunt \textbf{pseudonimizați} (\texttt{VEH-…}, \texttt{OP-…}).
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{alertblock}{Problema}
+    Printre avizele reale au fost ascunse situații suspecte care arată \textbf{exact ca avizele obișnuite}.
+    Citind câte un aviz pe minut, o singură zi ar dura aproximativ \textbf{15 zile}.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Utilizatorul și obiectivul}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Utilizatorul țintă}
+        Un inspector silvic sau un jurnalist, cu puțin timp la dispoziție, care are nevoie de un \textbf{punct de plecare}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Obiectivul}
+        \begin{itemize}
+          \item ce aviz se verifică \textbf{primul};
+          \item \textbf{de ce}, într-o propoziție clară;
+          \item cu \textbf{dovezile} alături.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{exampleblock}{Exemplu de explicație}
+    „Același vehicul pe 7 avize în 13 minute.” \hfill{\scriptsize (date demonstrative)}
+  \end{exampleblock}
+\end{frame}
+
+% =====================================================================
+\section{Soluția: SilvaScan}
+% =====================================================================
+
+\begin{frame}{Ce face aplicația}
+  \begin{itemize}
+    \setlength\itemsep{0.5em}
+    \item \textbf{Listă ordonată după scor:} avizele cele mai grave apar primele.
+    \item \textbf{Motivul} fiecărei semnalări, scris în limbaj obișnuit, cu cifrele care îl susțin.
+    \item \textbf{Cronologia vehiculului} în ziua respectivă, cu avizele semnalate evidențiate.
+    \item \textbf{Istoricul} vehiculului și al operatorului.
+    \item \textbf{Praguri modificabile}: lista se recalculează imediat.
+    \item \textbf{Starea verificării} (în lucru, verificat, respins), notițe și export CSV.
+    \item Privire de ansamblu pe zile și \textbf{comparație} între două zile.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Arhitectura}
+  \begin{center}
+  \begin{tikzpicture}[
+      box/.style={draw=structure.fg,fill=structure.fg!8,rounded corners=2pt,minimum width=2.6cm,minimum height=1.3cm,align=center,font=\small},
+      arr/.style={-{Latex[length=2.5mm]},thick,structure.fg}]
+    \node[box] (a) {API ZebraHack\\\scriptsize JSON, $\approx$22.000\\[-2pt]\scriptsize avize / zi};
+    \node[box,right=0.7cm of a] (b) {Curățare\\\scriptsize \texttt{fromExport}};
+    \node[box,right=0.7cm of b] (c) {Statistici\\\scriptsize \texttt{computeStats}};
+    \node[box,right=0.7cm of c] (d) {Verificări\\+ scor\\\scriptsize \texttt{detect}};
+    \node[box,right=0.7cm of d] (e) {Interfață\\\scriptsize listă, fișă,\\[-2pt]\scriptsize grafice};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+    \draw[arr,dashed] (e.south) -- ++(0,-0.6) -| node[pos=0.25,below,font=\scriptsize]{praguri modificate de utilizator} (d.south);
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item Aplicație \textbf{single-page}, doar HTML, CSS și JavaScript, rulată integral în browser, publicată pe GitHub Pages.
+    \item Statisticile se calculează \textbf{o singură dată}; la mutarea unui prag rulează din nou doar verificările.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Algoritmica}
+% =====================================================================
+
+\begin{frame}{Pasul 1: ce înseamnă „normal” — cuartilele}
+  Pragurile nu sunt alese arbitrar: sunt \textbf{calculate din date}, separat pentru fiecare mijloc de transport.
+  \begin{center}
+  \begin{tikzpicture}[x=1.05cm]
+    \foreach \v [count=\i from 0] in {12,18,20,22,25,27,30,31,90} {
+      \pgfmathsetmacro{\h}{min(\v,40)/16}
+      \ifnum\i=8 \fill[mark] (\i,0) rectangle ++(0.7,\h); \node[above,font=\small\bfseries,text=mark] at (\i+0.35,\h) {\v};
+      \else \fill[route] (\i,0) rectangle ++(0.7,\h); \node[above,font=\scriptsize] at (\i+0.35,\h) {\v};\fi
+    }
+    \draw (-0.2,0) -- (8.9,0);
+    \node[below,font=\scriptsize\bfseries] at (2.35,0) {Q1};
+    \node[below,font=\scriptsize\bfseries] at (4.35,0) {mediana};
+    \node[below,font=\scriptsize\bfseries] at (6.35,0) {Q3};
+    \draw[dashed,mark,thick] (-0.2,1.41) -- (8.9,1.41) node[right,font=\scriptsize\bfseries,text=mark] {45 m³};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-0.4em}
+  \begin{block}{Pe înțelesul tuturor}
+    Volumele sunt așezate în ordine, ca oamenii după înălțime. \textbf{Q1}: sub el sunt 25\% din avize; \textbf{Q3}: sub el sunt 75\%.
+    Pragul (Tukey): $Q_3 + 1{,}5\cdot(Q_3-Q_1) = 30 + 15 = 45$ m³. Spre deosebire de medie, un singur aviz absurd nu mută pragul.
+  \end{block}
+  {\tiny Valori ilustrative.}
+\end{frame}
+
+\begin{frame}{Pasul 1 (continuare): pragul de capacitate}
+  Pentru fiecare mijloc de transport (camion, căruță, tren, navă):
+  \begin{enumerate}
+    \setlength\itemsep{0.4em}
+    \item se sortează volumele și se calculează $Q_1$, $Q_3$ și $IQR = Q_3 - Q_1$;
+    \item se exclud volumele extreme, peste $Q_3 + 3\cdot IQR$, ca să nu deformeze calculul;
+    \item din volumele rămase se ia \textbf{percentila 99} ($p_{99}$);
+    \item \textbf{pragul} $= \max\left(p_{99},\; Q_3 + 1{,}5\cdot IQR\right)$.
+  \end{enumerate}
+  \vspace{0.4em}
+  \begin{block}{De ce două reguli}
+    Percentila urmărește plafonul respectat de aproape toate avizele; regula lui Tukey protejează o încărcătură plină, dar legală.
+    Sub 8 avize pentru un mijloc de transport nu se stabilește prag.
+  \end{block}
+  \begin{block}{Orele de noapte}
+    Nu sunt fixate de noi: sunt orele din jurul lui 03:00 în care se emit \textbf{sub un sfert din media pe oră} a avizelor.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Pasul 2: cele patru verificări}
+  \renewcommand{\arraystretch}{1.35}
+  \small
+  \begin{tabular}{@{}p{4cm}p{4.6cm}p{5cm}@{}}
+    \toprule
+    \textbf{Verificare} & \textbf{De ce e suspect} & \textbf{Regula (implicit)}\\
+    \midrule
+    Volum peste capacitate & un mijloc de transport are capacitate limitată & volumul depășește pragul mijlocului respectiv\\
+    Cod de aviz repetat & un aviz se emite o singură dată & același cod pe cel puțin 2 rânduri\\
+    Același vehicul în câteva minute & un transport durează ore & $\geq 3$ avize la $\leq 20$ min unul de altul, sau 2 la $\leq 2$ min\\
+    Serii de avize noaptea & noaptea transporturile sunt rare & $\geq 3$ avize de noapte, același operator sau aceeași proveniență, la $\leq 20$ min\\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item Încă două verificări sunt disponibile, dar \textbf{oprite implicit} (risc de alarme false): același vehicul la mai mulți operatori; același volum repetat.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pasul 2 (continuare): seriile de avize}
+  \begin{center}
+  \begin{tikzpicture}[x=0.52cm]
+    \fill[gray!20] (0,0) rectangle (6,1.1); \fill[gray!20] (22,0) rectangle (24,1.1);
+    \draw (0,0) -- (24,0);
+    \foreach \h in {0,6,12,18,24} \node[below,font=\scriptsize] at (\h,0) {\h:00};
+    \foreach \t in {6.9,14.2,17.6,19.1} \draw[route,line width=1.5pt] (\t,0.08) -- ++(0,0.95);
+    \foreach \t in {8.47,8.5,8.53,8.57,8.62,8.65,8.67} \draw[mark,line width=1.5pt] (\t,0.08) -- ++(0,0.95);
+    \draw[gray] (8.4,1.1) -- (2,2.1); \draw[gray] (8.75,1.1) -- (22,2.1);
+    \fill[mark!6] (2,2.1) rectangle (22,3.4); \draw[mark!50] (2,2.1) rectangle (22,3.4);
+    \foreach \m/\l in {0/08:28,2/08:30,4/08:32,6/08:34,9/08:37,11/08:39,12/08:40} {
+      \draw[mark,line width=1.8pt] (3+\m*1.45,2.25) -- ++(0,1);
+      \node[above,font=\tiny] at (3+\m*1.45,3.25) {\l};
+    }
+  \end{tikzpicture}
+  \end{center}
+  \begin{enumerate}
+    \item Avizele fiecărui vehicul se sortează după oră: $O(n \log n)$.
+    \item Lista sortată se parcurge \textbf{o singură dată}: un aviz emis la cel mult 20 de minute după precedentul rămâne în aceeași serie.
+    \item O serie de cel puțin 3 avize este semnalată.
+  \end{enumerate}
+  {\tiny Exemplu din datele demonstrative: 7 avize ale aceluiași vehicul în 13 minute; de obicei, între două avize ale aceluiași vehicul trec ore.}
+\end{frame}
+
+\begin{frame}{Pasul 3: scorul de prioritate}
+  \begin{block}{Formula}
+    \[
+      \text{scor} = \min\Big(100,\; p_{\max} + \tfrac{1}{2}\sum_{\text{celelalte}} p_i\Big)
+    \]
+    unde $p_i$ sunt punctele fiecărei verificări declanșate pentru aviz.
+  \end{block}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{exampleblock}{Exemplu}
+        Serie de vehicul: 80 puncte\\
+        Cod repetat: 55 puncte\\[2pt]
+        $80 + \tfrac{1}{2}\cdot 55 = 107{,}5 \Rightarrow$ \textbf{100}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Scor} & \textbf{Nivel}\\
+        \midrule
+        $\geq 70$ & De verificat primul\\
+        $\geq 45$ & Merită verificat\\
+        $< 45$ & De urmărit\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  {\small Semnalele independente se cumulează, dar un singur semnal slab nu ajunge pe primul nivel.
+  Scorul este o \textbf{ordine de prioritate}, nu o probabilitate de fraudă.}
+\end{frame}
+
+\begin{frame}{Complexitate și performanță}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Operație} & \textbf{Tehnică} & \textbf{Complexitate}\\
+    \midrule
+    Grupare după cod, vehicul, operator & tabele de dispersie (\texttt{Map}) & $O(n)$\\
+    Sortare după oră și după volum & sortare & $O(n \log n)$\\
+    Formarea seriilor & o singură parcurgere & $O(n)$\\
+    Vehicul la mai mulți operatori & fereastră glisantă (doi indici) & $O(n)$\\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item Complexitatea totală: $O(n \log n)$, dominată de sortări.
+    \item Testele automate cer analiza a \textbf{5 zile demonstrative în sub 2 secunde}.
+    \item Testele plantează anomalii în date sintetice și verifică faptul că fiecare verificare le găsește.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Adaptarea la ecran}
+% =====================================================================
+
+\begin{frame}{O singură aplicație, trei tipuri de ecran}
+  \begin{center}
+  \begin{tikzpicture}[scr/.style={draw=structure.fg,thick,fill=structure.fg!5,rounded corners=2pt}]
+    \draw[scr] (0,0) rectangle (5.2,3);
+    \foreach \y in {2.3,1.9,1.5,1.1,0.7,0.3} {\fill[mark] (0.2,\y) rectangle ++(0.3,0.2); \fill[gray!40] (0.6,\y) rectangle ++(2.4,0.2);}
+    \fill[white,draw=gray] (3.3,0.25) rectangle (5,2.75);
+    \node[font=\scriptsize\bfseries] at (2.6,-0.3) {Laptop: tabel + fișa alături};
+    \draw[scr] (6.2,0) rectangle (8.8,3);
+    \foreach \x in {6.4,7.6} \foreach \y in {2.05,1.1,0.15} {\fill[white,draw=gray] (\x,\y) rectangle ++(1.05,0.8); \fill[mark] (\x+0.1,\y+0.5) rectangle ++(0.25,0.18);}
+    \node[font=\scriptsize\bfseries] at (7.5,-0.3) {Tabletă: carduri};
+    \draw[scr] (9.8,0) rectangle (11.2,3);
+    \foreach \y in {2.55,2.65,2.75} \draw[thick] (10.75,\y) -- ++(0.3,0);
+    \foreach \y in {1.4,0.4} {\fill[white,draw=gray] (9.95,\y) rectangle ++(1.1,0.85); \fill[mark] (10.05,\y+0.5) rectangle ++(0.25,0.18);}
+    \node[font=\scriptsize\bfseries,align=center] at (10.5,-0.4) {Telefon: o coloană,\\meniu hamburger};
+  \end{tikzpicture}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Fluid:} textele și spațiile se scalează între un minim și un maxim (\texttt{clamp}).
+    \item \textbf{Grile automate:} numărul de coloane se alege după spațiul disponibil (\texttt{auto-fill}, \texttt{minmax}).
+    \item \textbf{Puncte de ruptură} (\texttt{@media}): sub 900 px meniul devine hamburger, sub 860 px tabelul devine carduri.
+    \item \textbf{Ecran tactil:} butoanele au cel puțin 44 px; animațiile se opresc dacă utilizatorul a cerut mai puțină mișcare.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Îndeplinirea temei}
+% =====================================================================
+
+\begin{frame}{Cerințele temei}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Obligatorii}
+        \begin{itemize}
+          \item[\textcolor{done}{$\checkmark$}] Privire de ansamblu pe zilele alese
+          \item[\textcolor{done}{$\checkmark$}] Patru tipuri de situații suspecte, explicate
+          \item[\textcolor{done}{$\checkmark$}] Ordine după gravitate, istoric vehicul/operator
+          \item[\textcolor{done}{$\checkmark$}] Lista avizelor, grupate pe tip
+          \item[\textcolor{done}{$\checkmark$}] Introducere, GitHub Pages, telefon, stări
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Opționale}
+        \begin{itemize}
+          \item[\textcolor{done}{$\checkmark$}] Scor de risc cu calculul afișat
+          \item[\textcolor{done}{$\checkmark$}] Cronologia vehiculului
+          \item[\textcolor{done}{$\checkmark$}] Praguri modificabile
+          \item[\textcolor{done}{$\checkmark$}] Comparație între zile
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{În plus}
+        Starea verificării, notițe, export CSV
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Motivație: de ce contează}
+% =====================================================================
+
+\begin{frame}{Exploatarea forestieră ilegală în România}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Volume fără documente}
+        Inventarul Forestier Național, ciclul III, citit de Greenpeace, Agent Green și Declic (dec. 2025): \textbf{29,1 mil. m³} de lemn dispar anual, dintre care doar \textbf{18 mil. m³} sunt acoperiți de documente~\cite{gp2025}.
+      \end{block}
+      {\scriptsize Interpretarea cifrelor IFN este disputată; un decalaj apare și în ciclul II~\cite{hotnews2020}.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Pe teren}
+        În 2019, doi pădurari, Răducu Gorcioaia și Liviu Pop, au fost uciși în timp ce încercau să oprească tăieri ilegale~\cite{bhrrc2019,eeb2019}.
+      \end{block}
+      \begin{block}{La nivel european}
+        În 2020, Comisia Europeană a deschis o procedură de infringement privind exploatarea ilegală, inclusiv în siturile Natura 2000~\cite{ce2020}.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{alertblock}{Legătura cu proiectul}
+    Datele de transport există în SUMAL; lipsește un mod rapid de a decide \textbf{ce se verifică primul}.
+  \end{alertblock}
+\end{frame}
+
+% =====================================================================
+\section{Concluzii}
+% =====================================================================
+
+\begin{frame}{Limite și concluzii}
+  \begin{block}{Limite}
+    \begin{itemize}
+      \item Un aviz semnalat \textbf{merită verificat}; semnalarea nu este o dovadă de fraudă.
+      \item Lipsa unei semnalări nu garantează că un aviz este în regulă.
+      \item Stările de verificare se salvează doar în browserul utilizatorului.
+    \end{itemize}
+  \end{block}
+  \begin{block}{Concluzii}
+    \begin{itemize}
+      \item Praguri derivate din date, verificabile și modificabile.
+      \item Fiecare semnalare are motivul și dovezile alături.
+      \item Rulează integral în browser, pe laptop și pe telefon.
+    \end{itemize}
+  \end{block}
+  \begin{center}
+    \texttt{patrick-burasan24.github.io/avize-suspecte-submisie-integer}
+  \end{center}
+\end{frame}
+
+\begin{frame}
+  \begin{center}
+    {\Huge Vă mulțumim!}\\[1.2em]
+    {\Large Întrebări?}\\[1.5em]
+    \texttt{patrick-burasan24.github.io/avize-suspecte-submisie-integer}
+  \end{center}
+\end{frame}
+
+% =====================================================================
+\begin{frame}[allowframebreaks]{Bibliografie}
+  \footnotesize
+  \begin{thebibliography}{9}
+    \setbeamertemplate{bibliography item}[online]
+    \bibitem{gp2025} Greenpeace România, Agent Green, Declic.
+      \newblock \emph{Rezultatele IFN III arată degradarea accelerată a pădurilor României}, 9 dec. 2025.
+      \newblock greenpeace.org/romania
+    \bibitem{hotnews2020} HotNews.
+      \newblock \emph{Shock figures on deforestation in Romania: illegal actions double amount of wood cut yearly}, 2020.
+      \newblock hotnews.ro
+    \bibitem{ce2020} Reprezentanța Comisiei Europene în România.
+      \newblock \emph{Proceduri de infringement în domeniul mediului privind exploatarea forestieră ilegală}, 2020.
+      \newblock romania.representation.ec.europa.eu
+    \bibitem{bhrrc2019} Business \& Human Rights Resource Centre.
+      \newblock \emph{Romania: Second forest ranger killed trying to stop illegal logging}, 2019.
+    \bibitem{eeb2019} European Environmental Bureau (META).
+      \newblock \emph{Romania's brutal ``forest mafia'' kills environmental defenders}, 12 nov. 2019.
+    \bibitem{zh2026} ZebraHack 4.0.
+      \newblock \emph{Tema A „Avize suspecte” și API-ul de date}.
+      \newblock zebrahack.iqnox.tech
+  \end{thebibliography}
+\end{frame}
+
+\end{document}
