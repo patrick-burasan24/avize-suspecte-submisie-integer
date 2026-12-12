@@ -3,6 +3,7 @@ import * as D from './detect.js';
 import { makeDemoDay, DEMO_DAYS } from './demo.js';
 import * as api from './api.js';
 import * as V from './viz.js';
+import { playSplash } from './splash.js';
 
 // ---------- helpers ----------
 const $ = (s, r = document) => r.querySelector(s);
@@ -20,6 +21,8 @@ const dayLabel = (zi) => dayFmt.format(asDate(zi));
 const daysText = (days) => (days.length === 1 ? dayShort.format(asDate(days[0])) + ' ' + days[0].slice(0, 4) : count(days.length, 'zi'));
 const tod = (a) => ((a.min % 1440) + 1440) % 1440;
 const timeOf = (a) => esc(a.ts && a.ts.length >= 16 ? a.ts.slice(11, 16) : V.hhmm(tod(a)));
+// Chart width in SVG units close to its rendered width, so labels stay ~11px on every screen.
+const chartW = (pad, max = 1280) => Math.round(Math.min(max, Math.max(300, ((document.getElementById('main')?.clientWidth) || max) - pad)));
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
 const decimals = (step) => (String(step).includes('.') ? String(step).split('.')[1].length : 0);
@@ -142,7 +145,7 @@ function renderShell(r) {
   const tools = [];
   if (hasAccess() && r.name !== 'intro' && S.available.length) {
     const label = S.days.length === 1 ? dayLabel(S.days[0]) : pickT(S.days.length, C.days.selectedOne, fill(C.days.selected, { n: S.days.length }), fill(C.days.selectedDe, { n: S.days.length }));
-    tools.push(`<div class="days"><button class="btn btn-ghost" id="days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <span aria-hidden="true">▾</span></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
+    tools.push(`<div class="days"><button class="btn btn-ghost" id="days-btn" aria-expanded="${S.daysOpen}" ${S.daysOpen ? 'aria-controls="days-pop"' : ''}>${esc(label)} <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>${S.daysOpen ? daysPopHTML() : ''}</div>`);
   }
   if (hasAccess() && r.name === 'semnalate') tools.push(`<button class="btn btn-light" id="thr-btn" aria-expanded="${S.thrOpen}" ${S.thrOpen ? 'aria-controls="thr"' : ''}>${esc(C.thresholds.title)}</button>`);
   $('#tools').innerHTML = tools.join('');
@@ -212,10 +215,10 @@ function renderIntro() {
   const I = C.intro;
   const typeIcon = (k) => {
     const draws = {
-      volum: '<rect x="3" y="12" width="16" height="7" fill="#1e2328"/><rect x="3" y="5" width="16" height="6" fill="#d7262e"/>',
-      codRepetat: '<rect x="2" y="4" width="12" height="9" fill="none" stroke="#1e2328" stroke-width="2"/><rect x="8" y="9" width="12" height="9" fill="#fff" stroke="#d7262e" stroke-width="2"/>',
-      vehiculRapid: '<line x1="3" y1="18" x2="19" y2="18" stroke="#9aa6af"/><line x1="8" y1="4" x2="8" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="4" x2="11" y2="17" stroke="#d7262e" stroke-width="2"/><line x1="14" y1="4" x2="14" y2="17" stroke="#d7262e" stroke-width="2"/>',
-      noapte: '<rect x="2" y="3" width="18" height="15" fill="#dde3e6"/><line x1="7" y1="6" x2="7" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="11" y1="6" x2="11" y2="15" stroke="#d7262e" stroke-width="2"/><line x1="15" y1="6" x2="15" y2="15" stroke="#d7262e" stroke-width="2"/>',
+      volum: '<rect x="3" y="12" width="16" height="7" style="fill:var(--ink)"/><rect x="3" y="5" width="16" height="6" style="fill:var(--red)"/>',
+      codRepetat: '<rect x="2" y="4" width="12" height="9" fill="none" style="stroke:var(--ink);stroke-width:2"/><rect x="8" y="9" width="12" height="9" style="fill:var(--surface);stroke:var(--red);stroke-width:2"/>',
+      vehiculRapid: '<line x1="3" y1="18" x2="19" y2="18" style="stroke:var(--tick-base)"/><line x1="8" y1="4" x2="8" y2="17" style="stroke:var(--red);stroke-width:2"/><line x1="11" y1="4" x2="11" y2="17" style="stroke:var(--red);stroke-width:2"/><line x1="14" y1="4" x2="14" y2="17" style="stroke:var(--red);stroke-width:2"/>',
+      noapte: '<rect x="2" y="3" width="18" height="15" style="fill:var(--night)"/><line x1="7" y1="6" x2="7" y2="15" style="stroke:var(--red);stroke-width:2"/><line x1="11" y1="6" x2="11" y2="15" style="stroke:var(--red);stroke-width:2"/><line x1="15" y1="6" x2="15" y2="15" style="stroke:var(--red);stroke-width:2"/>',
     };
     return `<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">${draws[k] || ''}</svg>`;
   };
@@ -310,7 +313,7 @@ function headHTML() {
     if (!key || S.mode === 'tipuri') return `<th class="${cls}">${esc(label)}</th>`;
     const on = S.sort.key === key;
     const aria = on ? `aria-sort="${S.sort.dir === -1 ? 'descending' : 'ascending'}"` : '';
-    return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<span class="arrow" aria-hidden="true">${S.sort.dir === -1 ? '▼' : '▲'}</span>` : ''}</button></th>`;
+    return `<th class="${cls}" ${aria}><button type="button" data-sort="${key}">${esc(label)}${on ? `<svg class="arrow" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="${S.sort.dir === -1 ? 'M1 3h8L5 8z' : 'M1 7h8L5 2z'}" fill="currentColor"/></svg>` : ''}</button></th>`;
   };
   return `<thead><tr>${th('score', col.scor)}${th('aviz', col.aviz)}${th('', col.motiv)}${th('', col.ziuaVehiculului + ' (0–24 h)')}${th('veh', col.vehicul)}${th('op', col.operator, 'col-op')}${th('time', col.ora, 'n')}${th('vol', col.volum, 'n')}${th('', col.mijloc, 'col-mij')}</tr></thead>`;
 }
@@ -402,7 +405,7 @@ function paneHTML() {
     <h2>${esc(top?.title)}</h2>
     <div class="dayline"><div class="dayline-head"><b>${esc(a.veh ? P.timeline : 'Ziua operatorului')}</b><span>${esc(owner)} · ${esc(dayShort.format(asDate(a.zi)))}</span></div>
       ${V.dayAxis(normal, flagged, nightHours(), zoom, tod(a), 360, a.veh ? 'Ziua vehiculului' : 'Ziua operatorului')}
-      <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
+      <div class="legend"><span><i class="r"></i>${esc(P.timelineFlagged)} (${flagged.length})</span><span><i></i>${esc(P.timelineNormal)} (${normal.length})</span><span><i class="n"></i>noapte</span></div></div>
     <div><h3>${esc(P.evidence)}</h3>${f.findings.map((x) => `<div class="finding"><p><strong>${esc(x.title)}.</strong> ${esc(x.text)}</p>${x.evidence?.length ? `<dl class="ev">${x.evidence.map((e) => `<dt>${esc(e.label)}</dt><dd>${esc(e.value)}</dd>`).join('')}</dl>` : ''}</div>`).join('')}</div>
     <div><h3>${esc(P.composition)}</h3><div class="parts">${f.findings.map((x, i) => { const v = i === 0 ? x.points : x.points / 2; return `<div class="part"><span>${esc(typeLabel(x.type))}</span><span class="track"><i style="width:${Math.min(100, v)}%"></i></span><b>+${num(v, Number.isInteger(v) ? 0 : 1)}</b></div>`; }).join('')}</div><p class="hint" style="margin:8px 0 0">${esc(f.scoreText)}</p></div>
     <div><h3>Avizul</h3><dl class="ev">
@@ -484,19 +487,19 @@ function renderOverview() {
     const d = byD.get(a.zi) || { n: 0, v: 0 }; d.n++; d.v += a.vol || 0; byD.set(a.zi, d);
   }
   const f = S.result.flags.length;
-  const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(mijlocLabel(m)), value: x.v, text: `${num(x.v)} m³ · ${num(x.n)}` }));
+  const mRows = [...byM].sort((x, y) => y[1].v - x[1].v).map(([m, x]) => ({ label: esc(mijlocLabel(m)), value: x.v, text: `${num(x.v)} <span class="unit">m³</span> · ${num(x.n)}` }));
   const sRows = [...byS].sort((x, y) => y[1] - x[1]).map(([s, n]) => ({ label: esc(statusLabel(s)), value: n, text: num(n) }));
-  const dRows = [...byD].sort().map(([d, x]) => ({ label: esc(dayShort.format(asDate(d))), value: x.v, text: `${num(x.v)} m³` }));
+  const dRows = [...byD].sort().map(([d, x]) => ({ label: esc(dayShort.format(asDate(d))), value: x.v, text: `${num(x.v)} <span class="unit">m³</span>` }));
   const tRows = typeKeys().map((k) => ({ label: `<a href="#/semnalate" data-filter-link="${k}">${esc(typeLabel(k))}</a>`, value: (S.result.byType[k] || []).length, text: num((S.result.byType[k] || []).length) }));
-  main().innerHTML = `<div class="page-head"><h1>${esc(O.title)}</h1><p>${esc(O.intro)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
-    <p class="lead">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} m³</strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
+  main().innerHTML = `<div class="caps"><div class="page-head"><h1>${esc(O.title)}</h1><p>${esc(O.intro)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
+    <p class="lead">În ${esc(daysText(S.days))} s-au emis <strong>${count(A.length, 'aviz')}</strong> pentru <strong>${num(vol)} <span class="unit">m³</span></strong> de lemn, cu ${count(veh, 'vehicul')} și ${count(ops, 'operator')}. <strong>${num(f)}</strong> dintre ele merită verificate.</p>
     <div class="charts">
-      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), 1280)}</section>
+      <section class="panel wide"><h2>${esc(O.perHour.title)}</h2><p>${esc(O.perHour.hint)} Dedesubt, cu roșu și pe scara lor: avizele semnalate pe oră. Gri deschis: orele de noapte.</p>${V.hourBars(hours, fh, nightHours(), chartW(90))}</section>
       <section class="panel"><h2>${esc(O.byMijloc.title)}</h2><p>${esc(O.byMijloc.hint)}</p>${V.hbars(mRows)}</section>
       <section class="panel"><h2>Avize semnalate pe tipuri</h2><p>Un aviz poate intra în mai multe tipuri.</p>${V.hbars(tRows)}<p style="margin-top:14px"><a class="btn btn-dark" href="#/semnalate">${esc(O.cta)}</a></p></section>
       ${dRows.length > 1 ? `<section class="panel"><h2>${esc(O.volume.title)}</h2><p>${esc(O.volume.hint)}</p>${V.hbars(dRows)}</section>` : ''}
       <section class="panel ${dRows.length > 1 ? '' : 'wide'}"><h2>${esc(O.byStatus.title)}</h2><p>${esc(O.byStatus.hint)}</p>${V.hbars(sRows)}</section>
-    </div>`;
+    </div></div>`;
 }
 
 // ---------- compare ----------
@@ -535,7 +538,7 @@ async function renderCompare(token) {
     <section class="panel"><h2>${esc(C.entity.summary)}</h2><table class="cmp"><thead><tr><th></th><th>${esc(dayShort.format(asDate(a.zi)))}</th><th>${esc(dayShort.format(asDate(b.zi)))}</th><th>${esc(L.diferenta)}</th></tr></thead><tbody>
       ${row(L.avize, a.avize.length, b.avize.length, 0, false)}${row(L.volum, a.vol, b.vol, 0, false)}${row(L.semnalate, a.res.flags.length, b.res.flags.length)}${row(L.rata, rate(a), rate(b), 1)}
       ${typeKeys().map((k) => row(typeLabel(k), (a.res.byType[k] || []).length, (b.res.byType[k] || []).length)).join('')}</tbody></table></section>
-    <section class="panel"><h2>Avize semnalate pe ore</h2><p class="hint">Unde apar diferențele dintre zile: câte avize semnalate pe fiecare oră.</p><p><span style="color:var(--ink);font-weight:600">— ${esc(dayShort.format(asDate(a.zi)))}</span> · <span style="color:var(--mute);font-weight:600">- - ${esc(dayShort.format(asDate(b.zi)))}</span></p>${V.hourLines(a.fh, b.fh, a.res.thresholds?.noapte?.hours ?? nightHours())}</section></div>`;
+    <section class="panel"><h2>Avize semnalate pe ore</h2><p class="hint">Unde apar diferențele dintre zile: câte avize semnalate pe fiecare oră.</p><p><span style="color:var(--ink);font-weight:600">— ${esc(dayShort.format(asDate(a.zi)))}</span> · <span style="color:var(--mute);font-weight:600">- - ${esc(dayShort.format(asDate(b.zi)))}</span></p>${V.hourLines(a.fh, b.fh, a.res.thresholds?.noapte?.hours ?? nightHours(), matchMedia('(max-width: 980px)').matches ? chartW(70) : Math.round(chartW(0) / 2 - 60))}</section></div>`;
 }
 
 // ---------- entity history ----------
@@ -562,15 +565,15 @@ async function renderEntity(r, token) {
   const blocks = [...days].map(([zi, l]) => {
     const fl = l.filter(isFlag);
     const zoom = zoomOver(fl.map(tod));
-    const axis = V.dayAxis(l.filter((a) => !isFlag(a)).map(tod), fl.map(tod), nightHours(), zoom, null, 1200, isVeh ? 'Ziua vehiculului' : 'Ziua operatorului');
+    const axis = V.dayAxis(l.filter((a) => !isFlag(a)).map(tod), fl.map(tod), nightHours(), zoom, null, chartW(110, 1200), isVeh ? 'Ziua vehiculului' : 'Ziua operatorului');
     const rows = l.map((a) => {
       const f = flagOf(a);
       const t = f && (f.findings.find((x) => x.type === f.primary) || f.findings[0]);
       return `<tr class="${f ? 'is-flag' : ''}"><td>${f ? `<span class="score l${f.level}">${f.score}</span>` : ''}</td><td class="code">${esc(a.id)}</td><td class="n">${timeOf(a)}</td><td>${esc((isVeh ? a.op : a.veh) || '—')}</td><td>${esc(a.prov || '—')}</td><td class="n">${num(a.vol, 1)}</td><td class="why">${esc(t?.title || '')}</td></tr>`;
     }).join('');
     return `<details class="dayblock" ${fl.length ? 'open' : ''}><summary><strong>${esc(dayLabel(zi))}</strong> <span>${count(l.length, 'aviz')}${fl.length ? ` · ${num(fl.length)} semnalate` : ''}</span></summary>
-      <div class="dayline" style="margin:8px 0">${axis}<div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)} (${fl.length})</span><span><i></i>${esc(C.flagged.detail.timelineNormal)} (${l.length - fl.length})</span><span><i class="n"></i>noapte</span>${zoom ? `<span>lupă: ${V.hhmm(zoom.from)}–${V.hhmm(zoom.to)}</span>` : ''}</div></div>
-      <div class="table-wrap"><table class="list static"><thead><tr><th>${esc(C.flagged.columns.scor)}</th><th>${esc(C.flagged.columns.aviz)}</th><th class="n">${esc(C.flagged.columns.ora)}</th><th>${esc(isVeh ? C.flagged.columns.operator : C.flagged.columns.vehicul)}</th><th>${esc(C.flagged.detail.fields.provenienta)}</th><th class="n">${esc(C.flagged.columns.volum)}</th><th>${esc(C.flagged.columns.motiv)}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+      <div class="dayline" style="margin:8px 0">${axis}<div class="legend"><span><i class="r"></i>${esc(C.flagged.detail.timelineFlagged)} (${fl.length})</span><span><i></i>${esc(C.flagged.detail.timelineNormal)} (${l.length - fl.length})</span><span><i class="n"></i>noapte</span></div></div>
+      <div class="table-wrap scroll"><table class="list static"><thead><tr><th>${esc(C.flagged.columns.scor)}</th><th>${esc(C.flagged.columns.aviz)}</th><th class="n">${esc(C.flagged.columns.ora)}</th><th>${esc(isVeh ? C.flagged.columns.operator : C.flagged.columns.vehicul)}</th><th>${esc(C.flagged.detail.fields.provenienta)}</th><th class="n">${esc(C.flagged.columns.volum)}</th><th>${esc(C.flagged.columns.motiv)}</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }).join('');
   const F = E.fields;
   main().innerHTML = `<div class="page-head"><h1>${esc(fill(isVeh ? E.vehicleTitle : E.operatorTitle, { id }))}</h1><p>${esc(E.note)}</p>${S.demo ? `<span class="tag">Date demonstrative</span>` : ''}</div>
@@ -672,5 +675,16 @@ function resetData() {
   S.days = store.get('zile', []);
 }
 
+playSplash();
+// Charts are drawn at the screen's width: redraw them when the width changes (phone rotated, window resized).
+let lastW = innerWidth, resizeT;
+addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    if (Math.abs(innerWidth - lastW) < 40) return;
+    lastW = innerWidth;
+    if (['ansamblu', 'comparatie'].includes(route().name)) render();
+  }, 250);
+});
 window.addEventListener('hashchange', async () => { window.scrollTo(0, 0); await render(); $('#main')?.focus({ preventScroll: true }); });
 render();

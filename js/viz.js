@@ -1,9 +1,14 @@
-// Hand-drawn SVG: the tachograph-style day strip, the day axis with a minute zoom, simple bars.
+// Hand-drawn SVG: the day strip per row, the day axis with a magnified series, simple bars.
 // All inputs are minutes of the day (0–1439). Night hours come from the data (stats).
+// Colours are CSS variables (inline style), so the palette in css/app.css drives every chart.
 
-const RED = '#d7262e', INK = '#1e2328', NIGHT = '#dde3e6', GRID = '#c9d1d6', MUTE = '#56656f';
+const RED = 'var(--red)', INK = 'var(--ink)', NIGHT = 'var(--night)', MUTE = 'var(--mute)';
+const SOFT = 'var(--line-soft)', LINE = 'var(--line)', BASE = 'var(--tick-base)', SURF = 'var(--surface)';
+const fill = (c) => `style="fill:${c}"`;
+const stroke = (c, extra = '') => `style="stroke:${c}${extra}"`;
 const pad2 = (n) => String(n).padStart(2, '0');
 export const hhmm = (m) => `${pad2(Math.floor(m / 60) % 24)}:${pad2(Math.floor(m % 60))}`;
+const fmt = (v) => v.toLocaleString('ro-RO');
 
 // Contiguous night spans in hours, e.g. [22,23,0,1,2,3,4] -> [[0,5],[22,24]]
 function nightSpans(hours) {
@@ -19,55 +24,60 @@ function nightSpans(hours) {
 }
 
 function nightRects(hours, x, y, h) {
-  return nightSpans(hours).map(([a, b]) => `<rect x="${x(a * 60).toFixed(1)}" y="${y}" width="${(x(b * 60) - x(a * 60)).toFixed(1)}" height="${h}" fill="${NIGHT}"/>`).join('');
+  return nightSpans(hours).map(([a, b]) => `<rect x="${x(a * 60).toFixed(1)}" y="${y}" width="${(x(b * 60) - x(a * 60)).toFixed(1)}" height="${h}" ${fill(NIGHT)}/>`).join('');
 }
+const vline = (x, y1, y2, color, w) => `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${y1}" y2="${y2}" ${stroke(color, `;stroke-width:${w}`)}/>`;
 
 // Small strip for a table row: the vehicle's whole day, flagged avize in red.
 export function strip(normal, flagged, nightHours, w = 180, h = 18) {
   const x = (m) => (m / 1440) * w;
-  const ticks = (list, color, sw) => list.map((m) => `<line x1="${x(m).toFixed(1)}" x2="${x(m).toFixed(1)}" y1="2" y2="${h - 2}" stroke="${color}" stroke-width="${sw}"/>`).join('');
   const label = `${flagged.length} semnalate, ${normal.length} obișnuite în ziua vehiculului`;
-  return `<svg class="strip" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${label}">${nightRects(nightHours, x, 0, h)}<line x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}" stroke="#9aa6af"/>${ticks(normal, INK, 1.4)}${ticks(flagged, RED, 1.8)}</svg>`;
+  return `<svg class="strip" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${label}">${nightRects(nightHours, x, 0, h)}<line x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}" ${stroke(BASE)}/>${normal.map((m) => vline(x(m), 2, h - 2, INK, 1.4)).join('')}${flagged.map((m) => vline(x(m), 2, h - 2, RED, 1.8)).join('')}</svg>`;
 }
 
-// Day axis 00–24 with an optional zoom band on [from, to] minutes, drawn at minute scale.
+// Day axis 00–24. With a zoom, a second row spreads that series out at minute scale,
+// one dot per aviz with its time written above it.
 export function dayAxis(normal, flagged, nightHours, zoom, selected, W = 360, title = 'Ziua vehiculului') {
-  const top = 18, bandH = 34;
-  const x = (m) => (m / 1440) * W;
+  const top = 16, bandH = 22, x = (m) => (m / 1440) * W;
+  const isSel = (m) => selected != null && Math.abs(m - selected) < 0.01;
   let g = nightRects(nightHours, x, top, bandH);
-  for (let hr = 0; hr <= 24; hr += 3) g += `<line x1="${x(hr * 60).toFixed(1)}" x2="${x(hr * 60).toFixed(1)}" y1="${top}" y2="${top + bandH}" stroke="${GRID}"/>`;
+  g += `<line x1="0" x2="${W}" y1="${top + bandH}" y2="${top + bandH}" ${stroke(BASE)}/>`;
   for (const hr of [0, 6, 12, 18, 24]) {
     const anchor = hr === 0 ? 'start' : hr === 24 ? 'end' : 'middle';
-    g += `<text x="${x(hr * 60).toFixed(1)}" y="11" font-size="11" fill="${MUTE}" text-anchor="${anchor}">${pad2(hr)}</text>`;
+    g += `<text x="${x(hr * 60).toFixed(1)}" y="10" font-size="11" text-anchor="${anchor}" ${fill(MUTE)}>${pad2(hr)}</text>`;
+    g += vline(x(hr * 60), top + bandH, top + bandH + 4, BASE, 1);
   }
-  for (const m of normal) g += `<line x1="${x(m).toFixed(1)}" x2="${x(m).toFixed(1)}" y1="${top + 6}" y2="${top + bandH - 6}" stroke="${INK}" stroke-width="2"/>`;
-  for (const m of flagged) g += `<line x1="${x(m).toFixed(1)}" x2="${x(m).toFixed(1)}" y1="${top + 3}" y2="${top + bandH - 3}" stroke="${RED}" stroke-width="1.8"/>`;
-  let height = top + bandH + 4;
+  for (const m of normal) g += vline(x(m), top + 5, top + bandH - 2, INK, 1.6);
+  for (const m of flagged) g += vline(x(m), top + 2, top + bandH - 2, RED, isSel(m) ? 3 : 1.8);
+  let height = top + bandH + 6;
   if (zoom) {
-    const { from, to } = zoom;
-    const zt = top + bandH + 26, zh = 40, span = Math.max(to - from, 1);
-    const zx = (m) => 10 + ((m - from) / span) * (W - 20);
-    g += `<path d="M${x(from).toFixed(1)} ${top + bandH} L0 ${zt} M${x(to).toFixed(1)} ${top + bandH} L${W} ${zt}" stroke="#9aa6af" fill="none"/>`;
-    g += `<rect x="0" y="${zt}" width="${W}" height="${zh}" fill="#fcedee" stroke="#e6b5b8"/>`;
+    const { from, to } = zoom, span = Math.max(to - from, 1);
+    const mid = (x(from) + x(to)) / 2, bw = Math.max(8, x(to) - x(from));
+    g += `<rect x="${(mid - bw / 2).toFixed(1)}" y="${top - 2}" width="${bw.toFixed(1)}" height="${bandH + 4}" rx="2" fill="none" ${stroke(RED, ';stroke-width:1.5')}/>`;
+    const ly = top + bandH + 24, ay = ly + 34;
+    g += `<text x="0" y="${ly}" font-size="11" font-weight="600" ${fill(INK)}>Mărit: ${hhmm(from)}–${hhmm(to)}</text>`;
+    const zx = (m) => 12 + ((m - from) / span) * (W - 24);
+    g += `<line x1="12" x2="${W - 12}" y1="${ay}" y2="${ay}" ${stroke(LINE)}/>`;
     const inZoom = (m) => m >= from && m <= to;
-    for (const m of normal.filter(inZoom)) g += `<line x1="${zx(m).toFixed(1)}" x2="${zx(m).toFixed(1)}" y1="${zt + 8}" y2="${zt + zh - 8}" stroke="${INK}" stroke-width="2"/>`;
-    for (const m of flagged.filter(inZoom)) {
-      const sel = selected != null && Math.abs(m - selected) < 0.01;
-      g += `<line x1="${zx(m).toFixed(1)}" x2="${zx(m).toFixed(1)}" y1="${zt + 5}" y2="${zt + zh - 5}" stroke="${RED}" stroke-width="${sel ? 4 : 2.4}"/>`;
+    const pts = [...normal.filter(inZoom).map((m) => ({ m, f: false })), ...flagged.filter(inZoom).map((m) => ({ m, f: true }))].sort((a, b) => a.m - b.m);
+    // Time labels: selected first, then left to right, skipping any that would overlap.
+    const placed = [];
+    for (const p of [...pts.filter((q) => isSel(q.m)), ...pts.filter((q) => !isSel(q.m))]) {
+      if (placed.every((q) => Math.abs(zx(q.m) - zx(p.m)) >= 38)) placed.push(p);
     }
-    const steps = 4;
-    for (let i = 0; i <= steps; i++) {
-      const m = from + (span * i) / steps;
-      const anchor = i === 0 ? 'start' : i === steps ? 'end' : 'middle';
-      const lx = i === 0 ? 0 : i === steps ? W : zx(m);
-      g += `<text x="${lx.toFixed(1)}" y="${zt + zh + 14}" font-size="11" fill="${MUTE}" text-anchor="${anchor}">${hhmm(m)}</text>`;
+    for (const p of placed) g += `<text x="${zx(p.m).toFixed(1)}" y="${ay - 12}" font-size="10.5" text-anchor="middle" ${isSel(p.m) ? `font-weight="700" ${fill(INK)}` : fill(MUTE)}>${hhmm(p.m)}</text>`;
+    for (const p of pts) {
+      const cx = zx(p.m).toFixed(1);
+      if (!p.f) g += `<circle cx="${cx}" cy="${ay}" r="4" style="fill:${SURF};stroke:${INK};stroke-width:1.5"/>`;
+      else if (isSel(p.m)) g += `<circle cx="${cx}" cy="${ay}" r="9" fill="none" ${stroke(RED, ';stroke-width:1.5')}/><circle cx="${cx}" cy="${ay}" r="5.5" ${fill(RED)}/>`;
+      else g += `<circle cx="${cx}" cy="${ay}" r="4.5" ${fill(RED)}/>`;
     }
-    height = zt + zh + 20;
+    height = ay + 14;
   }
-  return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${title}: ${flagged.length} avize semnalate și ${normal.length} obișnuite${zoom ? `, lupă ${hhmm(zoom.from)}–${hhmm(zoom.to)}` : ''}">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${title}: ${flagged.length} avize semnalate și ${normal.length} obișnuite${zoom ? `, seria mărită ${hhmm(zoom.from)}–${hhmm(zoom.to)}` : ''}">${g}</svg>`;
 }
 
-// 24 vertical bars (avize per hour); flagged counts drawn in red on top of each bar.
+// 24 vertical bars (avize per hour), with a separate red strip of flagged avize per hour on its own scale.
 export function hourBars(counts, flaggedCounts, nightHours, W = 640) {
   const fH = 44, top = 10, b = 24, left = 36, plotH = 156, plotW = W - left - 4;
   const H = top + plotH + b + fH + 8;
@@ -77,36 +87,37 @@ export function hourBars(counts, flaggedCounts, nightHours, W = 640) {
   const bw = plotW / 24;
   const y = (v) => top + plotH - (v / max) * plotH;
   const fy0 = top + plotH + b + 14, fh = fH - 14;
-  let g = nightSpans(nightHours).map(([a, c]) => `<rect x="${left + a * bw}" y="${top}" width="${(c - a) * bw}" height="${plotH}" fill="${NIGHT}"/><rect x="${left + a * bw}" y="${fy0}" width="${(c - a) * bw}" height="${fh}" fill="${NIGHT}"/>`).join('');
-  for (const v of [0, max / 2, max].map(Math.round)) g += `<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e8ea"/><text x="${left - 6}" y="${y(v) + 4}" font-size="11" fill="${MUTE}" text-anchor="end">${v.toLocaleString('ro-RO')}</text>`;
-  g += `<text x="${left}" y="${fy0 - 4}" font-size="11" fill="${MUTE}">Semnalate pe oră (cel mult ${fmax.toLocaleString('ro-RO')})</text><line x1="${left}" x2="${W}" y1="${fy0 + fh}" y2="${fy0 + fh}" stroke="#c9d1d6"/>`;
+  let g = nightSpans(nightHours).map(([a, c]) => `<rect x="${left + a * bw}" y="${top}" width="${(c - a) * bw}" height="${plotH}" ${fill(NIGHT)}/><rect x="${left + a * bw}" y="${fy0}" width="${(c - a) * bw}" height="${fh}" ${fill(NIGHT)}/>`).join('');
+  for (const v of [0, max / 2, max].map(Math.round)) g += `<line x1="${left}" x2="${W}" y1="${y(v)}" y2="${y(v)}" ${stroke(SOFT)}/><text x="${left - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" ${fill(MUTE)}>${fmt(v)}</text>`;
+  g += `<text x="${left}" y="${fy0 - 4}" font-size="11" ${fill(MUTE)}>Semnalate pe oră (cel mult ${fmt(fmax)})</text><line x1="${left}" x2="${W}" y1="${fy0 + fh}" y2="${fy0 + fh}" ${stroke(LINE)}/>`;
+  const gap = bw > 12 ? 2 : 1;
   counts.forEach((v, h) => {
-    const x0 = left + h * bw + 2;
-    g += `<rect x="${x0}" y="${y(v)}" width="${bw - 4}" height="${top + plotH - y(v)}" fill="${INK}"><title>${pad2(h)}:00 · ${v.toLocaleString('ro-RO')} avize</title></rect>`;
+    const x0 = left + h * bw + gap;
+    g += `<rect x="${x0}" y="${y(v)}" width="${bw - 2 * gap}" height="${top + plotH - y(v)}" ${fill(INK)}><title>${pad2(h)}:00 · ${fmt(v)} avize</title></rect>`;
     const f = fc[h] || 0;
-    if (f) { const hh = Math.max(2, (f / fmax) * fh); g += `<rect x="${x0}" y="${fy0 + fh - hh}" width="${bw - 4}" height="${hh}" fill="${RED}"><title>${pad2(h)}:00 · ${f} semnalate</title></rect>`; }
-    if (h % 3 === 0) g += `<text x="${x0 + (bw - 4) / 2}" y="${top + plotH + 16}" font-size="11" fill="${MUTE}" text-anchor="middle">${pad2(h)}</text>`;
+    if (f) { const hh = Math.max(2, (f / fmax) * fh); g += `<rect x="${x0}" y="${fy0 + fh - hh}" width="${bw - 2 * gap}" height="${hh}" ${fill(RED)}><title>${pad2(h)}:00 · ${f} semnalate</title></rect>`; }
+    if (h % 3 === 0) g += `<text x="${x0 + (bw - 2 * gap) / 2}" y="${top + plotH + 16}" font-size="11" text-anchor="middle" ${fill(MUTE)}>${pad2(h)}</text>`;
   });
   const peak = counts.indexOf(Math.max(...counts));
   const night = nightHours.reduce((s, h) => s + (counts[h] || 0), 0);
   const fTotal = fc.reduce((s, v) => s + v, 0);
   const fPeak = fc.indexOf(Math.max(...fc, 0));
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră. Cele mai multe la ${pad2(peak)}:00 (${counts[peak].toLocaleString('ro-RO')}). Noaptea: ${night.toLocaleString('ro-RO')}. Semnalate: ${fTotal.toLocaleString('ro-RO')}${fTotal ? `, cele mai multe la ${pad2(fPeak)}:00` : ''}.">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră. Cele mai multe la ${pad2(peak)}:00 (${fmt(counts[peak])}). Noaptea: ${fmt(night)}. Semnalate: ${fmt(fTotal)}${fTotal ? `, cele mai multe la ${pad2(fPeak)}:00` : ''}.">${g}</svg>`;
 }
 
 // Two-day hourly comparison as two lines.
-export function hourLines(a, b, nightHours) {
-  const W = 640, H = 200, left = 36, plotW = W - left - 8, plotH = H - 34;
+export function hourLines(a, b, nightHours, W = 640) {
+  const H = 200, left = 36, plotW = W - left - 8, plotH = H - 34;
   const max = Math.max(...a, ...b, 1);
   const px = (h) => left + (h + .5) * (plotW / 24);
   const py = (v) => 10 + plotH - (v / max) * plotH;
-  let g = nightSpans(nightHours).map(([s, e]) => `<rect x="${left + s * plotW / 24}" y="10" width="${(e - s) * plotW / 24}" height="${plotH}" fill="${NIGHT}"/>`).join('');
-  for (const v of [0, Math.round(max / 2), max]) g += `<line x1="${left}" x2="${W}" y1="${py(v)}" y2="${py(v)}" stroke="#e4e8ea"/><text x="${left - 6}" y="${py(v) + 4}" font-size="11" fill="${MUTE}" text-anchor="end">${v.toLocaleString('ro-RO')}</text>`;
-  const line = (arr, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="2.2" ${dash ? 'stroke-dasharray="5 4"' : ''} points="${arr.map((v, h) => `${px(h).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}"/>`;
+  let g = nightSpans(nightHours).map(([s, e]) => `<rect x="${left + s * plotW / 24}" y="10" width="${(e - s) * plotW / 24}" height="${plotH}" ${fill(NIGHT)}/>`).join('');
+  for (const v of [0, Math.round(max / 2), max]) g += `<line x1="${left}" x2="${W}" y1="${py(v)}" y2="${py(v)}" ${stroke(SOFT)}/><text x="${left - 6}" y="${py(v) + 4}" font-size="11" text-anchor="end" ${fill(MUTE)}>${fmt(v)}</text>`;
+  const line = (arr, color, dash) => `<polyline fill="none" ${stroke(color, `;stroke-width:2.2${dash ? ';stroke-dasharray:5 4' : ''}`)} points="${arr.map((v, h) => `${px(h).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}"/>`;
   g += line(a, INK) + line(b, MUTE, true);
-  for (let h = 0; h < 24; h += 3) g += `<text x="${px(h)}" y="${H - 6}" font-size="11" fill="${MUTE}" text-anchor="middle">${pad2(h)}</text>`;
+  for (let h = 0; h < 24; h += 3) g += `<text x="${px(h)}" y="${H - 6}" font-size="11" text-anchor="middle" ${fill(MUTE)}>${pad2(h)}</text>`;
   const sum = (arr) => arr.reduce((s, v) => s + v, 0);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră, cele două zile comparate: ${sum(a).toLocaleString('ro-RO')} față de ${sum(b).toLocaleString('ro-RO')} avize.">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Avize pe oră, cele două zile comparate: ${fmt(sum(a))} față de ${fmt(sum(b))} avize.">${g}</svg>`;
 }
 
 // Horizontal bars as HTML rows: [{ label, value, text }]
